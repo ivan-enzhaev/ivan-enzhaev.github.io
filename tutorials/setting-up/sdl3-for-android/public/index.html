@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="initial-scale=1, width=device-width">
+    <meta http-equiv="refresh" content="0; url=https://8observer8.github.io/tutorials/android/sdl3/start-android/index.html">
+    <title>Setting up SDL3 for Android</title>
+    <link rel="stylesheet" href="/libs/bootstrap@5.3.3/bootstrap.min.css">
+    <link rel="stylesheet" href="/libs/highlightjs@11.9.0/styles/base16/ia-dark.min.css">
+    <script src="/libs/highlightjs@11.9.0/highlight.min.js"></script>
+    <script src="/libs/highlightjs@11.9.0/languages/cmake.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <br>
+        <a href="/index.html">Main page</a>
+        <br>
+        <br>
+        <h3>Setting up SDL3 for Android</h3>
+        <!-- <br>
+        <h4>Usage of the prebuild SDL3-3.1.3.aar</h4> -->
+
+        <h4>Setting up CMake, MinGW, Android SDK, NDK, and JDK</h4>
+
+        <ul>
+            <li>Download Qt with Android support: <a href="https://www.qt.io/development/download-open-source">https://www.qt.io/development/download-open-source</a></li>
+            <li>Run Qt Creator, and install JDK and Android SDK from the menu: "Edit" > "Preferences..." > "Devices" (on the left panel) > the "Android" tab</li>
+            <li>Press the "SDK Manager" button like on the screenshot below to install NDK and another packages:</li>
+            <img src="./images/qt-creator-devices-android.png">
+            <li>Install the following packages from the "SDK Manager":</li>
+            <img src="./images/01-android-sdk-manager.png"><br>
+            <img src="./images/02-android-sdk-manager.png">
+            <li>Press the "Apply" button</li>
+            <li>Ignore the following message by pressing on the "Cancel" button:</li>
+            <img src="./images/ingore-android-sdk-changes.png"><br>
+            <!-- <li>Download the "sdlcross-SDL3" template example here: <a href="https://github.com/madebr/sdlcross" target="_blank">https://github.com/madebr/sdlcross</a> (choose the SDL3 branch and select: Code > Download ZIP). Unzip somewhere</li> -->
+            <!-- <li>Go to <a href="https://github.com/madebr/SDL/actions/runs/10201751044" target="_blank">this link</a>. Download the "android" archive in the Artifacts section. Unzip it</li> -->
+            <!-- <li>You will find the "SDL3-3.1.2.aar" file there</li>
+            <li>Note. You can find the "INSTALL.md" guide in the "SDL3-3.1.2.aar" archive but you don't need to study it for the current tutorial</li>
+            <li>As the "INSTALL.md" guide says to copy "SDL3-3.1.2.aar" to "sdlcross-SDL3/app/libs" folder</li> -->
+        </ul>
+
+        <h4>Draw a simple triangle on Android using OpenGL ES 2.0</h4>
+
+        <ul>
+            <li>Download <a href="https://github.com/8Observer8/simple-triangle-android-opengles20-sdl3-cpp" target="_blank" rel="noopener noreferrer">the example from GitHub</a></li>
+            <li>Unzip the downloaded example somewhere</li>
+            <li>Note. The prebuilt "SDL3-3.1.3.aar" was downloaded from <a href="https://github.com/libsdl-org/SDL/releases/tag/preview-3.1.3" target="_blank" rel="noopener noreferrer">the release page and copied to the "app/libs" folder</a></li>
+            <li>Open the "app/build.gradle". Choose what ABI you want to use. For example, "arm64-v8a" for new devices, "armeabi-v7a" is for an old ones, "x86" and "x86_64" - for the Android emulator:</li>
+<pre><code class="language-cmake">cmake {
+    arguments '-DANDROID_STL=c++_shared', '-DWITH_IMAGE=OFF', '-DWITH_MIXER=OFF'
+    // abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+    abiFilters 'armeabi-v7a'
+}
+</code></pre>
+            <li>Open the command line terminal inside of the root folder of the example</li>
+            <li>Copy and paste the following command to CMD: <span style="color: red;">gradlew assembleDebug</span></li>
+            <li>It requires ~10 minutes for the first build and 20 seconds for the next builds when you change a code in the "main.cpp" file</li>
+            <li>The generated APK file will be here: "app/build/outputs/apk/debug/app-debug.apk" - 4.5 MB</li>
+            <li>The following command is for installing APK-file that connected via USB-cable: <span style="color: red;">gradlew installDebug</span></li>
+            <li>Important! If you changed a project name inside of the "CMakeLists.txt" here:</li>
+<pre><code class="language-cmake"># Declare the project
+project(my_project)
+</code></pre>
+            <li>then you should write the same name here in the .java file that is located here "app\src\main\java\com\example\sdlcross" inside of the "getLibraries()" method:</li>
+<pre><code class="language-java">package com.example.sdlcross;
+
+import org.libsdl.app.SDLActivity;
+
+public class MyActivity extends SDLActivity {
+    protected String[] getLibraries() {
+        return new String[] { "my_project" };
+    }
+}
+</code></pre>
+        </ul>
+
+        <p>Based <a href="https://discord.com/channels/405784877305298944/1062483238695739522/1276009070566047744" target="_blank" rel="noopener noreferrer">on the Discord discussion</a></p>
+
+        <h4>How to build SDL3-3.1.3.aar yourself from sources</h4>
+        <!-- E:\libs\sdl3-libs\SDL3-3.1.3\dist -->
+        <ul>
+            <li>Download "SDL3-3.1.3.tar.xz" here: <a href="https://github.com/libsdl-org/SDL/releases/tag/preview-3.1.3" target="_blank" rel="noopener noreferrer">https://github.com/libsdl-org/SDL/releases/tag/preview-3.1.3</a> (don't download "Source code (zip)" because it was generated by Github and this one will not work for Android)</li>
+            <li>Unzip "SDL3-3.1.3.tar.xz" somewhere</li>
+            <li>Download and install Python 3.12 or newer version, for example: <a href="https://www.python.org/downloads/release/python-3125/" target="_blank" rel="noopener noreferrer">Windows embeddable package</a></li>
+            <li>Go to the "SDL3-3.1.3" folder from CMD</li>
+            <!-- <li>The newest Python version must be installed. I use Python 3.12. Maybe you can use 3.10 and 3.11 but 3.8 cannot be used. I now nothing about 3.9</li>
+            <li>Note. You can use a few versions of Python on your computer. For example, I use Python 3.8 because <a href="https://pypi.org/project/Box2D/">PyBox2D</a> cannot work with 3.9 at this moment. I downloaded <a href="https://www.python.org/downloads/release/python-3125/">Windows embeddable package</a>. I download the "Window embeddable package", renamed python.exe to python312.exe and added it to the Path. I can use the "python312" command in the console</li> -->
+            <!-- <li>Open the console terminal</li> -->
+            <!-- <li>Clone SDL source: <span style="color: red;">git clone https://github.com/libsdl-org/SDL.git</span></li>
+            <li>Note. I used this commit: <a href="https://github.com/libsdl-org/SDL/commit/8bcfdb0c925a11a8f4b47ab589e5c37458337787">8bcfdb0</a> from Aug 23, 2024. You can read how to use the specific commit <a href="https://stackoverflow.com/a/14091182/4159530">here on the Stack Overflow</a> I used it: <span style="color: red;">git reset --hard 8bcfdb0</span></li> -->
+            <li>Note. You can disable the ABI's that you don't need in the "build-scripts/build-release.py". It allows to build in 4m 25s and SDL3-3.1.2.aar will have 3.65 MB instead of 12.9 MB. Like this:</li>
+<pre><code class="language-cmake">
+ANDROID_AVAILABLE_ABIS = [
+    "armeabi-v7a"
+    #"arm64-v8a",
+    #"x86",
+    #"x86_64",
+]
+</code></pre>
+            <li>Run: <span style="color: red;">python build-scripts/build-release.py  --create android --project SDL3 --force</span></li>
+            <li>The "SDL3-3.1.3.aar" file will be generated here in the "dist" folder</li>
+            <!-- <li>Note. You can disable "fresh" in the "build-scripts/build-release.py" by comment it for faster turn-a-round, and forcing a build:</li>
+<pre><code>cmake_args = [
+    "cmake",
+    "-S", str(self.root),
+    "-B", str(build_dir),
+    #"--fresh",
+    f'''-DCMAKE_C_FLAGS="-ffile-prefix-map={self.root}=/src/{self.
+</code></pre> -->
+        </ul>
+
+        <p>Based <a href="https://discord.com/channels/405784877305298944/1062483238695739522/1276232633637928996" target="_blank" rel="noopener noreferrer">on the Discord discussion</a></p>
+    </div>
+
+    <script>
+        hljs.highlightAll();
+    </script>
+</body>
+
+</html>

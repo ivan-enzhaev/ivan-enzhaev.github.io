@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    Setting up SFML with find_package (MinGW)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container bg-white p-5 shadow-sm rounded mb-5">
+    <header class="mb-5 border-bottom pb-3">
+        <h1 class="fw-bold">
+            <span class="data-en">SFML Desktop: Setup with find_package (MinGW 13.1)</span>
+            <span class="data-ru">SFML для Desktop: Настройка через find_package (MinGW 13.1)</span>
+        </h1>
+        <p class="lead text-muted">
+            <span class="data-en">A guide to configuring SFML with CMake and MinGW on Windows.</span>
+            <span class="data-ru">Руководство по настройке SFML с использованием CMake и MinGW на Windows.</span>
+        </p>
+    </header>
+
+    <div class="alert alert-primary">
+        <span class="data-en"><strong>Prerequisite:</strong> Ensure you have followed my <a href="/tutorials/tools/mingw/setup-mingw/" target="_blank" rel="noopener noreferrer">Environment Setup Guide</a> (MinGW 13.1 & CMake)</span>
+        <span class="data-ru"><strong>Предварительное условие:</strong> Убедитесь, что вы выполнили инструкции из <a href="/tutorials/tools/mingw/setup-mingw/" target="_blank" rel="noopener noreferrer">руководства по настройке среды</a> (MinGW 13.1 и CMake)</span>
+    </div>
+
+    <h3 class="category-header">
+        <span class="data-en">1. Obtain SFML 2.6.2</span>
+        <span class="data-ru">1. Получение SFML 2.6.2</span>
+    </h3>
+
+    <ul>
+        <li>
+            <!-- <span class="data-en">Download my pre-built version of <b>SFML 2.6.2 for MinGW 13.1 (WinLibs)</b>: <a href="https://github.com/8Observer8/sfml2-6-2-mingw13-1-winlibs/releases/download/v2.6.2/SFML-2.6.2-mingw13.1-winlibs.zip" target="_blank" rel="noopener noreferrer">SFML-2.6.2-mingw13.1-winlibs.zip</a>.</span> -->
+            <span class="data-en">Download my pre-built version of <b>SFML 2.6.2 for MinGW 13.1 (WinLibs)</b>: <a href="/libs/mingw64_13.1/SFML-2.6.2-mingw.zip" target="_blank" rel="noopener noreferrer">SFML-2.6.2-mingw.zip</a></span>
+            <span class="data-ru">Скачайте мою готовую сборку <b>SFML 2.6.2 для MinGW 13.1 (WinLibs)</b>: <a href="/libs/mingw64_13.1/SFML-2.6.2-mingw.zip" target="_blank" rel="noopener noreferrer">SFML-2.6.2-mingw.zip</a></span>
+        </li>
+        <li>
+            <span class="data-en">Alternatively, you can build it yourself following my guide: <a href="/tutorials/sfml2/build-sfml2">Building SFML 2.6.2 from Source</a></span>
+            <span class="data-ru">Или же вы можете собрать её самостоятельно по моей инструкции: <a href="/tutorials/sfml2/build-sfml2">Сборка SFML 2.6.2 из исходников</a></span>
+        </li>
+        <li>
+            <span class="data-en">Extract the archive so the path is exactly <code>C:/libs/SFML-2.6.2-mingw</code></span>
+            <span class="data-ru">Распакуйте архив так, чтобы путь был именно <code>C:/libs/SFML-2.6.2-mingw</code></span>
+        </li>
+    </ul>
+    <h3 class="category-header">
+        <span class="data-en">2. Add SFML to System PATH</span>
+        <span class="data-ru">2. Добавление SFML в системный PATH</span>
+    </h3>
+    <p>
+        <span class="data-en">To ensure your applications can find the SFML <code>.dll</code> files at runtime, you should add the library's bin folder to your Environment Variables:</span>
+        <span class="data-ru">Чтобы приложения могли находить <code>.dll</code> файлы SFML при запуске, необходимо добавить папку bin библиотеки в переменные среды:</span>
+    </p>
+    <div class="bg-light p-3 rounded border-start border-4 border-warning mb-4">
+        <code>C:\libs\SFML-2.6.2-mingw\bin</code>
+    </div>
+
+    <h3 class="category-header">
+        <span class="data-en">3. Project Configuration (CMakeLists.txt)</span>
+        <span class="data-ru">3. Конфигурация проекта (CMakeLists.txt)</span>
+    </h3>
+
+    <ul>
+        <li>
+            <span class="data-en">Create a new empty folder for your project (e.g., <code>rectangle-sfml2-cpp</code>).</span>
+            <span class="data-ru">Создайте новую пустую папку для вашего проекта (например, <code>rectangle-sfml2-cpp</code>).</span>
+        </li>
+        <li>
+            <span class="data-en">Inside that folder, create a file named <code>CMakeLists.txt</code> and paste the following content:</span>
+            <span class="data-ru">Внутри этой папки создайте файл с именем <code>CMakeLists.txt</code> и вставьте следующее содержимое:</span>
+        </li>
+    </ul>
+
+    <pre><code class="language-cmake">cmake_minimum_required(VERSION 3.21)
+project(rectangle-sfml2-cpp)
+
+set(SFML_DIR "C:/libs/SFML-2.6.2-mingw/lib/cmake/SFML")
+
+find_package(SFML 2.6 COMPONENTS system window graphics REQUIRED)
+
+# Define the executable
+add_executable(app)
+
+target_sources(app
+PRIVATE
+    src/main.cpp
+)
+
+target_link_libraries(app sfml-system sfml-window sfml-graphics)
+
+# This code copies the SFML DLLs to the build directory
+add_custom_command(TARGET app POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    $&lt;TARGET_RUNTIME_DLLS:app&gt; $&lt;TARGET_FILE_DIR:app&gt;
+    COMMAND_EXPAND_LISTS
+)
+
+# Copy Assets (ONLY if the folder exists!)
+if(EXISTS "${CMAKE_SOURCE_DIR}/assets")
+    add_custom_command(TARGET app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/assets" "$&lt;TARGET_FILE_DIR:app&gt;/assets"
+    )
+endif()
+
+target_link_options(app PRIVATE -mconsole)</code></pre>
+
+    <h3 class="category-header">
+        <span class="data-en">4. Source Code (src/main.cpp)</span>
+        <span class="data-ru">4. Исходный код (src/main.cpp)</span>
+    </h3>
+
+    <ul>
+        <li>
+            <span class="data-en">Create a folder named <b><code>src</code></b> in your project root.</span>
+            <span class="data-ru">Создайте папку <b><code>src</code></b> в корне вашего проекта.</span>
+        </li>
+        <li>
+            <span class="data-en">Inside the <code>src</code> folder, create a file named <b><code>main.cpp</code></b> with the following content:</span>
+            <span class="data-ru">Внутри папки <code>src</code> создайте файл с именем <b><code>main.cpp</code></b> со следующим содержимым:</span>
+        </li>
+    </ul>
+
+    <pre><code class="language-cpp">#include &lt;SFML/Graphics.hpp&gt;
+
+int main()
+{
+    sf::RenderWindow window(sf::VideoMode(400, 300), "SFML2 Rotated Rectangle");
+
+    sf::RectangleShape rectangle(sf::Vector2f(150.f, 50.f));
+    rectangle.setFillColor(sf::Color::Green);
+
+    // Set the origin to the center of the rectangle
+    rectangle.setOrigin(75.f, 25.f);
+
+    rectangle.setPosition(200.f, 150.f);
+    rectangle.setRotation(20.f);
+
+    while (window.isOpen())
+    {
+        sf::Event event;
+        while (window.pollEvent(event))
+        {
+            if (event.type == sf::Event::Closed)
+                window.close();
+        }
+
+        window.clear();
+        window.draw(rectangle);
+        window.display();
+    }
+
+    return 0;
+}</code></pre>
+
+    <h3 class="category-header">
+        <span class="data-en">5. Opening the Project in IDEs</span>
+        <span class="data-ru">5. Открытие проекта в IDE</span>
+    </h3>
+
+    <h5>CLion</h5>
+    <ul>
+        <li>
+            <span class="data-en">Go to <b>File > Open</b> and select the project folder containing your <code>CMakeLists.txt</code></span>
+            <span class="data-ru">Перейдите в <b>File > Open</b> и выберите папку проекта, содержащую <code>CMakeLists.txt</code></span>
+        </li>
+        <li>
+            <span class="data-en">When prompted, click <b>Open as Project</b>. CLion will automatically detect the CMake configuration.</span>
+            <span class="data-ru">При появлении запроса нажмите <b>Open as Project</b>. CLion автоматически обнаружит конфигурацию CMake.</span>
+        </li>
+    </ul>
+
+    <h5>Qt Creator</h5>
+    <ul>
+        <li>
+            <span class="data-en">Go to <b>File > Open File or Project</b> and select the <code>CMakeLists.txt</code> file.</span>
+            <span class="data-ru">Перейдите в <b>File > Open File or Project</b> и выберите файл <code>CMakeLists.txt</code>.</span>
+        </li>
+        <li>
+            <span class="data-en">In the "Configure Project" tab, ensure your <b>Desktop Qt MinGW</b> kit is selected and click <b>Configure Project</b>.</span>
+            <span class="data-ru">На вкладке "Configure Project" убедитесь, что выбран комплект <b>Desktop Qt MinGW</b>, и нажмите <b>Configure Project</b>.</span>
+        </li>
+    </ul>
+
+    <h5>Sublime Text 4 + CMD</h5>
+    <ul>
+        <li>
+            <span class="data-en">Open Sublime Text and drag-and-drop the project folder into the editor.</span>
+            <span class="data-ru">Откройте Sublime Text и перетащите папку проекта в редактор.</span>
+        </li>
+        <li>
+            <span class="data-en">Open a Command Prompt (CMD) in the project root directory.</span>
+            <span class="data-ru">Откройте командную строку (CMD) в корневой директории проекта.</span>
+        </li>
+    </ul>
+
+    <h3 class="category-header">
+        <span class="data-en">6. Automation Scripts</span>
+        <span class="data-ru">6. Скрипты автоматизации</span>
+    </h3>
+
+    <p>
+        <span class="data-en">Create these <b>.bat</b> files in your project root to speed up development:</span>
+        <span class="data-ru">Создайте эти <b>.bat</b> файлы в корне проекта для ускорения разработки:</span>
+    </p>
+
+    <div class="row">
+        <div class="col-md-4">
+            <h6>config-exe.bat</h6>
+            <pre><code class="language-bash">cmake -G "MinGW Makefiles" -S . -B dist/win ^
+-DCMAKE_BUILD_TYPE=Debug</code></pre>
+        </div>
+        <div class="col-md-4">
+            <h6>build-exe.bat</h6>
+            <pre><code class="language-bash">cd dist\win
+cmake --build .
+cd ..\..</code></pre>
+        </div>
+        <div class="col-md-4">
+            <h6>run-exe.bat</h6>
+            <pre><code class="language-bash">dist\win\app</code></pre>
+        </div>
+    </div>
+
+    <h3 class="category-header">
+        <span class="data-en">7. How to Build and Run</span>
+        <span class="data-ru">7. Как собрать и запустить</span>
+    </h3>
+
+    <ul>
+        <li>
+            <span class="data-en">To build and run from the <b>CMD</b> (recommended for Sublime Text), use:</span>
+            <span class="data-ru">Чтобы собрать и запустить через <b>CMD</b> (рекомендуется для Sublime Text), используйте:</span>
+            <div class="bg-light p-2 mt-2 rounded border-start border-4 border-primary">
+                <code>config-exe</code><br>
+                <code>build-exe</code><br>
+                <code>run-exe</code>
+            </div>
+        </li>
+        <li>
+            <span class="data-en">In <b>CLion</b> or <b>Qt Creator</b>, simply press the <b>Run</b> button (green arrow) to compile and start the app.</span>
+            <span class="data-ru">В <b>CLion</b> или <b>Qt Creator</b> просто нажмите кнопку <b>Run</b> (зеленая стрелка), чтобы скомпилировать и запустить приложение.</span>
+        </li>
+    </ul>
+
+    <!-- <h3 class="category-header">
+        <span class="data-en">5. Automation Scripts</span>
+        <span class="data-ru">5. Скрипты автоматизации</span>
+    </h3>
+
+    <p>
+        <span class="data-en">Create these <b>.bat</b> files in your project root to speed up development:</span>
+        <span class="data-ru">Создайте эти <b>.bat</b> файлы в корне проекта для ускорения разработки:</span>
+    </p>
+
+    <div class="row">
+        <div class="col-md-4">
+            <h6>config-exe.bat</h6>
+            <pre><code class="language-bash">cmake -G "MinGW Makefiles" -S . -B dist/win ^
+-DCMAKE_BUILD_TYPE=Debug</code></pre>
+        </div>
+        <div class="col-md-4">
+            <h6>build-exe.bat</h6>
+            <pre><code class="language-bash">cd dist\win
+cmake --build .
+cd ..\..</code></pre>
+        </div>
+        <div class="col-md-4">
+            <h6>run-exe.bat</h6>
+            <pre><code class="language-bash">dist\win\app</code></pre>
+        </div>
+    </div>
+
+    <h3 class="category-header">
+        <span class="data-en">6. How to Build and Run</span>
+        <span class="data-ru">6. Как собрать и запустить</span>
+    </h3>
+
+    <ul>
+        <li>
+            <span class="data-en">You can open this project in <b>Sublime Text 4</b>.</span>
+            <span class="data-ru">Вы можете открыть этот проект в <b>Sublime Text 4</b>.</span>
+        </li>
+        <li>
+            <span class="data-en">To build and run from the command line (CMD), use these commands in order:</span>
+            <span class="data-ru">Чтобы собрать и запустить проект через командную строку (CMD), используйте эти команды по порядку:</span>
+            <div class="bg-light p-2 mt-2 rounded border-start border-4 border-primary">
+                <code>config-exe</code><br>
+                <code>build-exe</code><br>
+                <code>run-exe</code>
+            </div>
+        </li>
+        <li>
+            <span class="data-en">Alternatively, you can open the <code>CMakeLists.txt</code> directly in <b>Qt Creator</b> or <b>CLion</b>.</span>
+            <span class="data-ru">Кроме того, вы можете открыть <code>CMakeLists.txt</code> напрямую в <b>Qt Creator</b> или <b>CLion</b>.</span>
+        </li>
+    </ul> -->
+
+    <h3 class="category-header">
+        <span class="data-en">8. GitHub Template</span>
+        <span class="data-ru">8. Шаблон на GitHub</span>
+    </h3>
+    <p>
+        <span class="data-en">You can find the complete source code and project structure for this guide here: <a href="https://github.com/8Observer8/setting-up-sfml-with-find-package" target="_blank" rel="noopener noreferrer">setting-up-sfml-with-find-package</a></span>
+        <span class="data-ru">Вы можете найти полный исходный код и структуру проекта для этого руководства здесь: <a href="https://github.com/8Observer8/setting-up-sfml-with-find-package" target="_blank" rel="noopener noreferrer">setting-up-sfml-with-find-package</a></span>
+    </p>
+
+    <!-- <h3 class="category-header">
+        <span class="data-en">8. GitHub Template</span>
+        <span class="data-ru">8. Шаблон на GitHub</span>
+    </h3>
+    <p>
+        <span class="data-en">You can find the complete source code and project structure for this guide in the official repository:</span>
+        <span class="data-ru">Вы можете найти полный исходный код и структуру проекта для этого руководства в официальном репозитории:</span>
+    </p>
+    <div class="mt-3">
+        <a href="https://github.com/8Observer8/setting-up-sfml-with-find-package" target="_blank" class="btn btn-dark">
+            <i class="fab fa-github"></i> 
+            <span class="data-en">setting-up-sfml-with-find-package</span>
+            <span class="data-ru">setting-up-sfml-with-find-package</span>
+        </a>
+    </div> -->
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-c.min.js"></script>
+            <script src="/libs/prism/1.30.0/components/prism-cpp.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>

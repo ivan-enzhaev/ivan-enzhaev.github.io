@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    Integrating ImPlot3D with Qt 6 on Desktop (Windows &amp; Ubuntu, OpenGL 3.3)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container bg-white p-5 shadow-sm rounded mb-5">
+    <header class="mb-5 border-bottom pb-3">
+        <h1 class="fw-bold">
+            <span class="data-en">Integrating ImPlot3D with Qt 6 on Desktop (Windows &amp; Ubuntu, OpenGL 3.3)</span>
+            <span class="data-ru">Интеграция ImPlot3D с Qt 6 для Desktop (Windows и Ubuntu, OpenGL 3.3)</span>
+        </h1>
+        <p class="lead text-muted">
+            <span class="data-en">A step-by-step guide to building a Qt 6 desktop application that renders an interactive, dynamically animated 3D plot with ImPlot3D, Dear ImGui, and OpenGL 3.3 on Windows and Ubuntu.</span>
+            <span class="data-ru">Пошаговое руководство по созданию desktop-приложения Qt 6, которое отрисовывает интерактивный динамически обновляемый 3D-график с помощью ImPlot3D, Dear ImGui и OpenGL 3.3 под Windows и Ubuntu.</span>
+        </p>
+    </header>
+
+    <div class="alert alert-secondary mb-4">
+        <p class="mb-2">
+            <span class="data-en">Before proceeding, set up Qt 6, GLAD (OpenGL 3.3), Dear ImGui, and ImPlot3D for <strong>your target OS first</strong> (for example, build and run on Windows first, then repeat on Ubuntu if you target both):</span>
+            <span class="data-ru">Перед продолжением установите Qt 6, GLAD (OpenGL 3.3), Dear ImGui и ImPlot3D <strong>сначала для вашей основной ОС</strong> (например, сначала соберите и запустите проект под Windows, а затем при необходимости повторите под Ubuntu):</span>
+        </p>
+        <div class="row g-3 mt-1">
+            <div class="col-md-6">
+                <div class="bg-white p-3 rounded border h-100">
+                    <h3 class="h6 fw-bold text-primary mb-2">
+                        <span class="data-en">Windows (MinGW)</span>
+                        <span class="data-ru">Windows (MinGW)</span>
+                    </h3>
+                    <ul class="mb-0 ps-3">
+                        <li>
+                            <a href="/tutorials/tools/opengl/mingw/setup-glad-mingw" class="fw-bold text-dark lang-link-dynamic" target="_blank" rel="noopener noreferrer">
+                                <span class="data-en">Installing GLAD (OpenGL 3.3)</span>
+                                <span class="data-ru">Установка GLAD (OpenGL 3.3)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/tutorials/tools/opengl/mingw/setup-imgui-opengl-mingw" class="fw-bold text-dark lang-link-dynamic" target="_blank" rel="noopener noreferrer">
+                                <span class="data-en">Installing Dear ImGui (OpenGL 3.3)</span>
+                                <span class="data-ru">Установка Dear ImGui (OpenGL 3.3)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/tutorials/tools/opengl/mingw/setup-implot3d-opengl-mingw" class="fw-bold text-dark lang-link-dynamic" target="_blank" rel="noopener noreferrer">
+                                <span class="data-en">Installing ImPlot3D (OpenGL 3.3)</span>
+                                <span class="data-ru">Установка ImPlot3D (OpenGL 3.3)</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="bg-white p-3 rounded border h-100">
+                    <h3 class="h6 fw-bold text-primary mb-2">
+                        <span class="data-en">Ubuntu (Linux / WSL)</span>
+                        <span class="data-ru">Ubuntu (Linux / WSL)</span>
+                    </h3>
+                    <ul class="mb-0 ps-3">
+                        <li>
+                            <a href="/tutorials/tools/opengl/ubuntu/setup-glad-ubuntu" class="fw-bold text-dark lang-link-dynamic" target="_blank" rel="noopener noreferrer">
+                                <span class="data-en">Installing GLAD (OpenGL 3.3)</span>
+                                <span class="data-ru">Установка GLAD (OpenGL 3.3)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/tutorials/tools/opengl/ubuntu/setup-imgui-opengl-ubuntu" class="fw-bold text-dark lang-link-dynamic" target="_blank" rel="noopener noreferrer">
+                                <span class="data-en">Installing Dear ImGui (OpenGL 3.3)</span>
+                                <span class="data-ru">Установка Dear ImGui (OpenGL 3.3)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/tutorials/tools/opengl/ubuntu/setup-implot3d-opengl-ubuntu" class="fw-bold text-dark lang-link-dynamic" target="_blank" rel="noopener noreferrer">
+                                <span class="data-en">Installing ImPlot3D (OpenGL 3.3)</span>
+                                <span class="data-ru">Установка ImPlot3D (OpenGL 3.3)</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 1: Create Project Directory -->
+    <section class="mb-4">
+        <h2 class="h4 fw-bold mb-3">
+            <span class="data-en">Step 1: Create Project Directory</span>
+            <span class="data-ru">Шаг 1: Создание директории проекта</span>
+        </h2>
+        <p>
+            <span class="data-en">Create a new project directory in your workspace:</span>
+            <span class="data-ru">Создайте новую директорию проекта в вашей рабочей папке:</span>
+        </p>
+
+        <h3 class="h6 fw-bold mt-3 text-primary">Windows (Command Prompt / PowerShell)</h3>
+        <pre><code class="language-bash">mkdir C:\projects\implot3d-opengl-qt6-desktop
+cd C:\projects\implot3d-opengl-qt6-desktop</code></pre>
+
+        <h3 class="h6 fw-bold mt-3 text-primary">Ubuntu (Terminal)</h3>
+        <pre><code class="language-bash">mkdir -p ~/projects/implot3d-opengl-qt6-desktop
+cd ~/projects/implot3d-opengl-qt6-desktop</code></pre>
+    </section>
+
+    <!-- Step 2: Create Source Files -->
+    <section class="mb-4">
+        <h2 class="h4 fw-bold mb-3">
+            <span class="data-en">Step 2: Create Source Files</span>
+            <span class="data-ru">Шаг 2: Создание исходных файлов</span>
+        </h2>
+
+        <p>
+            <span class="data-en">Create a <code>src</code> folder containing <code>main.cpp</code>, <code>mainwindow.h</code>, and <code>mainwindow.cpp</code>, plus <code>CMakeLists.txt</code> in the project root.</span>
+            <span class="data-ru">Создайте папку <code>src</code> с файлами <code>main.cpp</code>, <code>mainwindow.h</code> и <code>mainwindow.cpp</code>, а также файл <code>CMakeLists.txt</code> в корне проекта.</span>
+        </p>
+
+        <h3 class="h6 fw-bold mt-3 text-primary">Windows (Terminal)</h3>
+        <pre><code class="language-bash">mkdir src</code></pre>
+
+        <h3 class="h6 fw-bold mt-3 text-primary">Ubuntu (Terminal)</h3>
+        <pre><code class="language-bash">mkdir -p src</code></pre>
+
+        <!-- Code File 1: main.cpp -->
+        <h3 class="h6 fw-bold mt-4">
+            <span class="data-en">1. File Contents for src/main.cpp</span>
+            <span class="data-ru">1. Содержимое файла src/main.cpp</span>
+        </h3>
+        <pre><code class="language-cpp">#include "mainwindow.h"
+
+#include &lt;QApplication&gt;
+#include &lt;QSurfaceFormat&gt;
+
+int main(int argc, char *argv[])
+{
+    // Request OpenGL 3.3 Core Profile before creating QApplication
+    QSurfaceFormat format;
+    format.setVersion(3, 3);
+    format.setProfile(QSurfaceFormat::CoreProfile);
+    format.setDepthBufferSize(24);
+    QSurfaceFormat::setDefaultFormat(format);
+
+    QApplication a(argc, argv);
+    MainWindow w;
+    w.show();
+    return a.exec();
+}</code></pre>
+
+        <!-- Code File 2: mainwindow.h -->
+        <h3 class="h6 fw-bold mt-4">
+            <span class="data-en">2. File Contents for src/mainwindow.h</span>
+            <span class="data-ru">2. Содержимое файла src/mainwindow.h</span>
+        </h3>
+        <pre><code class="language-cpp">#pragma once
+
+#include &lt;glad/glad.h&gt;
+
+#include &lt;QElapsedTimer&gt;
+#include &lt;QMainWindow&gt;
+#include &lt;QOpenGLContext&gt;
+#include &lt;QOpenGLWidget&gt;
+#include &lt;QTimer&gt;
+
+class GLWidget : public QOpenGLWidget
+{
+    Q_OBJECT
+public:
+    explicit GLWidget(QWidget *parent = nullptr);
+    ~GLWidget() override;
+
+protected:
+    void initializeGL() override;
+    void resizeGL(int w, int h) override;
+    void paintGL() override;
+
+    // Input events forwarded to ImGui / ImPlot3D
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+    void wheelEvent(QWheelEvent *event) override;
+    void keyPressEvent(QKeyEvent *event) override;
+    void keyReleaseEvent(QKeyEvent *event) override;
+
+private:
+    QElapsedTimer m_timer;
+    QTimer m_updateTimer;
+};
+
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT
+public:
+    explicit MainWindow(QWidget *parent = nullptr);
+    ~MainWindow() override = default;
+
+private:
+    GLWidget *m_glWidget = nullptr;
+};</code></pre>
+
+        <!-- Code File 3: mainwindow.cpp -->
+        <h3 class="h6 fw-bold mt-4">
+            <span class="data-en">3. File Contents for src/mainwindow.cpp</span>
+            <span class="data-ru">3. Содержимое файла src/mainwindow.cpp</span>
+        </h3>
+        <pre><code class="language-cpp">#include "mainwindow.h"
+
+#include &lt;imgui.h&gt;
+#include &lt;imgui_impl_opengl3.h&gt;
+#include &lt;implot3d.h&gt;
+
+#include &lt;QKeyEvent&gt;
+#include &lt;QMouseEvent&gt;
+#include &lt;QWheelEvent&gt;
+
+#include &lt;array&gt;
+#include &lt;cmath&gt;
+
+// Helper to translate Qt Key to ImGuiKey
+static ImGuiKey QtKeyToImGuiKey(int key)
+{
+    switch (key)
+    {
+    case Qt::Key_Tab:
+        return ImGuiKey_Tab;
+    case Qt::Key_Left:
+        return ImGuiKey_LeftArrow;
+    case Qt::Key_Right:
+        return ImGuiKey_RightArrow;
+    case Qt::Key_Up:
+        return ImGuiKey_UpArrow;
+    case Qt::Key_Down:
+        return ImGuiKey_DownArrow;
+    case Qt::Key_PageUp:
+        return ImGuiKey_PageUp;
+    case Qt::Key_PageDown:
+        return ImGuiKey_PageDown;
+    case Qt::Key_Home:
+        return ImGuiKey_Home;
+    case Qt::Key_End:
+        return ImGuiKey_End;
+    case Qt::Key_Insert:
+        return ImGuiKey_Insert;
+    case Qt::Key_Delete:
+        return ImGuiKey_Delete;
+    case Qt::Key_Backspace:
+        return ImGuiKey_Backspace;
+    case Qt::Key_Space:
+        return ImGuiKey_Space;
+    case Qt::Key_Enter:
+    case Qt::Key_Return:
+        return ImGuiKey_Enter;
+    case Qt::Key_Escape:
+        return ImGuiKey_Escape;
+    case Qt::Key_Control:
+        return ImGuiKey_LeftCtrl;
+    case Qt::Key_Shift:
+        return ImGuiKey_LeftShift;
+    case Qt::Key_Alt:
+        return ImGuiKey_LeftAlt;
+    default:
+        if (key &gt;= Qt::Key_A &amp;&amp; key &lt;= Qt::Key_Z)
+            return static_cast&lt;ImGuiKey&gt;(ImGuiKey_A + (key - Qt::Key_A));
+        if (key &gt;= Qt::Key_0 &amp;&amp; key &lt;= Qt::Key_9)
+            return static_cast&lt;ImGuiKey&gt;(ImGuiKey_0 + (key - Qt::Key_0));
+        return ImGuiKey_None;
+    }
+}
+
+// ==========================================
+// GLWidget Implementation
+// ==========================================
+GLWidget::GLWidget(QWidget *parent)
+    : QOpenGLWidget(parent)
+{
+    setMouseTracking(true);
+    setFocusPolicy(Qt::StrongFocus);
+
+    // Trigger ~30 FPS updates for smooth dynamic 3D plotting with minimal CPU usage
+    connect(&amp;m_updateTimer, &amp;QTimer::timeout, this, QOverload&lt;&gt;::of(&amp;GLWidget::update));
+    m_updateTimer.start(33);
+}
+
+GLWidget::~GLWidget()
+{
+    m_updateTimer.stop();
+    makeCurrent();
+    ImGui_ImplOpenGL3_Shutdown();
+    ImPlot3D::DestroyContext();
+    ImGui::DestroyContext();
+    doneCurrent();
+}
+
+void GLWidget::initializeGL()
+{
+    // Initialize GLAD with Qt's proc loader
+    bool ok = gladLoadGLLoader([](const char *name) -&gt; void * {
+        return reinterpret_cast&lt;void *&gt;(QOpenGLContext::currentContext()-&gt;getProcAddress(name));
+    });
+
+    if (!ok)
+    {
+        qFatal("Failed to initialize GLAD using Qt OpenGL context!");
+    }
+
+    // Dear ImGui &amp; ImPlot3D Setup
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImPlot3D::CreateContext();
+
+    ImGuiIO &amp;io = ImGui::GetIO();
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+
+    ImGui::StyleColorsDark();
+    ImGui_ImplOpenGL3_Init("#version 330");
+
+    m_timer.start();
+}
+
+void GLWidget::resizeGL(int w, int h)
+{
+    glViewport(0, 0, w, h);
+}
+
+void GLWidget::paintGL()
+{
+    glClearColor(0.12f, 0.12f, 0.14f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    ImGuiIO &amp;io = ImGui::GetIO();
+    io.DisplaySize = ImVec2(static_cast&lt;float&gt;(width()), static_cast&lt;float&gt;(height()));
+    float dpr = static_cast&lt;float&gt;(devicePixelRatio());
+    io.DisplayFramebufferScale = ImVec2(dpr, dpr);
+
+    float dt = static_cast&lt;float&gt;(m_timer.restart()) / 1000.0f;
+    io.DeltaTime = dt &gt; 0.0f ? dt : (1.0f / 60.0f);
+
+    // Update dynamic 3D helix data
+    static float phase = 0.0f;
+    phase += io.DeltaTime * 1.5f;
+
+    constexpr int N = 200;
+    std::array&lt;float, N&gt; xs{};
+    std::array&lt;float, N&gt; ys{};
+    std::array&lt;float, N&gt; zs{};
+    for (int i = 0; i &lt; N; ++i)
+    {
+        float t = static_cast&lt;float&gt;(i) / static_cast&lt;float&gt;(N - 1);
+        float angle = t * 6.0f * 3.14159265f + phase;
+        xs[i] = 0.5f + 0.35f * std::cos(angle);
+        ys[i] = 0.5f + 0.35f * std::sin(angle);
+        zs[i] = t;
+    }
+
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui::NewFrame();
+
+    // Fill the window cleanly
+    ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(io.DisplaySize, ImGuiCond_Always);
+    ImGui::Begin("ImPlot3D", nullptr,
+                 ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
+
+    if (ImPlot3D::BeginPlot("Dynamic 3D Helix", ImVec2(-1.0f, -1.0f)))
+    {
+        ImPlot3D::PlotLine("Helix", xs.data(), ys.data(), zs.data(), N);
+        ImPlot3D::EndPlot();
+    }
+
+    ImGui::End();
+
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+}
+
+// Input handling
+void GLWidget::mousePressEvent(QMouseEvent *event)
+{
+    int button = -1;
+    if (event-&gt;button() == Qt::LeftButton)
+        button = 0;
+    if (event-&gt;button() == Qt::RightButton)
+        button = 1;
+    if (event-&gt;button() == Qt::MiddleButton)
+        button = 2;
+
+    if (button != -1)
+        ImGui::GetIO().AddMouseButtonEvent(button, true);
+
+    update();
+}
+
+void GLWidget::mouseReleaseEvent(QMouseEvent *event)
+{
+    int button = -1;
+    if (event-&gt;button() == Qt::LeftButton)
+        button = 0;
+    if (event-&gt;button() == Qt::RightButton)
+        button = 1;
+    if (event-&gt;button() == Qt::MiddleButton)
+        button = 2;
+
+    if (button != -1)
+        ImGui::GetIO().AddMouseButtonEvent(button, false);
+
+    update();
+}
+
+void GLWidget::mouseMoveEvent(QMouseEvent *event)
+{
+    ImGui::GetIO().AddMousePosEvent(static_cast&lt;float&gt;(event-&gt;position().x()),
+                                    static_cast&lt;float&gt;(event-&gt;position().y()));
+    update();
+}
+
+void GLWidget::wheelEvent(QWheelEvent *event)
+{
+    QPoint numPixels = event-&gt;pixelDelta();
+    QPoint numDegrees = event-&gt;angleDelta() / 8;
+
+    if (!numPixels.isNull())
+    {
+        ImGui::GetIO().AddMouseWheelEvent(static_cast&lt;float&gt;(numPixels.x()) * 0.1f,
+                                          static_cast&lt;float&gt;(numPixels.y()) * 0.1f);
+    }
+    else if (!numDegrees.isNull())
+    {
+        ImGui::GetIO().AddMouseWheelEvent(static_cast&lt;float&gt;(numDegrees.x()) / 15.0f,
+                                          static_cast&lt;float&gt;(numDegrees.y()) / 15.0f);
+    }
+    update();
+}
+
+void GLWidget::keyPressEvent(QKeyEvent *event)
+{
+    ImGuiKey imguiKey = QtKeyToImGuiKey(event-&gt;key());
+    if (imguiKey != ImGuiKey_None)
+    {
+        ImGui::GetIO().AddKeyEvent(imguiKey, true);
+    }
+    if (!event-&gt;text().isEmpty())
+    {
+        ImGui::GetIO().AddInputCharactersUTF8(event-&gt;text().toUtf8().constData());
+    }
+    update();
+}
+
+void GLWidget::keyReleaseEvent(QKeyEvent *event)
+{
+    ImGuiKey imguiKey = QtKeyToImGuiKey(event-&gt;key());
+    if (imguiKey != ImGuiKey_None)
+    {
+        ImGui::GetIO().AddKeyEvent(imguiKey, false);
+    }
+    update();
+}
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent)
+{
+    setWindowTitle("Qt 6 + ImPlot3D + OpenGL 3.3 Core");
+    resize(500, 500);
+
+    m_glWidget = new GLWidget(this);
+    setCentralWidget(m_glWidget);
+}</code></pre>
+
+        <!-- Code File 4: CMakeLists.txt -->
+        <h3 class="h6 fw-bold mt-4">
+            <span class="data-en">4. File Contents for CMakeLists.txt</span>
+            <span class="data-ru">4. Содержимое файла CMakeLists.txt</span>
+        </h3>
+        <pre><code class="language-cmake">cmake_minimum_required(VERSION 3.21)
+
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Release") # "Debug" or "Release"
+endif()
+
+project(implot3d-opengl-qt6-desktop LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# =============================================================================
+# Paths (All library versions visible in one place)
+# =============================================================================
+if(WIN32)
+    set(LIBS_ROOT "C:/libs")
+    set(QT_PATH   "C:/Qt/6.12.0_static_mingw162")
+else()
+    set(LIBS_ROOT "$ENV{HOME}/libs")
+    set(QT_PATH   "${LIBS_ROOT}/qt-6.12.0-static-gcc")
+endif()
+
+set(IMGUI_PATH    "${LIBS_ROOT}/imgui-1.93.0")
+set(IMPLOT3D_PATH "${LIBS_ROOT}/implot3d-0.5")
+set(GLAD_PATH     "${LIBS_ROOT}/glad-0.1.36/opengl-3.3")
+
+list(APPEND CMAKE_PREFIX_PATH "${QT_PATH}")
+
+# =============================================================================
+# Packages
+# =============================================================================
+find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets)
+if(UNIX AND NOT APPLE)
+    find_package(Qt6 QUIET COMPONENTS WaylandClient)
+endif()
+
+# =============================================================================
+# Target
+# =============================================================================
+set(APP_TARGET app)
+
+set(PROJECT_SOURCES
+    src/main.cpp
+    src/mainwindow.h
+    src/mainwindow.cpp
+)
+
+qt_add_executable(${APP_TARGET} ${PROJECT_SOURCES})
+
+set_target_properties(${APP_TARGET} PROPERTIES
+    AUTOMOC ON
+)
+
+target_include_directories(${APP_TARGET} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+# =============================================================================
+# Libraries
+# =============================================================================
+
+# --- GLAD (OpenGL 3.3 Core loader) -------------------------------------------
+add_library(glad STATIC
+    "${GLAD_PATH}/src/glad.c"
+)
+target_include_directories(glad PUBLIC
+    "${GLAD_PATH}/include"
+)
+
+# --- Dear ImGui (OpenGL 3.3 backend) -----------------------------------------
+add_library(imgui STATIC
+    "${IMGUI_PATH}/imgui.cpp"
+    "${IMGUI_PATH}/imgui_demo.cpp"
+    "${IMGUI_PATH}/imgui_draw.cpp"
+    "${IMGUI_PATH}/imgui_tables.cpp"
+    "${IMGUI_PATH}/imgui_widgets.cpp"
+    "${IMGUI_PATH}/backends/imgui_impl_opengl3.cpp"
+)
+target_include_directories(imgui PUBLIC
+    "${IMGUI_PATH}"
+    "${IMGUI_PATH}/backends"
+)
+target_compile_definitions(imgui PUBLIC
+    IMGUI_IMPL_OPENGL_LOADER_GLAD
+)
+target_link_libraries(imgui PUBLIC
+    glad
+)
+
+# --- ImPlot3D ----------------------------------------------------------------
+add_library(implot3d STATIC
+    "${IMPLOT3D_PATH}/implot3d.cpp"
+    "${IMPLOT3D_PATH}/implot3d_demo.cpp"
+    "${IMPLOT3D_PATH}/implot3d_items.cpp"
+    "${IMPLOT3D_PATH}/implot3d_meshes.cpp"
+)
+target_include_directories(implot3d PUBLIC
+    "${IMPLOT3D_PATH}"
+)
+target_link_libraries(implot3d PUBLIC
+    imgui
+)
+
+# =============================================================================
+# Link Libraries, Flags &amp; Stripping
+# =============================================================================
+target_link_libraries(${APP_TARGET} PRIVATE
+    implot3d
+    imgui
+    glad
+    Qt6::Widgets
+    Qt6::OpenGLWidgets
+)
+
+if(UNIX AND NOT APPLE)
+    if(TARGET Qt6::WaylandClient)
+        target_link_libraries(${APP_TARGET} PRIVATE Qt6::WaylandClient)
+    endif()
+    if(TARGET Qt6::QWaylandIntegrationPlugin)
+        qt_import_plugins(${APP_TARGET} INCLUDE Qt6::QWaylandIntegrationPlugin)
+    endif()
+endif()
+
+target_link_options(${APP_TARGET} PRIVATE -static-libgcc -static-libstdc++)
+
+if(WIN32)
+    target_link_libraries(${APP_TARGET} PRIVATE opengl32)
+    target_link_options(${APP_TARGET} PRIVATE -static)
+    if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+        target_link_options(${APP_TARGET} PRIVATE -mconsole)
+    else()
+        target_link_options(${APP_TARGET} PRIVATE -mwindows)
+    endif()
+endif()
+
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_compile_options(${APP_TARGET} PRIVATE -Os)
+    target_link_options(${APP_TARGET} PRIVATE -s)
+endif()</code></pre>
+    </section>
+
+    <!-- Step 3: Build & Execution Scripts -->
+    <section class="mb-4">
+        <h2 class="h4 fw-bold mb-3">
+            <span class="data-en">Step 3: Create Build &amp; Execution Scripts</span>
+            <span class="data-ru">Шаг 3: Создание скриптов сборки и запуска</span>
+        </h2>
+
+        <p>
+            <span class="data-en">Run only the scripts for the operating system you are currently building on:</span>
+            <span class="data-ru">Используйте скрипты только для той операционной системы, под которую вы сейчас собираете проект:</span>
+        </p>
+
+        <h3 class="h6 fw-bold mt-3 text-primary">Windows (MinGW / Batch Scripts)</h3>
+        <p class="fw-bold mb-1">config-win.bat</p>
+        <pre><code class="language-bash">cmake -G Ninja -S . -B dist/win</code></pre>
+
+        <p class="fw-bold mb-1">build-win.bat</p>
+        <pre><code class="language-bash">cmake --build dist/win</code></pre>
+
+        <p class="fw-bold mb-1">run-win.bat</p>
+        <pre><code class="language-bash">@echo off
+.\dist\win\app.exe</code></pre>
+
+        <p class="mt-3">
+            <span class="data-en">Run the scripts sequentially in Command Prompt or PowerShell:</span>
+            <span class="data-ru">Последовательно запустите скрипты в командной строке или PowerShell:</span>
+        </p>
+        <pre><code class="language-bash">config-win.bat
+build-win.bat
+run-win.bat</code></pre>
+
+        <h3 class="h6 fw-bold mt-4 text-primary">Ubuntu (Bash Scripts)</h3>
+        <p class="fw-bold mb-1">config-linux.sh</p>
+        <pre><code class="language-bash">#!/usr/bin/env bash
+set -e
+cmake -G Ninja -S . -B dist/linux</code></pre>
+
+        <p class="fw-bold mb-1">build-linux.sh</p>
+        <pre><code class="language-bash">#!/usr/bin/env bash
+set -e
+cmake --build dist/linux</code></pre>
+
+        <p class="fw-bold mb-1">run-linux.sh</p>
+        <pre><code class="language-bash">#!/usr/bin/env bash
+set -e
+./dist/linux/app</code></pre>
+
+        <div class="alert alert-info py-2 my-3">
+            <strong><span class="data-en">Note (Line Endings):</span><span class="data-ru">Примечание (переводы строк):</span></strong>
+            <span class="data-en">If creating <code>.sh</code> files on Windows in Sublime Text 4, make sure they use <strong>Unix (LF)</strong> line endings rather than Windows (CRLF): open <strong>View &rarr; Line Endings &rarr; Unix</strong>, then save the file.</span>
+            <span class="data-ru">Если вы создаёте <code>.sh</code>-файлы в Windows в Sublime Text 4, убедитесь, что выбраны переводы строк <strong>Unix (LF)</strong> вместо Windows (CRLF): откройте <strong>View &rarr; Line Endings &rarr; Unix</strong>, затем сохраните файл.</span>
+        </div>
+
+        <p class="mt-3">
+            <span class="data-en">Grant execute permissions and run on Ubuntu:</span>
+            <span class="data-ru">Выдайте права на выполнение и запустите в Ubuntu:</span>
+        </p>
+        <pre><code class="language-bash">chmod +x *.sh
+./config-linux.sh
+./build-linux.sh
+./run-linux.sh</code></pre>
+    </section>
+
+    <!-- Step 4: Expected Result -->
+    <section class="mb-4">
+        <h2 class="h4 fw-bold mb-3">
+            <span class="data-en">Step 4: Expected Result</span>
+            <span class="data-ru">Шаг 4: Ожидаемый результат</span>
+        </h2>
+
+        <p>
+            <span class="data-en">A Qt 6 window will open displaying an interactive, dynamically rotating 3D helix rendered by ImPlot3D. You can drag with the mouse to orbit the 3D view and scroll the mouse wheel to zoom.</span>
+            <span class="data-ru">Откроется окно Qt 6 с интерактивной динамически вращающейся 3D-спиралью, отрисованной через ImPlot3D. Вы можете вращать 3D-график перетаскиванием мыши и масштабировать колесом мыши.</span>
+        </p>
+    </section>
+
+    <!-- GitHub Repository Link -->
+    <section class="mt-5 pt-4 border-top text-center">
+        <p class="lead mb-3">
+            <span class="data-en">Complete unified source code and scripts are available on GitHub:</span>
+            <span class="data-ru">Полный исходный код и скрипты сборки доступны на GitHub:</span>
+        </p>
+        <a href="https://github.com/ivan-enzhaev/implot3d-opengl-qt6-desktop" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg px-4 shadow-sm">
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Смотреть на GitHub</span>
+        </a>
+    </section>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-c.min.js"></script>
+            <script src="/libs/prism/1.30.0/components/prism-cpp.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>

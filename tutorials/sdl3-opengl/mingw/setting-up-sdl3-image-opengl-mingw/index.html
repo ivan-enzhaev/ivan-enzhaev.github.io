@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    Setting up SDL3_image with OpenGL (MinGW)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container bg-white p-5 shadow-sm rounded mb-5">
+    <header class="mb-5 border-bottom pb-3">
+        <h1 class="fw-bold">
+            <span class="data-en">SDL3 & OpenGL: Texture Loading with SDL3_image</span>
+            <span class="data-ru">SDL3 и OpenGL: Загрузка текстур с помощью SDL3_image</span>
+        </h1>
+        <p class="lead text-muted">
+            <span class="data-en">A guide to loading image files into GPU memory as modern OpenGL textures within the SDL3 callback system.</span>
+            <span class="data-ru">Руководство по загрузке файлов изображений в память GPU как текстур OpenGL в современной системе обратных вызовов SDL3.</span>
+        </p>
+    </header>
+
+    <!-- <div class="alert alert-primary">
+        <span class="data-en"><strong>Prerequisite:</strong> Ensure you have SDL3, SDL3_image, and GLAD configured. See your local compiler directory references.</span>
+        <span class="data-ru"><strong>Предварительное условие:</strong> Убедитесь, что у вас настроены SDL3, SDL3_image и GLAD. См. пути к вашим локальным компиляторам.</span>
+    </div> -->
+
+    <!-- <div class="alert alert-primary">
+        <span class="data-en">
+            <strong>Prerequisite:</strong> Ensure you have SDL3, SDL3_image, and GLAD configured. 
+            See <a href="/tutorials/sdl3-opengles3/mingw/setting-up-sdl3-opengles3-mingw/" class="alert-link">your local compiler directory references</a>.
+        </span>
+        <span class="data-ru">
+            <strong>Предварительное условие:</strong> Убедитесь, что у вас настроены SDL3, SDL3_image и GLAD. 
+            См. <a href="/tutorials/sdl3-opengles3/mingw/setting-up-sdl3-opengles3-mingw/" class="alert-link">пути к вашим локальным компиляторам</a>.
+        </span>
+    </div> -->
+
+    <!-- <ul class="mb-4">
+        <li>
+            <span class="data-en">
+                <strong>Prerequisite:</strong> Ensure you have SDL3, SDL3_image, and GLAD configured. 
+                See <a href="/tutorials/sdl3-opengles3/mingw/setting-up-sdl3-opengles3-mingw/">your local compiler directory references</a>.
+            </span>
+            <span class="data-ru">
+                <strong>Предварительное условие:</strong> Убедитесь, что у вас настроены SDL3, SDL3_image и GLAD. 
+                См. <a href="/tutorials/sdl3-opengles3/mingw/setting-up-sdl3-opengles3-mingw/">пути к вашим локальным компиляторам</a>.
+            </span>
+        </li>
+    </ul> -->
+
+    <!-- <ul class="list-unstyled mb-4">
+        <li class="mb-3">
+            <h3 class="category-header m-0">
+                <span class="data-en">1. Obtain SDL3 and GLAD</span>
+                <span class="data-ru">1. Получение SDL3 и GLAD</span>
+            </h3>
+            <span class="data-en text-muted d-block mt-1">
+                Follow the guide to install and configure SDL3 and GLAD using CMake: 
+                <a href="/tutorials/sdl3-renderer/mingw/setting-up-sdl3-mingw/">Setting up SDL3 with find_package (MinGW)</a>.
+            </span>
+            <span class="data-ru text-muted d-block mt-1">
+                Следуйте руководству по установке и настройке SDL3 и GLAD с помощью CMake: 
+                <a href="/tutorials/sdl3-renderer/mingw/setting-up-sdl3-mingw/">Настройка SDL3 с помощью find_package (MinGW)</a>.
+            </span>
+        </li>
+
+        <li class="mb-4">
+            <h3 class="category-header m-0">
+                <span class="data-en">2. Obtain SDL3_image</span>
+                <span class="data-ru">2. Получение SDL3_image</span>
+            </h3>
+            <span class="data-en text-muted d-block mt-1">
+                Follow the guide to set up SDL3_image for loading textures: 
+                <a href="/tutorials/sdl3-renderer/mingw/setting-up-sdl3-image-mingw/">Setting up SDL3_image with find_package (MinGW)</a>.
+            </span>
+            <span class="data-ru text-muted d-block mt-1">
+                Следуйте руководству по настройке SDL3_image для загрузки текстур: 
+                <a href="/tutorials/sdl3-renderer/mingw/setting-up-sdl3-image-mingw/">Настройка SDL3_image с помощью find_package (MinGW)</a>.
+            </span>
+        </li>
+    </ul> -->
+
+    <ul class="list-unstyled mb-4">
+        <li class="mb-3">
+            <h3 class="category-header m-0">
+                <span class="data-en">1. Obtain SDL3 and GLAD</span>
+                <span class="data-ru">1. Получение SDL3 и GLAD</span>
+            </h3>
+            <!-- Wrapped in a div to force a new line without breaking CSS language rules -->
+            <div class="text-muted mt-1">
+                <span class="data-en">
+                    Follow the guide to install and configure SDL3 and GLAD using CMake: 
+                    <a href="/tutorials/sdl3-opengl/mingw/setting-up-sdl3-opengl-mingw/" target="_blank" rel="noopener noreferrer">Setting up SDL3 with find_package (MinGW)</a>.
+                </span>
+                <span class="data-ru">
+                    Следуйте руководству по установке и настройке SDL3 и GLAD с помощью CMake: 
+                    <a href="/tutorials/sdl3-opengl/mingw/setting-up-sdl3-opengl-mingw/" target="_blank" rel="noopener noreferrer">Настройка SDL3 с помощью find_package (MinGW)</a>.
+                </span>
+            </div>
+        </li>
+
+        <!-- <li class="mb-4">
+            <h3 class="category-header m-0">
+                <span class="data-en">2. Obtain SDL3_image</span>
+                <span class="data-ru">2. Получение SDL3_image</span>
+            </h3>
+            <div class="text-muted mt-1">
+                <span class="data-en">
+                    Follow the guide to set up SDL3_image for loading textures: 
+                    <a href="/tutorials/sdl3-renderer/mingw/setting-up-sdl3-image-mingw/" target="_blank" rel="noopener noreferrer">Setting up SDL3_image with find_package (MinGW)</a>.
+                </span>
+                <span class="data-ru">
+                    Следуйте руководству по настройке SDL3_image для загрузки текстур: 
+                    <a href="/tutorials/sdl3-renderer/mingw/setting-up-sdl3-image-mingw/" target="_blank" rel="noopener noreferrer">Настройка SDL3_image с помощью find_package (MinGW)</a>.
+                </span>
+            </div>
+        </li> -->
+    </ul>
+
+    <h3 class="category-header">
+        <span class="data-en">2. Obtain SDL3_image 3.4.4</span>
+        <span class="data-ru">2. Получение SDL3_image 3.4.4</span>
+    </h3>
+
+    <ul>
+        <li>
+            <span class="data-en">
+                Download two archives from the <a href="https://github.com/libsdl-org/SDL_image/releases/tag/release-3.4.4" target="_blank" rel="noopener noreferrer">official SDL_image release page</a>:
+            </span>
+            <span class="data-ru">
+                Скачайте два архива со страницы <a href="https://github.com/libsdl-org/SDL_image/releases/tag/release-3.4.4" target="_blank" rel="noopener noreferrer">официального релиза SDL_image</a>:
+            </span>
+            <!-- <div class="alert alert-primary mt-2">
+                <span class="data-en">
+                    <strong>Note:</strong> Ensure you move the headers and libraries so the structure is <code>SDL3_image-devel-3.4.4-mingw/include</code>, <code>SDL3_image-devel-3.4.4-mingw/lib</code>, etc.
+                </span>
+                <span class="data-ru">
+                    <strong>Примечание:</strong> Переместите заголовочные файлы и библиотеки так, чтобы структура папок была <code>SDL3_image-devel-3.4.4-mingw/include</code>, <code>SDL3_image-devel-3.4.4-mingw/lib</code> и т. д.
+                </span>
+            </div> -->
+            <br>
+            <img src="/assets/img/tutorials/sdl3-opengl/mingw/setting-up-sdl3-image-opengl/download-sdl3-image.png" alt="Download Link" class="img-fluid border rounded mt-3 shadow-sm">
+        </li>
+        <li>
+            <span class="data-en">
+                Extract the <b>SDL3_image-devel-3.4.4-mingw.zip</b> archive to the <code>C:/libs/SDL3_image-devel-3.4.4-mingw</code> folder.
+            </span>
+            <span class="data-ru">
+                Распакуйте архив <b>SDL3_image-devel-3.4.4-mingw.zip</b> в папку <code>C:/libs/SDL3_image-devel-3.4.4-mingw</code>.
+            </span>
+        </li>
+        <li>
+            <span class="data-en">
+                Move the headers and libraries so the structure is <code>SDL3_image-devel-3.4.4-mingw/include</code>, etc:
+            </span>
+            <span class="data-ru">
+                Переместите заголовочные файлы и библиотеки так, чтобы структура папок была <code>SDL3_image-devel-3.4.4-mingw/include</code> и т. д.:
+            </span>
+            <br>
+            <img src="/assets/img/tutorials/sdl3-opengl/mingw/setting-up-sdl3-image-opengl/setting-up-sdl3-image1.png" alt="Folder structure Link" class="img-fluid border rounded mt-3 shadow-sm">
+        </li>
+        <li>
+            <span class="data-en">Extract the <b>SDL3_image-3.4.4-win32-x64.zip</b> archive so the path is exactly <code>C:/libs/SDL3_image-3.4.4-win32-x64</code>:</span>
+            <span class="data-ru">Распакуйте архив <b>SDL3_image-3.4.4-win32-x64.zip</b> так, чтобы путь был именно <code>C:/libs/SDL3_image-3.4.4-win32-x64</code>:</span>
+            <br>
+            <img src="/assets/img/tutorials/sdl3-opengl/mingw/setting-up-sdl3-image-opengl/setting-up-sdl3-image2.png" alt="Folder structure Link" class="img-fluid border rounded mt-3 shadow-sm">
+        </li>
+    </ul>
+
+    <h3 class="category-header">
+        <span class="data-en">3. Add SDL3 to Environment Variables (Path)</span>
+        <span class="data-ru">3. Добавление SDL3 в переменные среды (Path)</span>
+    </h3>
+    <p class="mt-3">
+        <span class="data-en">To ensure your applications can find the <code>SDL3.dll</code> file at runtime, you should add the following path to the <b>Path</b> variable in your <b>User variables</b> section:</span>
+        <span class="data-ru">Чтобы приложения могли находить <code>SDL3.dll</code> файл при запуске, добавьте следующий путь в переменную <b>Path</b> в разделе <b>Переменные среды пользователя</b>:</span>
+    </p>
+    <div class="bg-light p-3 rounded border-start border-4 border-warning mb-4">
+        <code>C:\libs\SDL3_image-3.4.4-win32-x64</code>
+    </div>
+
+    <!-- <h3 class="category-header">
+        <span class="data-en">1. Project Directory Structure</span>
+        <span class="data-ru">1. Структура директории проекта</span>
+    </h3>
+
+    <div class="mb-4">
+        <p class="data-en"><strong>C++ Project:</strong> Create an empty folder named <code>texture-gles3-sdl3-cpp</code> and organize it as follows:</p>
+        <p class="data-ru"><strong>Проект на C++:</strong> Создайте пустую папку с именем <code>texture-gles3-sdl3-cpp</code> и организуйте её следующим образом:</p>
+        <pre><code>texture-gles3-sdl3-cpp/
+├── CMakeLists.txt
+├── assets/images/
+│   └── right-arrow.png
+└── src/
+    └── main.cpp</code></pre>
+    </div> -->
+
+    <h3 class="category-header">
+        <span class="data-en">4. Project Structure and Assets</span>
+        <span class="data-ru">4. Структура проекта и ресурсы</span>
+    </h3>
+
+    <div class="mb-4">
+        <p>
+            <span class="data-en">Before creating the files, download the required asset:</span>
+            <span class="data-ru">Перед созданием файлов скачайте необходимый ресурс:</span>
+        </p>
+        <ul>
+            <li>
+                <span class="data-en">Download the PNG file with transparent background: <a href="/assets/img/tutorials/sdl3-opengl/mingw/setting-up-sdl3-image-opengl/right-arrow.zip">right-arrow.zip</a></span>
+                <span class="data-ru">Скачайте PNG-файл с прозрачным фоном: <a href="/assets/img/tutorials/sdl3-opengl/mingw/setting-up-sdl3-image-opengl/right-arrow.zip">right-arrow.zip</a></span>
+            </li>
+            <li>
+                <span class="data-en">Note: This is a free file taken from <a href="https://www.flaticon.com/free-icons/arrow" target="_blank" rel="noopener noreferrer">this link</a>.</span>
+                <span class="data-ru">Примечание. Это бесплатный файл, который был взят <a href="https://www.flaticon.com/free-icons/arrow" target="_blank" rel="noopener noreferrer">по ссылке</a>.</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- <div class="mb-4">
+        <h6 class="fw-bold text-success">CMakeLists.txt</h6>
+        <pre><code class="language-cmake">set(CMAKE_BUILD_TYPE "Debug")
+cmake_minimum_required(VERSION 3.21)
+project(texture-gles3-sdl3-cpp)
+
+set(SDL3_DIR "C:/libs/SDL3-devel-3.4.8-mingw/lib/cmake/SDL3")
+set(SDL3_image_DIR "C:/libs/SDL3_image-devel-3.4.4-mingw/lib/cmake/SDL3_image")
+
+find_package(SDL3 REQUIRED)
+find_package(SDL3_image REQUIRED)
+
+add_executable(app)
+
+target_include_directories(app PRIVATE "C:/libs/glad-0.1.36/gles-3.0/include")
+
+target_sources(app
+PRIVATE
+    src/main.cpp
+    "C:/libs/glad-0.1.36/gles-3.0/src/glad.c"
+)
+
+# Copy the assets folder to the dist folder
+if(EXISTS "${CMAKE_SOURCE_DIR}/assets")
+    add_custom_command(TARGET app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${CMAKE_SOURCE_DIR}/assets"
+                "$&lt;TARGET_FILE_DIR:app&gt;/assets"
+        COMMENT "Copying assets directory"
+    )
+endif()
+
+target_link_libraries(app PRIVATE SDL3_image::SDL3_image SDL3::SDL3)
+target_link_options(app PRIVATE -mconsole)</code></pre>
+    </div> -->
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <p class="data-en"><strong>C Project:</strong> Create an empty folder named <code>texture-sdl3-opengl-mingw-c</code> and set up the following hierarchy by creating new <code>CMakeLists.txt</code> and <code>main.c</code> files:</p>
+            <p class="data-ru"><strong>Проект на C:</strong> Создайте пустую папку с именем <code>texture-sdl3-opengl-mingw-c</code> и подготовьте следующую иерархию, создав файлы <code>CMakeLists.txt</code> и <code>main.c</code>:</p>
+            <pre><code>texture-sdl3-opengl-mingw-c/
+├── CMakeLists.txt
+├── assets/images/
+│   └── right-arrow.png
+└── src/
+    └── main.c</code></pre>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <p class="data-en"><strong>C++ Project:</strong> Create an empty folder named <code>texture-sdl3-opengl-mingw-cpp</code> and set up the following hierarchy by creating new <code>CMakeLists.txt</code> and <code>main.cpp</code> files:</p>
+            <p class="data-ru"><strong>Проект на C++:</strong> Создайте пустую папку с именем <code>texture-sdl3-opengl-mingw-cpp</code> и подготовьте следующую иерархию, создав файлы <code>CMakeLists.txt</code> и <code>main.cpp</code>:</p>
+            <pre><code>texture-sdl3-opengl-mingw-cpp/
+├── CMakeLists.txt
+├── assets/images/
+│   └── right-arrow.png
+└── src/
+    └── main.cpp</code></pre>
+        </div>
+    </div>
+
+    <h3 class="category-header">
+        <span class="data-en">5. CMake Configuration</span>
+        <span class="data-ru">5. Конфигурация CMake</span>
+    </h3>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <p class="data-en"><strong>C Project:</strong> Copy and paste the following code into the <code>CMakeLists.txt</code> file:</p>
+            <p class="data-ru"><strong>Проект на C:</strong> Скопируйте и вставьте следующее содержимое в файл <code>CMakeLists.txt</code>:</p>
+                <pre><code class="language-cmake">set(CMAKE_BUILD_TYPE "Debug")
+cmake_minimum_required(VERSION 3.21)
+project(texture-sdl3-opengl-mingw-c)
+
+set(SDL3_DIR "C:/libs/SDL3-devel-3.4.8-mingw/lib/cmake/SDL3")
+set(SDL3_image_DIR "C:/libs/SDL3_image-devel-3.4.4-mingw/lib/cmake/SDL3_image")
+
+find_package(SDL3 REQUIRED)
+find_package(SDL3_image REQUIRED)
+
+add_executable(app)
+
+target_include_directories(app PRIVATE "C:/libs/glad-0.1.36/opengl-3.3/include")
+
+target_sources(app
+PRIVATE
+    src/main.c
+    "C:/libs/glad-0.1.36/opengl-3.3/src/glad.c"
+)
+
+# Copy the assets folder to the dist folder
+if(EXISTS "${CMAKE_SOURCE_DIR}/assets")
+    add_custom_command(TARGET app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${CMAKE_SOURCE_DIR}/assets"
+                "$&lt;TARGET_FILE_DIR:app&gt;/assets"
+        COMMENT "Copying assets directory"
+    )
+endif()
+
+target_link_libraries(app PRIVATE SDL3_image::SDL3_image SDL3::SDL3)
+target_link_options(app PRIVATE -mconsole)</code></pre>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <p class="data-en"><strong>C++ Project:</strong> Copy and paste the following code into the <code>CMakeLists.txt</code> file:</p>
+            <p class="data-ru"><strong>Проект на C++:</strong> Скопируйте и вставьте следующее содержимое в файл <code>CMakeLists.txt</code>:</p>
+                <pre><code class="language-cmake">set(CMAKE_BUILD_TYPE "Debug")
+cmake_minimum_required(VERSION 3.21)
+project(texture-sdl3-opengl-mingw-cpp)
+
+set(SDL3_DIR "C:/libs/SDL3-devel-3.4.8-mingw/lib/cmake/SDL3")
+set(SDL3_image_DIR "C:/libs/SDL3_image-devel-3.4.4-mingw/lib/cmake/SDL3_image")
+
+find_package(SDL3 REQUIRED)
+find_package(SDL3_image REQUIRED)
+
+add_executable(app)
+
+target_include_directories(app PRIVATE "C:/libs/glad-0.1.36/opengl-3.3/include")
+
+target_sources(app
+PRIVATE
+    src/main.cpp
+    "C:/libs/glad-0.1.36/opengl-3.3/src/glad.c"
+)
+
+# Copy the assets folder to the dist folder
+if(EXISTS "${CMAKE_SOURCE_DIR}/assets")
+    add_custom_command(TARGET app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${CMAKE_SOURCE_DIR}/assets"
+                "$&lt;TARGET_FILE_DIR:app&gt;/assets"
+        COMMENT "Copying assets directory"
+    )
+endif()
+
+target_link_libraries(app PRIVATE SDL3_image::SDL3_image SDL3::SDL3)
+target_link_options(app PRIVATE -mconsole)</code></pre>
+        </div>
+    </div>
+
+    <h3 class="category-header">
+        <span class="data-en">6. Source Code (OpenGL 3.3 Texture Mapping)</span>
+        <span class="data-ru">6. Исходный код (Текстурирование в OpenGL 3.3)</span>
+    </h3>
+
+    <p class="data-en">Copy and paste the following code into the <code>src/main.c</code> (or <code>src/main.cpp</code>) file:</p>
+    <p class="data-ru">Скопируйте и вставьте следующее содержимое в файл <code>src/main.c</code> (или <code>src/main.cpp</code>):
+
+    <!-- <h6 class="fw-bold text-primary">main.c / main.cpp</h6> -->
+
+    <p><strong>src/main.c</strong> (or <strong>src/main.cpp</strong>)</p>
+
+    <pre><code class="language-cpp">#define SDL_MAIN_USE_CALLBACKS 1
+
+#include &lt;glad/glad.h&gt;
+
+#include &lt;SDL3/SDL.h&gt;
+#include &lt;SDL3/SDL_main.h&gt;
+#include &lt;SDL3_image/SDL_image.h&gt;
+
+static SDL_Window *window = NULL;
+static SDL_GLContext glContext = NULL;
+static GLuint shaderProgram;
+static GLuint VAO, VBO, EBO;
+static GLuint textureID;
+
+const char *vertexShaderSource =
+    "#version 330 core\n"
+    "layout (location = 0) in vec3 aPosition;\n"
+    "layout (location = 1) in vec2 aTexCoord;\n"
+    "out vec2 vTexCoord;\n"
+    "void main() {\n"
+    "   gl_Position = vec4(aPosition, 1.0);\n"
+    "   vTexCoord = vec2(aTexCoord.x, 1.0 - aTexCoord.y);\n"
+    "}";
+
+const char *fragmentShaderSource =
+    "#version 330 core\n"
+    "precision mediump float;\n"
+    "out vec4 FragColor;\n"
+    "in vec2 vTexCoord;\n"
+    "uniform sampler2D ourTexture;\n"
+    "void main() {\n"
+    "   FragColor = texture(ourTexture, vTexCoord);\n"
+    "}";
+
+SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
+{
+    if (!SDL_Init(SDL_INIT_VIDEO))
+        return SDL_APP_FAILURE;
+
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+
+    window = SDL_CreateWindow("SDL3_image OpenGL", 380, 380, SDL_WINDOW_OPENGL);
+    if (!window)
+        return SDL_APP_FAILURE;
+
+    glContext = SDL_GL_CreateContext(window);
+
+    // Load standard Desktop GLAD mapping
+    if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress))
+    {
+        return SDL_APP_FAILURE;
+    }
+
+    SDL_GL_SetSwapInterval(1);
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    // Setup Geometry
+    float vertices[] = {
+        0.5f, 0.5f, 0.0f, 1.0f, 1.0f,
+        0.5f, -0.5f, 0.0f, 1.0f, 0.0f,
+        -0.5f, -0.5f, 0.0f, 0.0f, 0.0f,
+        -0.5f, 0.5f, 0.0f, 0.0f, 1.0f
+    };
+    unsigned int indices[] = { 0, 1, 3, 1, 2, 3 };
+
+    glGenVertexArrays(1, &VAO);
+    glGenBuffers(1, &VBO);
+    glGenBuffers(1, &EBO);
+
+    glBindVertexArray(VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *)0);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+    glBindVertexArray(0);
+
+    // Simple Shader Compilation
+    GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+    glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
+    glCompileShader(vertexShader);
+
+    GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+    glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
+    glCompileShader(fragmentShader);
+
+    shaderProgram = glCreateProgram();
+    glAttachShader(shaderProgram, vertexShader);
+    glAttachShader(shaderProgram, fragmentShader);
+    glLinkProgram(shaderProgram);
+
+    glDeleteShader(vertexShader);
+    glDeleteShader(fragmentShader);
+
+    // Load Image file via SDL3_image directly into memory surface
+    const char *texturePath = "assets/images/right-arrow.png";
+    SDL_Surface *surface = IMG_Load(texturePath);
+    if (!surface)
+    {
+        SDL_Log("Image loading failed: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    // Convert to standardized ABGR8888 (Matches GL_RGBA memory layout perfectly)
+    SDL_Surface *optimizedSurface = SDL_ConvertSurface(surface, SDL_PIXELFORMAT_ABGR8888);
+    SDL_DestroySurface(surface); // Free the unoptimized source copy immediately
+
+    if (!optimizedSurface)
+    {
+        SDL_Log("Surface conversion failed: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    // Convert pixels to an OpenGL Texture Object
+    glGenTextures(1, &textureID);
+    glBindTexture(GL_TEXTURE_2D, textureID);
+
+    // Set wrapping/filtering options
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    // Upload using strict GL_RGBA formatting (Since it is safely converted)
+    glTexImage2D(
+        GL_TEXTURE_2D,
+        0,
+        GL_RGBA,
+        optimizedSurface->w,
+        optimizedSurface->h,
+        0,
+        GL_RGBA,
+        GL_UNSIGNED_BYTE,
+        optimizedSurface->pixels);
+    glGenerateMipmap(GL_TEXTURE_2D);
+
+    // Free optimized surface copy from CPU RAM
+    SDL_DestroySurface(optimizedSurface);
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
+{
+    if (event->type == SDL_EVENT_QUIT)
+        return SDL_APP_SUCCESS;
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppIterate(void *appstate)
+{
+    glClearColor(0.392f, 0.392f, 0.392f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    glUseProgram(shaderProgram);
+    glBindTexture(GL_TEXTURE_2D, textureID);
+    glBindVertexArray(VAO);
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+    glBindVertexArray(0);
+
+    SDL_GL_SwapWindow(window);
+    return SDL_APP_CONTINUE;
+}
+
+void SDL_AppQuit(void *appstate, SDL_AppResult result)
+{
+    glDeleteVertexArrays(1, &VAO);
+    glDeleteBuffers(1, &VBO);
+    glDeleteBuffers(1, &EBO);
+    glDeleteProgram(shaderProgram);
+    SDL_GL_DestroyContext(glContext);
+    SDL_DestroyWindow(window);
+}</code></pre>
+
+    <!-- <h3 class="category-header">
+        <span class="data-en">4. Key Technical Differences from SDL_Renderer</span>
+        <span class="data-ru">4. Ключевые технические различия с SDL_Renderer</span>
+    </h3>
+    <p>
+        <span class="data-en">Unlike <code>SDL_RenderTexture</code>, which masks state execution internally, OpenGL ES 3.0 requires manual conversion of an <code>SDL_Surface</code> structure allocation block to a textured object ID (<code>glBindTexture</code>). Hardware texture space is mapped onto polygons through attributes managed explicitly inside custom GLSL shaders.</span>
+        <span class="data-ru">В отличие от функции <code>SDL_RenderTexture</code>, которая скрывает выполнение конвейера внутри, OpenGL ES 3.0 требует ручной конвертации структуры <code>SDL_Surface</code> в ID объекта текстуры (<code>glBindTexture</code>). Пространство текстуры мапится на полигоны с помощью атрибутов в кастомных шейдерах GLSL.</span>
+    </p> -->
+
+    <h3 class="category-header">
+        <span class="data-en">7. Opening the Project in IDEs</span>
+        <span class="data-ru">7. Открытие проекта в IDE</span>
+    </h3>
+    <p>
+        <span class="data-en">Open the <b>CMakeLists.txt</b> file in <b>CLion</b> or <b>Qt Creator</b>. CMake will handle the rest.</span>
+        <span class="data-ru">Откройте файл <b>CMakeLists.txt</b> в <b>CLion</b> или <b>Qt Creator</b>. CMake позаботится об остальном.</span>
+    </p>
+    <h3 class="category-header">
+        <span class="data-en">8. Automation Scripts (.bat)</span>
+        <span class="data-ru">8. Скрипты автоматизации (.bat)</span>
+    </h3>
+
+    <p class="data-en">
+        You can open the project folder in <b>Sublime Text 4</b> (or <b>Notepad++</b>). Create the following <code>.bat</code> scripts in the project root directory to automate the configuration, building, and running of your application:
+    </p>
+    <p class="data-ru">
+        Вы можете открыть папку проекта в <b>Sublime Text 4</b> (или <b>Notepad++</b>). Создайте следующие <code>.bat</code> скрипты в корневой директории проекта для автоматизации конфигурации, сборки и запуска вашего приложения:
+    </p>
+
+    <div class="row">
+        <div class="col-md-4">
+            <h6 class="fw-bold text-secondary">1. config-exe.bat</h6>
+            <pre><code class="language-bash">cmake -G "MinGW Makefiles" -S . -B dist/exe</code></pre>
+        </div>
+        <div class="col-md-4">
+            <h6 class="fw-bold text-secondary">2. build-exe.bat</h6>
+            <pre><code class="language-bash">cd dist\exe
+cmake --build .
+cd ..\..</code></pre>
+        </div>
+        <div class="col-md-4">
+            <h6 class="fw-bold text-secondary">3. run-exe.bat</h6>
+            <pre><code class="language-bash">dist\exe\app</code></pre>
+        </div>
+    </div>
+
+    <p class="data-en">
+        To build and launch the application, run these scripts in the terminal in the following order:
+    </p>
+    <p class="data-ru">
+        Чтобы собрать и запустить приложение, выполните эти скрипты в терминале в следующем порядке:
+    </p>
+
+    <div class="bg-light p-3 border rounded">
+        <pre class="mb-0"><code class="language-bash">config-exe
+build-exe
+run-exe</code></pre>
+    </div>
+
+    <!-- Downloads Section -->
+    <!-- H:\projects\opengl\textures\texture-sdl3-opengl-mingw-c -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">9. Source Code & Downloads</span>
+        <span class="data-ru">9. Исходный код и загрузки</span>
+    </h3>
+    <p class="mt-3">
+        <span class="data-en">You can download the complete configured project as a ZIP archive or explore the source code directly on GitHub:</span>
+        <span class="data-ru">Вы можете скачать готовую настроенную сборку проекта в виде ZIP-архива или изучить исходный код прямо на GitHub:</span>
+    </p>
+
+    <div class="d-flex flex-wrap gap-3 my-4">
+        <!-- GitHub Link -->
+        <a href="https://github.com/ivan-enzhaev/texture-sdl3-opengl-mingw-c" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark d-inline-flex align-items-center">
+            <i class="fab fa-github me-2"></i>
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Открыть на GitHub</span>
+        </a>
+
+        <!-- Direct Download Link -->
+        <a href="/assets/img/tutorials/sdl3-opengl/mingw/setting-up-sdl3-image-opengl/texture-sdl3-opengl-mingw-c.zip" download class="btn btn-primary d-inline-flex align-items-center">
+            <i class="fas fa-file-archive me-2"></i>
+            <span class="data-en">Download ZIP Archive</span>
+            <span class="data-ru">Скачать ZIP-архив</span>
+        </a>
+    </div>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-c.min.js"></script>
+            <script src="/libs/prism/1.30.0/components/prism-cpp.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>

@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    Setting up IXWebSocket with SDL3 and OpenGL (MinGW)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container bg-white p-5 shadow-sm rounded mb-5">
+    <header class="mb-5 border-bottom pb-3">
+        <h1 class="fw-bold">
+            <span class="data-en">Setting up IXWebSocket with SDL3 and OpenGL (MinGW)</span>
+            <span class="data-ru">Настройка IXWebSocket с SDL3 и OpenGL (MinGW)</span>
+        </h1>
+        <p class="lead text-muted">
+            <span class="data-en">Building and running an SDL3 and OpenGL 3.3 desktop application with IXWebSocket networking on Windows using MinGW 13.1 and CMake.</span>
+            <span class="data-ru">Сборка и запуск десктопного приложения SDL3 и OpenGL 3.3 с сетевой частью на IXWebSocket на Windows с помощью MinGW 13.1 и CMake.</span>
+        </p>
+    </header>
+
+    <ul class="list-unstyled mb-4">
+        <li class="mb-3">
+            <h3 class="category-header m-0">
+                <span class="data-en">1. Obtain SDL3 and GLAD</span>
+                <span class="data-ru">1. Получение SDL3 и GLAD</span>
+            </h3>
+            <!-- Wrapped in a div to force a new line without breaking CSS language rules -->
+            <div class="text-muted mt-1">
+                <span class="data-en">
+                    Follow the guide to install and configure SDL3 and GLAD using CMake: 
+                    <a href="/tutorials/sdl3-opengl/mingw/setting-up-sdl3-opengl-mingw/" target="_blank" rel="noopener noreferrer">Setting up SDL3 with find_package (MinGW)</a>.
+                </span>
+                <span class="data-ru">
+                    Следуйте руководству по установке и настройке SDL3 и GLAD с помощью CMake: 
+                    <a href="/tutorials/sdl3-opengl/mingw/setting-up-sdl3-opengl-mingw/" target="_blank" rel="noopener noreferrer">Настройка SDL3 с помощью find_package (MinGW)</a>.
+                </span>
+            </div>
+        </li>
+    </ul>
+
+    <ul class="list-unstyled mb-4">
+        <li class="mb-3">
+            <h3 class="category-header m-0">
+                <span class="data-en">2. Obtain IXWebSocket</span>
+                <span class="data-ru">2. Получение IXWebSocket</span>
+            </h3>
+            <!-- Wrapped in a div to force a new line without breaking CSS language rules -->
+            <div class="text-muted mt-1">
+                <span class="data-en">
+                    Follow the guide to install and configure IXWebSocket using CMake: 
+                    <a href="/tutorials/tools/mingw/building-ixwebsocket-mbedtls-zlib-mingw/" target="_blank" rel="noopener noreferrer">Building IXWebSocket, MbedTLS, and zlib from Source (MinGW)</a>.
+                </span>
+                <span class="data-ru">
+                    Следуйте руководству по установке и настройке IXWebSocket с помощью CMake: 
+                    <a href="/tutorials/tools/mingw/building-ixwebsocket-mbedtls-zlib-mingw/" target="_blank" rel="noopener noreferrer">Сборка IXWebSocket, MbedTLS и zlib из исходного кода (MinGW)</a>.
+                </span>
+            </div>
+        </li>
+    </ul>
+
+    <!-- <div class="alert alert-primary">
+        <span class="data-en"><strong>Prerequisite:</strong> Ensure you have your compiler set up and libraries downloaded to your <code>C:/libs</code> folder.</span>
+        <span class="data-ru"><strong>Предварительное условие:</strong> Убедитесь, что у вас настроен компилятор и скачаны библиотеки в папку <code>C:/libs</code>.</span>
+    </div> -->
+
+    <!-- <pre><code class="language-bash">git clone --depth 1 --branch v3.6.6 https://github.com/Mbed-TLS/mbedtls.git
+cd mbedtls
+git submodule update --init --recursive
+cmake -G "MinGW Makefiles" -S . -B dist -DCMAKE_INSTALL_PREFIX=C:/libs/mbedtls-3.6.6-mingw
+cmake --build dist -j8
+cmake --install dist</code></pre> -->
+
+    <!-- <pre><code>cmake -G "MinGW Makefiles" --fresh -S . -B dist -DCMAKE_INSTALL_PREFIX=C:/libs/mbedtls-3.6.6-mingw</code></pre> -->
+
+    <!-- <pre><code class="language-bash">cmake -G "MinGW Makefiles" --fresh -S . -B dist -DCMAKE_INSTALL_PREFIX=C:/libs/IXWebSocket-12.0.0-mingw -DZLIB_INCLUDE_DIR=C:/libs/zlib-1.3.2-mingw/include -DZLIB_LIBRARY=C:/libs/zlib-1.3.2-mingw/lib/libzs.a -DMBEDTLS_LIBRARY=C:/libs/mbedtls-3.6.6-mingw/lib/libmbedtls.a -DMBEDTLS_INCLUDE_DIRS=C:/libs/mbedtls-3.6.6-mingw/include -DMBEDX509_LIBRARY=C:/libs/mbedtls-3.6.6-mingw/lib/libmbedx509.a -DMBEDCRYPTO_LIBRARY=C:/libs/mbedtls-3.6.6-mingw/lib/libmbedcrypto.a -DUSE_TLS=ON -DUSE_WS=ON -DUSE_ZLIB=ON -DCMAKE_CXX_STANDARD_LIBRARIES="-lbcrypt -lcrypt32 -lws2_32" -DCMAKE_CXX_FLAGS="-DIXWEBSOCKET_USE_MBED_TLS_MIN_VERSION_3"
+cmake --build dist -j8
+cmake --install dist</code></pre> -->
+
+    <!-- <pre><code class="language-bash">[ 82%] Building CXX object CMakeFiles/ixwebsocket.dir/ixwebsocket/IXWebSocketProxyServer.cpp.obj
+[ 84%] Building CXX object CMakeFiles/ixwebsocket.dir/ixwebsocket/IXWebSocketServer.cpp.obj
+[ 86%] Building CXX object CMakeFiles/ixwebsocket.dir/ixwebsocket/IXWebSocketTransport.cpp.obj
+[ 88%] Building CXX object CMakeFiles/ixwebsocket.dir/ixwebsocket/IXSocketMbedTLS.cpp.obj
+[ 90%] Linking CXX static library libspdlog.a
+[ 90%] Built target spdlog
+C:\libs\IXWebSocket-12.0.0\ixwebsocket\IXSocketMbedTLS.cpp: In member function 'bool ix::SocketMbedTLS::init(const std::string&, bool, std::string&)':
+C:\libs\IXWebSocket-12.0.0\ixwebsocket\IXSocketMbedTLS.cpp:146:41: error: too few arguments to function 'int mbedtls_pk_parse_keyfile(mbedtls_pk_context*, const char*, const char*, int (*)(void*, unsigned char*, size_t), void*)'
+  146 |             if (mbedtls_pk_parse_keyfile(&_pkey, _tlsOptions.keyFile.c_str(), "") < 0)
+      |                 ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from C:/libs/mbedtls-3.6.6-mingw/include/mbedtls/ssl_ciphersuites.h:16,
+                 from C:/libs/mbedtls-3.6.6-mingw/include/mbedtls/ssl.h:20,
+                 from C:/libs/mbedtls-3.6.6-mingw/include/mbedtls/debug.h:15,
+                 from C:\libs\IXWebSocket-12.0.0\ixwebsocket\IXSocketMbedTLS.h:13,
+                 from C:\libs\IXWebSocket-12.0.0\ixwebsocket\IXSocketMbedTLS.cpp:12:
+C:/libs/mbedtls-3.6.6-mingw/include/mbedtls/pk.h:1177:5: note: declared here
+ 1177 | int mbedtls_pk_parse_keyfile(mbedtls_pk_context *ctx,
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~
+mingw32-make[2]: *** [CMakeFiles\ixwebsocket.dir\build.make:619: CMakeFiles/ixwebsocket.dir/ixwebsocket/IXSocketMbedTLS.cpp.obj] Error 1
+mingw32-make[2]: *** Waiting for unfinished jobs....
+mingw32-make[1]: *** [CMakeFiles\Makefile2:131: CMakeFiles/ixwebsocket.dir/all] Error 2
+mingw32-make: *** [Makefile:135: all] Error 2</code></pre> -->
+
+    <!-- <h3 class="category-header">
+        <span class="data-en">1. Compile WebSocket Dependencies</span>
+        <span class="data-ru">1. Компиляция зависимостей WebSocket</span>
+    </h3>
+    <p>
+        <span class="data-en">To build IXWebSocket statically with TLS support on Windows via MinGW, compile the stack in the following order using your terminal:</span>
+        <span class="data-ru">Чтобы собрать IXWebSocket статически с поддержкой TLS на Windows через MinGW, скомпилируйте стек в следующем порядке через терминал:</span>
+    </p> -->
+
+    <!-- <h6 class="fw-bold text-secondary">Zlib (v1.3.2)</h6>
+    <pre><code class="language-bash">cd C:\libs\zlib-1.3.2
+cmake -G "MinGW Makefiles" -S . -B dist -DCMAKE_INSTALL_PREFIX=C:/libs/zlib-1.3.2-mingw
+cmake --build dist -j8
+cmake --install dist</code></pre> -->
+
+    <!-- <h6 class="fw-bold text-secondary">Mbed TLS (v3.6.2)</h6>
+    <pre><code class="language-bash">cd C:\libs\mbedtls-3.6.2
+cmake -G "MinGW Makefiles" -S . -B dist -DCMAKE_INSTALL_PREFIX=C:/libs/mbedtls-3.6.2-mingw -DENABLE_TESTING=OFF
+cmake --build dist -j8
+cmake --install dist</code></pre> -->
+
+    <!-- <h6 class="fw-bold text-secondary">IXWebSocket (v12.0.0)</h6>
+    <div class="alert alert-warning py-2">
+        <span class="data-en"><strong>Notice:</strong> We pass <code>-DCMAKE_CXX_STANDARD_LIBRARIES="-lbcrypt -lcrypt32 -lws2_32"</code> to guarantee system cryptography routines link correctly at the absolute end of the command line chain.</span>
+        <span class="data-ru"><strong>Примечание:</strong> Мы передаем флаг <code>-DCMAKE_CXX_STANDARD_LIBRARIES="-lbcrypt -lcrypt32 -lws2_32"</code>, чтобы гарантировать корректную линковку системных библиотек шифрования в самом конце цепочки аргументов.</span>
+    </div>
+    <pre><code class="language-bash">cd C:\libs\IXWebSocket-12.0.0
+cmake -G "MinGW Makefiles" --fresh -S . -B dist -DCMAKE_INSTALL_PREFIX=C:/libs/IXWebSocket-12.0.0-mingw -DZLIB_INCLUDE_DIR=C:/libs/zlib-1.3.2-mingw/include -DZLIB_LIBRARY=C:/libs/zlib-1.3.2-mingw/lib/libzs.a -DMBEDTLS_LIBRARY=C:/libs/mbedtls-3.6.2-mingw/lib/libmbedtls.a -DMBEDTLS_INCLUDE_DIRS=C:/libs/mbedtls-3.6.2-mingw/include -DMBEDX509_LIBRARY=C:/libs/mbedtls-3.6.2-mingw/lib/libmbedx509.a -DMBEDCRYPTO_LIBRARY=C:/libs/mbedtls-3.6.2-mingw/lib/libmbedcrypto.a -DUSE_TLS=ON -DUSE_WS=ON -DUSE_ZLIB=ON -DCMAKE_CXX_STANDARD_LIBRARIES="-lbcrypt -lcrypt32 -lws2_32"
+cmake --build dist -j8
+cmake --install dist</code></pre> -->
+
+    <h3 class="category-header">
+        <span class="data-en">3. Project Structure</span>
+        <span class="data-ru">3. Структура проекта</span>
+    </h3>
+    <p class="data-en">Create an empty folder named <code>ixwebsocket-opengl-sdl3-cpp</code> and set up the following files:</p>
+    <p class="data-ru">Создайте пустую папку с именем <code>ixwebsocket-opengl-sdl3-cpp</code> и подготовьте следующие файлы:</p>
+    <pre><code>ixwebsocket-opengl-sdl3-cpp/
+├── CMakeLists.txt
+└── src/
+    └── main.cpp</code></pre>
+
+    <h3 class="category-header">
+        <span class="data-en">4. Project Configuration (CMakeLists.txt)</span>
+        <span class="data-ru">4. Конфигурация проекта (CMakeLists.txt)</span>
+    </h3>
+    <p class="data-en">Copy and paste the layout rules below to resolve static headers and add internal Win32 socket subsystems (<code>ws2_32</code>, <code>crypt32</code>, <code>bcrypt</code>):</p>
+    <p class="data-ru">Скопируйте и вставьте правила конфигурации ниже, чтобы подключить статические заголовки и системные библиотеки сокетов Win32 (<code>ws2_32</code>, <code>crypt32</code>, <code>bcrypt</code>):</p>
+
+    <pre><code class="language-cmake">set(CMAKE_BUILD_TYPE "Debug")
+cmake_minimum_required(VERSION 3.21)
+project(ixwebsocket-opengl-sdl3-cpp)
+
+# SDL3 Setup
+set(SDL3_DIR "C:/libs/SDL3-devel-3.4.8-mingw/lib/cmake/SDL3")
+find_package(SDL3 REQUIRED)
+
+add_executable(app)
+
+# Include Directories
+target_include_directories(app PRIVATE 
+    "C:/libs/glad-0.1.36/opengl-3.3/include"
+    "C:/libs/IXWebSocket-12.0.0-mingw-master/include"
+    "C:/libs/mbedtls-4.1.0-mingw/include"
+    "C:/libs/zlib-1.3.2-mingw/include"
+)
+
+# Source Mapping
+target_sources(app PRIVATE
+    "C:/libs/glad-0.1.36/opengl-3.3/src/glad.c"
+    src/main.cpp
+)
+
+# Static Link Targets (Order Matters for MinGW Linker Validation!)
+target_link_libraries(app PRIVATE 
+    SDL3::SDL3
+    "C:/libs/IXWebSocket-12.0.0-mingw-master/lib/libixwebsocket.a"
+    "C:/libs/mbedtls-4.1.0-mingw/lib/libmbedx509.a"
+    "C:/libs/mbedtls-4.1.0-mingw/lib/libmbedtls.a"
+    "C:/libs/mbedtls-4.1.0-mingw/lib/libmbedcrypto.a"
+    "C:/libs/zlib-1.3.2-mingw/lib/libzs.a"
+    ws2_32
+    wsock32
+    crypt32
+    bcrypt
+)
+
+target_link_options(app PRIVATE -mconsole)</code></pre>
+
+    <h3 class="category-header">
+        <span class="data-en">5. Source Code</span>
+        <span class="data-ru">5. Исходный код</span>
+    </h3>
+    <p class="data-en">This application initializes an OpenGL 3.3 context via the modern SDL3 callback structure while managing a non-blocking WebSocket connection running on a background thread:</p>
+    <p class="data-ru">Это приложение инициализирует контекст OpenGL 3.3 с помощью современной структуры колбэков SDL3, параллельно управляя неблокирующим WebSocket-подключением, работающим в фоновом потоке:</p>
+
+    <h6 class="fw-bold text-primary">src/main.cpp</h6>
+    <pre><code class="language-cpp">#define SDL_MAIN_USE_CALLBACKS 1
+
+#include &lt;glad/glad.h&gt;
+#include &lt;SDL3/SDL.h&gt;
+#include &lt;SDL3/SDL_main.h&gt;
+
+#include &lt;ixwebsocket/IXNetSystem.h&gt; // Required header for Network Init
+#include &lt;ixwebsocket/IXWebSocket.h&gt;
+#include &lt;iostream&gt;
+
+struct AppContext
+{
+    SDL_Window *window;
+    SDL_GLContext glContext;
+    ix::WebSocket webSocket;
+};
+
+SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
+{
+    // Initialize the network subsystem for Windows (Winsock)
+    ix::initNetSystem();
+
+    if (!SDL_Init(SDL_INIT_VIDEO))
+    {
+        std::cerr << "Failed to init SDL Video" << std::endl;
+        ix::uninitNetSystem();
+        return SDL_APP_FAILURE;
+    }
+
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+
+    SDL_Window *window =SDL_CreateWindow("SDL3 + IXWebSocket", 380, 380, SDL_WINDOW_OPENGL);
+    if (!window)
+    {
+        ix::uninitNetSystem();
+        return SDL_APP_FAILURE;
+    }
+
+    SDL_GLContext glContext =SDL_GL_CreateContext(window);
+    if (!glContext)
+    {
+        ix::uninitNetSystem();
+        return SDL_APP_FAILURE;
+    }
+
+    if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress))
+    {
+        std::cerr << "Failed to init GLAD" << std::endl;
+        SDL_GL_DestroyContext(glContext);
+        SDL_DestroyWindow(window);
+        ix::uninitNetSystem();
+        return SDL_APP_FAILURE;
+    }
+
+    SDL_GL_SetSwapInterval(1);
+
+    // Allocate the state onto the heap and pass it to SDL
+    AppContext *app = new AppContext();
+    app->window = window;
+    app->glContext = glContext;
+    *appstate = app;
+
+    // IXWebSocket Network Initialization
+    std::string url("ws://localhost:3000");
+    app->webSocket.setUrl(url);
+
+    app->webSocket.setOnMessageCallback([app](const ix::WebSocketMessagePtr &msg) {
+        if (msg->type == ix::WebSocketMessageType::Message)
+        {
+            std::cout << "Received: " << msg->str << std::endl;
+        }
+        else if (msg->type == ix::WebSocketMessageType::Open)
+        {
+            std::cout << "Connected to WebSocket Server!" << std::endl;
+            app->webSocket.send("Hello from SDL3 Client!");
+        }
+        else if (msg->type == ix::WebSocketMessageType::Close)
+        {
+            std::cout << "Disconnected from Server" << std::endl;
+        }
+        else if (msg->type == ix::WebSocketMessageType::Error)
+        {
+            std::cerr << "Error: " << msg->errorInfo.reason << std::endl;
+        }
+    });
+
+    std::cout << "Connecting to " << url << "..." << std::endl;
+    app->webSocket.start(); // Non-blocking background worker thread
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
+{
+    if (event->type == SDL_EVENT_QUIT)
+    {
+        return SDL_APP_SUCCESS;
+    }
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppIterate(void *appstate)
+{
+    AppContext *app = (AppContext *)appstate;
+
+    // Render loop backdrop updates
+    glClearColor(0.15f, 0.15f, 0.15f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    SDL_GL_SwapWindow(app->window);
+    return SDL_APP_CONTINUE;
+}
+
+void SDL_AppQuit(void *appstate, SDL_AppResult result)
+{
+    AppContext *app = (AppContext *)appstate;
+    if (app)
+    {
+        app->webSocket.stop(); // Cleanly stop background socket thread
+        SDL_GL_DestroyContext(app->glContext);
+        SDL_DestroyWindow(app->window);
+        delete app; // Free allocated memory
+    }
+
+    // Clean up Windows socket resources on exit
+    ix::uninitNetSystem();
+
+    SDL_Quit();
+    std::cout << "Application exited cleanly." << std::endl;
+}</code></pre>
+
+    <!-- <h3 class="category-header">
+        <span class="data-en">5. Test Node.js WebSocket Server</span>
+        <span class="data-ru">5. Тестовый сервер WebSocket на Node.js</span>
+    </h3>
+    <p class="data-en">To verify your application communication layer locally, setup a small script named <code>server.js</code>:</p>
+    <p class="data-ru">Чтобы проверить работоспособность коммуникационного слоя локально, настройте небольшой скрипт <code>server.js</code>:</p>
+
+    <pre><code class="language-javascript">const WebSocket = require('ws');
+const wss = new WebSocket.Server({ port: 3000 });
+
+wss.on('connection', (ws) => {
+    console.log('Client connected');
+
+    ws.on('message', (message) => {
+        console.log('Received message:', message.toString());
+    });
+
+    ws.on('close', () => {
+        console.log('Client disconnected');
+    });
+});
+console.log('WebSocket server is listening on ws://localhost:3000');</code></pre> -->
+
+    <h3 class="category-header">
+        <span class="data-en">6. Test Node.js WebSocket Server</span>
+        <span class="data-ru">6. Тестовый сервер WebSocket на Node.js</span>
+    </h3>
+    <p class="data-en">To verify your application communication layer locally, follow these steps to set up a small WebSocket server:</p>
+    <p class="data-ru">Чтобы проверить работоспособность коммуникационного слоя локально, выполните следующие шаги для настройки небольшого WebSocket-сервера:</p>
+
+    <h6 class="fw-bold text-secondary mt-3">
+        <span class="data-en">A. Prerequisites & Installation</span>
+        <span class="data-ru">A. Предварительные требования и установка</span>
+    </h6>
+    <ol class="ps-3">
+        <li>
+            <span class="data-en">Download and install <a href="https://nodejs.org/" target="_blank">Node.js</a> if you haven't already.</span>
+            <span class="data-ru">Скачайте и установите <a href="https://nodejs.org/" target="_blank">Node.js</a>, если он еще не установлен.</span>
+        </li>
+        <li>
+            <span class="data-en">Open your terminal/command prompt and install <code>nodemon</code> globally for automatic server restarts:</span>
+            <span class="data-ru">Откройте терминал/командную строку и установите <code>nodemon</code> глобально для автоматического перезапуска сервера:</span>
+            <pre class="mt-1"><code class="language-bash">npm i nodemon -g</code></pre>
+        </li>
+    </ol>
+
+    <h6 class="fw-bold text-secondary mt-3">
+        <span class="data-en">B. Create the Server Folder and Script</span>
+        <span class="data-ru">B. Создание папки сервера и скрипта</span>
+    </h6>
+    <ol class="ps-3">
+        <li>
+            <span class="data-en">Create a new folder named <code>server</code> in your project directory.</span>
+            <span class="data-ru">Создайте новую папку с именем <code>server</code> в директории вашего проекта.</span>
+        </li>
+        <li>
+            <span class="data-en">Inside the <code>server</code> folder, create a file named <code>server.js</code> and paste the following code:</span>
+            <span class="data-ru">Внутри папки <code>server</code> создайте файл с именем <code>server.js</code> и вставьте следующий код:</span>
+        </li>
+    </ol>
+
+    <pre><code class="language-javascript">const WebSocket = require('ws');
+const wss = new WebSocket.Server({ port: 3000 });
+
+wss.on('connection', (ws) => {
+    console.log('Client connected');
+
+    ws.on('message', (message) => {
+        console.log('Received message:', message.toString());
+    });
+
+    ws.on('close', () => {
+        console.log('Client disconnected');
+    });
+});
+console.log('WebSocket server is listening on ws://localhost:3000');</code></pre>
+
+    <h6 class="fw-bold text-secondary mt-3">
+        <span class="data-en">C. Run the Server</span>
+        <span class="data-ru">C. Запуск сервера</span>
+    </h6>
+    <ol class="ps-3">
+        <li>
+            <span class="data-en">Open Command Prompt (CMD) or terminal inside the <code>server</code> folder.</span>
+            <span class="data-ru">Откройте командную строку (CMD) или терминал внутри папки <code>server</code>.</span>
+        </li>
+        <li>
+            <span class="data-en">Install the required <code>ws</code> dependency locally:</span>
+            <span class="data-ru">Установите необходимую зависимость <code>ws</code> локально:</span>
+            <pre class="mt-1"><code class="language-bash">npm install ws</code></pre>
+        </li>
+        <li>
+            <span class="data-en">Start the server using <code>nodemon</code>:</span>
+            <span class="data-ru">Запустите сервер с помощью <code>nodemon</code>:</span>
+            <pre class="mt-1"><code class="language-bash">nodemon server.js</code></pre>
+        </li>
+    </ol>
+
+    <p class="data-en class=mt-3">Once the server is running and listening on port 3000, proceed to build and run the client application using the automation scripts below.</p>
+    <p class="data-ru class=mt-3">Как только сервер запустится и начнет прослушивать порт 3000, переходите к сборке и запуску клиентского приложения с помощью скриптов автоматизации ниже.</p>
+
+    <hr class="my-4">
+
+    <!-- <h3 class="category-header">
+        <span class="data-en">6. Automation Scripts (.bat)</span>
+        <span class="data-ru">6. Скрипты автоматизации (.bat)</span>
+    </h3>
+    <p class="data-en">Create these three quick launch scripts in the root directory of your project to automate desktop builds:</p>
+    <p class="data-ru">Создайте три файла автоматизации в корневой папке вашего проекта для быстрой сборки десктопной версии:</p>
+
+    <div class="row">
+        <div class="col-md-4">
+            <h6 class="fw-bold text-secondary">1. config-exe.bat</h6>
+            <pre><code class="language-bash">cmake -G "MinGW Makefiles" -S . -B dist/exe</code></pre>
+        </div>
+        <div class="col-md-4">
+            <h6 class="fw-bold text-secondary">2. build-exe.bat</h6>
+            <pre><code class="language-bash">cd dist\exe
+cmake --build .
+cd ..\..</code></pre>
+        </div>
+        <div class="col-md-4">
+            <h6 class="fw-bold text-secondary">3. run-exe.bat</h6>
+            <pre><code class="language-bash">dist\exe\app</code></pre>
+        </div>
+    </div> -->
+
+    <h3 class="category-header">
+        <span class="data-en">7. Automation Scripts (.bat)</span>
+        <span class="data-ru">7. Скрипты автоматизации (.bat)</span>
+    </h3>
+    <p class="data-en">Create these three quick launch scripts in the root directory of your project to automate desktop builds:</p>
+    <p class="data-ru">Создайте три файла автоматизации в корневой папке вашего проекта для быстрой сборки десктопной версии:</p>
+
+    <div class="row">
+        <div class="col-md-4">
+            <h6 class="fw-bold text-secondary">1. config-exe.bat</h6>
+            <pre><code class="language-bash">cmake -G "MinGW Makefiles" -S . -B dist/exe</code></pre>
+        </div>
+        <div class="col-md-4">
+            <h6 class="fw-bold text-secondary">2. build-exe.bat</h6>
+            <pre><code class="language-bash">cd dist\exe
+cmake --build .
+cd ..\..</code></pre>
+        </div>
+        <div class="col-md-4">
+            <h6 class="fw-bold text-secondary">3. run-exe.bat</h6>
+            <pre><code class="language-bash">dist\exe\app</code></pre>
+        </div>
+    </div>
+
+    <!-- Downloads Section -->
+    <!-- H:\projects\websockets\ixwebsocket-opengl-sdl3-cpp -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">6. Source Code & Downloads</span>
+        <span class="data-ru">6. Исходный код и загрузки</span>
+    </h3>
+    <p class="mt-3">
+        <span class="data-en">You can download the complete configured project as a ZIP archive or explore the source code directly on GitHub:</span>
+        <span class="data-ru">Вы можете скачать готовую настроенную сборку проекта в виде ZIP-архива или изучить исходный код прямо на GitHub:</span>
+    </p>
+
+    <div class="d-flex flex-wrap gap-3 my-4">
+        <!-- GitHub Link -->
+        <a href="https://github.com/ivan-enzhaev/ixwebsocket-opengl-sdl3-cpp" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark d-inline-flex align-items-center">
+            <i class="fab fa-github me-2"></i>
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Открыть на GitHub</span>
+        </a>
+
+        <!-- Direct Download Link -->
+        <a href="/assets/img/tutorials/sdl3-opengl/mingw/setting-up-ixwebsocket-sdl3-opengl-mingw/ixwebsocket-opengl-sdl3-cpp.zip" download class="btn btn-primary d-inline-flex align-items-center">
+            <i class="fas fa-file-archive me-2"></i>
+            <span class="data-en">Download ZIP Archive</span>
+            <span class="data-ru">Скачать ZIP-архив</span>
+        </a>
+    </div>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-c.min.js"></script>
+            <script src="/libs/prism/1.30.0/components/prism-cpp.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>

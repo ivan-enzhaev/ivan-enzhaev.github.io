@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="initial-scale=1, width=device-width">
+    <title>Notes about Tut3D</title>
+    <link rel="stylesheet" href="/libs/bootstrap@5.3.3/bootstrap.min.css">
+    <link rel="stylesheet" href="/libs/highlightjs@11.9.0/styles/base16/ia-dark.min.css">
+    <script src="/libs/highlightjs@11.9.0/highlight.min.js"></script>
+    <script src="/libs/highlightjs@11.9.0/languages/bash.min.js"></script>
+    <script src="/libs/highlightjs-line-numbers@2.8.0/highlightjs-line-numbers.min.js"></script>
+    <style>
+        .hljs-ln-line {
+            padding-left: 10px;
+        }
+
+        .hljs-ln-numbers {
+            text-align: right;
+            border-right: 1px solid #CCC;
+            margin-right: 10px;
+        }
+
+        .hljs-ln-n {
+            padding-right: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div id="menu"></div>
+
+        <h3>Notes about Tut3D</h3>
+
+        <p>Some notes about <a href="https://monstroussoftware.github.io/2023/11/01/Tutorial-3D-step1.html" target="_blank">Tutorial on creating a 3D game with LibGDX</a>. I use Sublime Text 4 and CMD. This is good for badget laptops.</p>
+
+        <h4>Table of contents:</h4>
+
+        <ul>
+            <li><a href="#documentation">Documentation</a></li>
+            <li><a href="#step-01">Step 1 - Lift off</a></li>
+            <li><a href="#run-gdx-liftoff">How to run gdx-liftoff from the command line (CMD or Far Manager)</a></li>
+            <li><a href="#gdx-liftoff-settings">Settings for gdx-liftoff</a></li>
+            <li><a href="#source-files">Source files</a></li>
+            <li><a href="#how-to-change-keys">How to change keys</a></li>
+            <li><a href="#how-to-print-to-the-console">How to print to the console</a></li>
+            <!-- <li><a href="#angle-constraints">How to add angle constraints to rotate camera around local x axis</a></li> -->
+            <li><a href="#sideways-camera-movement">How to move the camera sideways using the A and D keys</a></li>
+            <li><a href="#how-to-build">How to build for Desktop, Android, and Web</a></li>
+            <li><a href="#how-to-enable-anti-aliasing">How to enable anti-aliasing</a></li>
+            <li><a href="https://66720a3081326067d047134c--tut3d-libgdx.netlify.app/" target="_blank">Click to see a result in the browser</a> of the free Netlify hosting. You can rotate (LMB), zoom (MMB), and pan (RMB) the camera. Use W and S to move forward and back and A and D to move left and right</li>
+        </ul>
+
+        <h4 id="documentation">Documentation</h4>
+
+        <ul>
+            <li>Download the <span style="color: red;">gdx-1.12.1-javadoc.jar</span> file <a href="https://repo1.maven.org/maven2/com/badlogicgames/gdx/gdx/1.12.1/" target="_blank">here</a> Unzip it with WinRAR. Place unzipped folder to some directory, for example to: <span style="color: red;">E:/_Docs</span>. Open the index.html: <span style="color: red;">E:/_Docs/gdx-1.12.1-javadoc/index.html</span> just by double click. Save opened page to bookmarks of your browser. For example, Chrome has good bookmarks</li>
+            <li>Download a source code from <a href="https://github.com/libgdx/libgdx" target="_blank">the libGDX repository</a></li>
+            <li><a href="https://javadoc.io/doc/com.badlogicgames.gdx" target="_blank">The online documentation</a> is not available sometimes</li>
+        </ul>
+
+        <h4 id="step-01"><a href="https://monstroussoftware.github.io/2023/11/01/Tutorial-3D-step1.html" target="_blank">Step 1 - Lift off</a></h4>
+
+        <h5 id="run-gdx-liftoff">How to run gdx-liftoff from the command line (CMD or Far Manager)</h5>
+
+        <ul>
+            <li>Download <a href="https://github.com/libgdx/gdx-liftoff/releases">gdx-liftoff-1.12.1.8</a></li>
+            <li>Create the <span style="color: red;">E:\Program Files (installed)\Libgdx Tools</span> folder and copy <span style="color: red;">gdx-liftoff-1.12.1.8.jar</span> there</li>
+            <li>Create the <span style="color: red;">E:\bats</span> folder. Create the <span style="color: red;">gdx-liftoff.bat</span> file there. Copy the following content to the created file:</li>
+<pre><code class="language-bash">start "" "E:\Program Files (installed)\Libgdx Tools\gdx-liftoff-1.12.1.8.jar"
+</code></pre>
+            <li>Rerun CMD or Far Manager</li>
+            <li>Type the following command: <span style="color: red;">gdx-liftoff</span></li>
+        </ul>
+
+        <h5 id="gdx-liftoff-settings">Settings for gdx-liftoff</h5>
+
+        <p>I prefer HTML/GWT instead of HTML/TeaVM. Because:</p>
+
+        <ol>
+            <li>GWT is built faster</li>
+            <li>I can use "http-server" because GWT is built to the "dist" folder with the command <span style="color: red;">gradlew html:dist</span></li>
+            <li>It doesn't require to set "config.width = 0" and "config.height = 0"</li>
+        </ol>
+
+        <details>
+            <summary>Set "Platforms" (click to show a screenshot)</summary>
+            <img src="./assets/images/gdx-liftoff-settings-platforms.png">
+        </details>
+
+        <details>
+            <summary>Set "Extensions" (click to show a screenshot)</summary>
+            <img src="./assets/images/gdx-liftoff-settings-extensions.png">
+        </details>
+
+        <details>
+            <summary>Set "Third party" (click to show a screenshot)</summary>
+            <img src="./assets/images/gdx-liftoff-settings-third-party.png">
+        </details>
+
+        <details>
+            <summary>Set "Templates" (click to show a screenshot)</summary>
+            <img src="./assets/images/gdx-liftoff-settings-templates.png">
+        </details>
+
+        <details>
+            <summary>Set "Andvanced" (click to show a screenshot)</summary>
+        <img src="./assets/images/gdx-liftoff-settings-advanced.png">
+        </details>
+        
+        <br>
+        <ul>
+            <li>Press the "Generate Project!" button</li>
+            <li>Rename "FirstScene.java" to "GameScene.java"</li>
+            <li>Add the following content to the files:</li>
+        </ul>
+
+        <h5 id="source-files">Source files</h5>
+
+        <p>Main.java</p>
+
+<pre><code class="language-java">package com.ivan_8observer8.tut3d;
+
+import com.badlogic.gdx.Game;
+
+/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
+public class Main extends Game {
+    @Override
+    public void create() {
+        setScreen(new GameScreen());
+    }
+}
+</code></pre>
+
+        <details>
+            <summary>GameScreen.java (click here to show a source code)</summary>
+<pre><code class="language-java">package com.ivan_8observer8.tut3d;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.VertexAttributes;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.g3d.*;
+import com.badlogic.gdx.graphics.g3d.attributes.ColorAttribute;
+import com.badlogic.gdx.graphics.g3d.attributes.TextureAttribute;
+import com.badlogic.gdx.graphics.g3d.environment.DirectionalLight;
+import com.badlogic.gdx.graphics.g3d.utils.CameraInputController;
+import com.badlogic.gdx.graphics.PerspectiveCamera;
+import com.badlogic.gdx.graphics.g3d.utils.ModelBuilder;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.ScreenUtils;
+
+/** First screen of the application. Displayed after the application is created. */
+public class GameScreen extends ScreenAdapter {
+    public final Color BACKGROUND_COLOUR = new Color(153f/255f, 220f/255f, 236f/255f, 1.0f);
+
+    private PerspectiveCamera cam;
+    private CameraInputController camController;
+    private Environment environment;
+    private Model modelGround;
+    private Texture textureGround;
+    private Array&lt;ModelInstance&gt; instances;
+    private ModelBatch modelBatch;
+
+    @Override
+    public void show() {
+        // Prepare your screen here.
+        cam = new PerspectiveCamera(67, Gdx.graphics.getWidth(),  Gdx.graphics.getHeight());
+        cam.position.set(10f, 1.5f, 5f);
+        cam.lookAt(0,0,0);
+        cam.near = 1f;
+        cam.far = 300f;
+        cam.update();
+
+        camController = new CameraInputController(cam);
+        Gdx.input.setInputProcessor(camController);
+
+        environment = new Environment();
+        environment.set(new ColorAttribute(ColorAttribute.AmbientLight, 0.6f, 0.6f, 0.6f, 1f));
+        environment.add(new DirectionalLight().set(0.8f, 0.8f, 0.8f, -1f, -0.8f, -0.2f));
+
+        String textureGroundPath = "textures/Stylized_Stone_Floor_005_basecolor.jpg";
+        textureGround = new Texture(Gdx.files.internal(textureGroundPath), true);
+        textureGround.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+        textureGround.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
+        TextureRegion textureRegion = new TextureRegion(textureGround);
+        int repeats = 10;
+        textureRegion.setRegion(0, 0, textureGround.getWidth() * repeats,
+            textureGround.getHeight() * repeats);
+
+        ModelBuilder modelBuilder = new ModelBuilder();
+
+        // create model
+        modelGround = modelBuilder.createBox(100f, 1f, 100f,
+            new Material(TextureAttribute.createDiffuse(textureRegion)),
+            VertexAttributes.Usage.Position | VertexAttributes.Usage.Normal |
+            VertexAttributes.Usage.TextureCoordinates);
+
+        // create and position model instances
+
+        instances = new Array&lt;&gt;();
+        instances.add(new ModelInstance(modelGround, 0, -1, 0)); // 'table top' surface
+
+        modelBatch = new ModelBatch();
+    }
+
+    @Override
+    public void render(float delta) {
+        // Draw your screen here. "delta" is the time since last render in seconds.
+
+        // update
+        camController.update();
+
+        // render
+        ScreenUtils.clear(BACKGROUND_COLOUR, true);
+        modelBatch.begin(cam);
+        modelBatch.render(instances, environment);
+        modelBatch.end();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        // Resize your screen here. The parameters represent the new window size.
+        cam.viewportWidth = width;
+        cam.viewportHeight = height;
+        cam.update();
+    }
+
+    // @Override
+    // public void pause() {
+    //     // Invoked when your application is paused.
+    // }
+
+    // @Override
+    // public void resume() {
+    //     // Invoked when your application is resumed after pause.
+    // }
+
+    @Override
+    public void hide() {
+        // This method is called when another screen replaces this one.
+        dispose();
+    }
+
+    @Override
+    public void dispose() {
+        // Destroy screen's assets here.
+        modelBatch.dispose();
+        modelGround.dispose();
+        textureGround.dispose();
+    }
+}
+</code></pre>
+        </details>
+        <br>
+
+        <h5 id="how-to-change-keys">How to change keys</h5>
+
+        <p>You can change Keys. For example, I have moved rotated keys (A and D) to the K and L keys:</p>
+
+<pre><code class="language-java">import com.badlogic.gdx.Input.Keys;
+</code></pre>
+
+<pre><code class="language-java">camController.rotateRightKey = Keys.K;
+camController.rotateLeftKey = Keys.L;
+</code></pre>
+
+        <h5 id="how-to-print-to-the-console">How to print to the console</h5>
+
+        <p>Import the following packages:</p>
+
+<pre><code class="language-java">import com.badlogic.gdx.Application;
+import com.badlogic.gdx.Gdx;
+</code></pre>
+
+        <p>Call <span style="color: red;">Gdx.app.setLogLevel(Application.LOG_DEBUG);</span> once only but before <span style="color: red;">Gdx.app.log()</span> method. Call <span style="color: red;">Gdx.app.log("my tag", "Create was called");</span> where do you wont:</p>
+
+<pre><code class="language-java">Gdx.app.setLogLevel(Application.LOG_DEBUG);
+Gdx.app.log("my tag", "Hello, World!");
+</code></pre>
+
+        <h5 id="sideways-camera-movement">How to move the camera sideways using the A and D keys</h5>
+
+        <ul>
+            <li>Download the <a href="https://github.com/libgdx/libgdx/blob/master/gdx/src/com/badlogic/gdx/graphics/g3d/utils/CameraInputController.java">CameraInputController.java</a> file and place it in the same directory with the GameScreen.java and Main.java files</li>
+            <li>Delete the <span style="color: red;">import com.badlogic.gdx.graphics.g3d.utils.CameraInputController;</span> line inside of the GameScreen.java file</li>
+            <li>Open the CameraInputController.java file, find these three lines inside of the process() method, and copy them:</li>
+<pre><code class="language-java">camera.translate(tmpV1.set(camera.direction).crs(camera.up).nor().scl(-deltaX * translateUnits));
+camera.translate(tmpV2.set(camera.up).scl(-deltaY * translateUnits));
+if (translateTarget) target.add(tmpV1).add(tmpV2);
+</code></pre>
+            <li>Got to the update() method and paste these lines for code like this:</li>
+<pre><code class="language-java">if (rotateRightPressed) {
+    // camera.rotate(camera.up, -delta * rotateAngle);
+    camera.translate(tmpV1.set(camera.direction).crs(camera.up).nor().scl(-translateUnits * delta));
+    if (translateTarget) target.add(tmpV1).add(tmpV2);
+}
+if (rotateLeftPressed) {
+    // camera.rotate(camera.up, delta * rotateAngle);
+    camera.translate(tmpV1.set(camera.direction).crs(camera.up).nor().scl(translateUnits * delta));
+    if (translateTarget) target.add(tmpV1).add(tmpV2);
+}
+</code></pre>
+        </ul>
+
+        <h5 id="texture">Texture</h5>
+
+        <p>This is the "Stylized_Stone_Floor_005_basecolor.jpg" texture that should be in the "assets/textures" folder. RMB (right mouse button) click on the image below, choose "Save image as...", and save it to the "assets/textures" folder:</p>
+
+        <img src="./assets/images/Stylized_Stone_Floor_005_basecolor.jpg">
+        <br>
+        <br>
+
+        <h5 id="how-to-build">How to build for Desktop, Android, and Web</h5>
+
+        <p>Open CMD or Far Manager. You can open cmd in the root folder of the project by typing <span style="color: red;">cmd</span> in text text field (and press Enter):</p>
+        <img src="./assets/images/open-cmd.png">
+
+        <p>Desktop:</p>
+
+        <ul>
+            <li>Type the following command to run on Desktop: <span style="color: red;">gradlew lwjgl3:run</span></li>
+            <li>Type the following command to create the executable ".jar" file for Desktop: <span style="color: red;">gradlew lwjgl3:jar</span></li>
+        </ul>
+
+        <p>Android:</p>
+
+        <ul>
+            <li>Install Android SDK, NDK, and JDK. I advice to install the Qt framework. It is simple to install Android tools from Qt Creator settings. Complete the following tutorial: <a href="/tutorials/qt6/download-and-install-android-sdk-ndk-and-jdk/public/index.html" target="_blank">Download and install Android SDK, NDK, JDK</a></li>
+            <li>Type the following command to install on real device connected with USB-cable or on running Android emulator: <span style="color: red;">gradlew android:installDebug</span> See my step by step tutorial: <a href="/tutorials/deploy/activate-a-developer-mode-on-android-to-debug-with-usb-cable/public/index.html" target="_blank">Activate a developer mode on your device to debug with USB-cable</a></li>
+            <li>Type the following command to create a debug APK: <span style="color: red;">gradlew android:assembleDebug</span></li>
+            <li>Type the following command to create a release APK: <span style="color: red;">gradlew android:assembleRelease</span></li>
+        </ul>
+
+        <p>HTML/GWT:</p>
+
+        <ul>
+            <li>Type the following command to create a web application: <span style="color: red;">gradlew html:dist</span></li>
+            <li>Install <a href="https://nodejs.org/en/download/prebuilt-installer">Node.js</a></li>
+            <li>Type in CMD <span style="color: red;">npm i -g http-server</span> to install "http-server"</li>
+            <li>type: <span style="color: red;">http-server -c-1</span> inside of "tut3d/html" to run "http-server"</li>
+            <li>Go to the browser and type in the address field: <span style="color: red;">localhost:8080/build/dist/index.html</span> to run the application</li>
+            <li>When you changed something in your project: make a build again: <span style="color: red;">gradlew html:dist</span></li>
+            <li>Go to browser (where you see the privious scene)</li>
+            <li>Open a debug console of the browser: "Ctrl+Shift+J" (in Chrome and Edge)</li>
+            <li>Press with RMB on the reload button and select "Empty Cache and Hard Reload" to reload the page</li>
+            <li>See my step by step tutorial how to deploy your application on the free 'www.netlify.com' hosting: <a href="/tutorials/deploy/distribute-your-builds-on-the-free-netlify-hosting/public/index.html" target="_blank">Distribute your builds on the free 'www.netlify.com' hosting</a></li>
+        </ul>
+
+        <h5 id="how-to-enable-anti-aliasing">How to enable anti-aliasing</h5>
+
+        <p><a href="https://stackoverflow.com/a/71354002/4159530" target="_blank">Source of the information</a></p>
+
+<pre><code>LWJGL3 : configuration.setBackBufferConfig(8, 8, 8, 8, 16, 0, 2);
+LWJGL2 : configuration.samples = 2;
+GWT    : configuration.antialiasing = true;
+Android: configuration.numSamples = 2;
+iOS    : configuration.multisample = GLKViewDrawableMultisample._4X;
+</code></pre>
+
+        <p>Add the configuration above the the files:</p>
+
+        <p>Desktop:</p>
+
+        <img src="./assets/images/config-desktop.png">
+
+        <br>
+        <br>
+        <p>Android:</p>
+
+        <img src="./assets/images/config-android.png">
+
+        <br>
+        <br>
+        <p>HTML/GWT:</p>
+
+        <img src="./assets/images/config-html-gwt.png">
+        <br>
+        <br>
+
+        <p>Note. You can see what the parameters of the "setBackBufferConfig()" method mean in the <a href="https://github.com/libgdx/libgdx/blob/master/backends/gdx-backend-lwjgl3/src/com/badlogic/gdx/backends/lwjgl3/Lwjgl3ApplicationConfiguration.java#L159" target="_blank">Lwjgl3ApplicationConfiguration.java#L159</a> file in the documentation:</p>
+
+<pre><code class="language-java">   /** Sets the bit depth of the color, depth and stencil buffer as well as multi-sampling.
+     * 
+     * @param r red bits (default 8)
+     * @param g green bits (default 8)
+     * @param b blue bits (default 8)
+     * @param a alpha bits (default 8)
+     * @param depth depth bits (default 16)
+     * @param stencil stencil bits (default 0)
+     * @param samples MSAA samples (default 0) */
+    public void setBackBufferConfig (int r, int g, int b, int a, int depth, int stencil, int samples) {
+        this.r = r;
+        this.g = g;
+        this.b = b;
+        this.a = a;
+        this.depth = depth;
+        this.stencil = stencil;
+        this.samples = samples;
+    }
+</code></pre>
+
+        <br>
+        <p><a href="https://66720a3081326067d047134c--tut3d-libgdx.netlify.app/" target="_blank">Click to see a result in the browser</a> of the free Netlify hosting. You can rotate (LMB), zoom (MMB), and pan (RMB) the camera. Use W and S to move forward and back and A and D to move left and right</p>
+        <br>
+        <br>
+        <br>
+    </div>
+
+    <script>
+        hljs.highlightAll();
+        hljs.initLineNumbersOnLoad();
+    </script>
+
+    <!-- Since import maps are not yet supported by all browsers, it is
+        necessary to add the polyfill es-module-shims.js -->
+    <script async src="/libs/es-module-shims@1.10.0/es-module-shims.js"></script>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "ejs": "/libs/ejs@3.1.10/ejs.min.js"
+            }
+        }
+    </script>
+
+    <script type="module" src="./js/index.js"></script>
+</body>
+
+</html>

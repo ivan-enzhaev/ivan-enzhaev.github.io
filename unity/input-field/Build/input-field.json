@@ -1,0 +1,13 @@
+{
+"companyName": "DefaultCompany",
+"productName": "InputField",
+"dataUrl": "input-field.data.unityweb",
+"asmCodeUrl": "input-field.asm.code.unityweb",
+"asmMemoryUrl": "input-field.asm.memory.unityweb",
+"asmFrameworkUrl": "input-field.asm.framework.unityweb",
+"TOTAL_MEMORY": 268435456,
+"graphicsAPI": ["WebGL 2.0", "WebGL 1.0"],
+"webglContextAttributes": {"preserveDrawingBuffer": false},
+"splashScreenStyle": "Dark",
+"backgroundColor": "#231F20"
+}

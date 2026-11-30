@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    How to Setup and Use SFTP in Sublime Text 4
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container bg-white p-5 shadow-sm rounded mb-5">
+    <header class="mb-4 border-bottom pb-3">
+        <h1 class="fw-bold text-dark">
+            <span class="data-en">How to Setup and Use SFTP in Sublime Text 4</span>
+            <span class="data-ru">Настройка и использование SFTP в Sublime Text 4</span>
+        </h1>
+    </header>
+
+    <!-- Security Alert -->
+    <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+        <div class="me-3">
+            <i class="bi bi-exclamation-triangle-fill fs-3 text-danger"></i>
+        </div>
+        <div>
+            <span class="data-en">
+                <strong>Security Warning:</strong> Always add <code>sftp-config.json</code> to your <code>.gitignore</code> file to avoid committing server configuration details to public repositories.
+            </span>
+            <span class="data-ru">
+                <strong>Предупреждение по безопасности:</strong> Всегда добавляйте <code>sftp-config.json</code> в файл <code>.gitignore</code>, чтобы избежать публикации конфигурации сервера в публичных репозиториях.
+            </span>
+        </div>
+    </div>
+
+    <p class="mb-4">
+        <span class="data-en">
+            This guide covers how to install the <strong>SFTP</strong> package in <strong>Sublime Text 4</strong>, configure automated uploads on save, and sync local directories with a remote server over SSH using PuTTY key authentication on Windows.
+        </span>
+        <span class="data-ru">
+            В этом руководстве рассмотрено, как установить пакет <strong>SFTP</strong> в <strong>Sublime Text 4</strong>, настроить автоматическую загрузку при сохранении и синхронизировать локальные папки с удаленным сервером по SSH с использованием ключей PuTTY в Windows.
+        </span>
+    </p>
+
+    <!-- Section 1: Installation -->
+    <h3 class="category-header">
+        <span class="data-en">1. Installation via Package Control</span>
+        <span class="data-ru">1. Установка через Package Control</span>
+    </h3>
+    <ol class="mb-4">
+        <li>
+            <span class="data-en">Open Sublime Text 4 and press <code>Ctrl + Shift + P</code> (Windows/Linux) or <code>Cmd + Shift + P</code> (Mac) to open the Command Palette.</span>
+            <span class="data-ru">Откройте Sublime Text 4 и нажмите <code>Ctrl + Shift + P</code> (Windows/Linux) или <code>Cmd + Shift + P</code> (Mac), чтобы открыть палитру команд.</span>
+        </li>
+        <li>
+            <span class="data-en">Type <code>Package Control: Install Package</code> and hit <strong>Enter</strong>.</span>
+            <span class="data-ru">Введите <code>Package Control: Install Package</code> и нажмите <strong>Enter</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">Search for <strong>SFTP</strong> (by wbond) and press <strong>Enter</strong> to install.</span>
+            <span class="data-ru">Найдите <strong>SFTP</strong> (автор wbond) и нажмите <strong>Enter</strong> для установки.</span>
+        </li>
+    </ol>
+
+    <!-- Section 2: Project Setup & Configuration -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">2. Project Configuration (sftp-config.json)</span>
+        <span class="data-ru">2. Конфигурация проекта (sftp-config.json)</span>
+    </h3>
+    <p>
+        <span class="data-en">Open your project folder in Sublime Text (<strong>File &gt; Open Folder...</strong>), right-click the root folder in the sidebar, and choose <strong>SFTP/FTP &gt; Map to Remote...</strong>. Replace the file contents with the following:</span>
+        <span class="data-ru">Откройте папку проекта в Sublime Text (<strong>File &gt; Open Folder...</strong>), нажмите правой кнопкой мыши по корневой папке в боковой панели и выберите <strong>SFTP/FTP &gt; Map to Remote...</strong>. Замените содержимое файла следующим кодом:</span>
+    </p>
+
+    <pre><code class="language-json">{
+    "type": "sftp",
+
+    "save_before_upload": true,
+    "upload_on_save": true,
+    "sync_down_on_open": false,
+    "sync_skip_deletes": false,
+    "sync_same_age": true,
+    "confirm_downloads": false,
+    "confirm_sync": true,
+    "confirm_overwrite_newer": false,
+    "allow_config_upload": true,
+    
+    "host": "YOUR_SERVER_IP",
+    "user": "root",
+    "ssh_key_file": "C:/Users/YOUR_WINDOWS_USERNAME/.ssh/id_rsa.ppk",
+    "port": "22",
+    
+    "remote_path": "/root/my_server/",
+    "ignore_regexes": [
+        "\\.sublime-(project|workspace)", "sftp-config(-alt\\d?)?\\.json",
+        "sftp-settings\\.json", "/venv/", "\\.svn/", "\\.hg/", "\\.git/",
+        "\\.bzr", "_darcs", "CVS", "\\.DS_Store", "Thumbs\\.db", "desktop\\.ini",
+        "/dist/", "dist/"
+    ],
+
+    "connect_timeout": 30
+}</code></pre>
+
+    <!-- Section 3: Key Configuration Parameters -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">3. Configuration Parameters Explained</span>
+        <span class="data-ru">3. Описание параметров конфигурации</span>
+    </h3>
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Setting</th>
+                    <th>Value</th>
+                    <th>
+                        <span class="data-en">Description</span>
+                        <span class="data-ru">Описание</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>upload_on_save</code></td>
+                    <td><code>true</code></td>
+                    <td>
+                        <span class="data-en">Automatically uploads the current file to the remote server every time you save.</span>
+                        <span class="data-ru">Автоматически загружает текущий файл на удаленный сервер при каждом сохранении.</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>ssh_key_file</code></td>
+                    <td><code>Path</code></td>
+                    <td>
+                        <span class="data-en">Path to your SSH key on Windows in <code>.ppk</code> format for key authentication.</span>
+                        <span class="data-ru">Путь к вашему SSH-ключу в Windows в формате <code>.ppk</code> для аутентификации по ключу.</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>allow_config_upload</code></td>
+                    <td><code>true</code></td>
+                    <td>
+                        <span class="data-en">Prevents upload popup warnings when saving or syncing <code>sftp-config.json</code> itself.</span>
+                        <span class="data-ru">Предотвращает появление всплывающих предупреждений при сохранении или синхронизации <code>sftp-config.json</code>.</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>confirm_sync</code></td>
+                    <td><code>true</code></td>
+                    <td>
+                        <span class="data-en">Prompts a confirmation dialog prior to running full folder synchronization.</span>
+                        <span class="data-ru">Запрашивает подтверждение перед запуском полной синхронизации папок.</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>ignore_regexes</code></td>
+                    <td><code>Array</code></td>
+                    <td>
+                        <span class="data-en">Excludes specified files and directories (like <code>.git</code>, <code>/venv/</code>, and <code>.DS_Store</code>) from remote transfer.</span>
+                        <span class="data-ru">Исключает указанные файлы и каталоги (например, <code>.git</code>, <code>/venv/</code> и <code>.DS_Store</code>) из передачи.</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Section 4: SSH Key Authentication Setup -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">4. SSH Key Authentication Setup (Windows)</span>
+        <span class="data-ru">4. Настройка аутентификации по SSH-ключу (Windows)</span>
+    </h3>
+    <p>
+        <span class="data-en">Set up PuTTY SSH key authentication from Windows using PuTTYgen:</span>
+        <span class="data-ru">Настройте аутентификацию по SSH-ключу PuTTY из Windows с помощью PuTTYgen:</span>
+    </p>
+
+    <ol>
+        <li class="mb-3">
+            <span class="data-en">Open <strong>PowerShell</strong> on Windows and generate an RSA SSH key pair:</span>
+            <span class="data-ru">Откройте <strong>PowerShell</strong> в Windows и сгенерируйте пару SSH-ключей RSA:</span>
+            <pre class="mt-2"><code class="language-powershell">ssh-keygen -t rsa -b 4096 -f "$env:USERPROFILE\.ssh\id_rsa"</code></pre>
+            <small class="text-muted">
+                <span class="data-en">(Press <strong>Enter</strong> for all prompts to accept default settings and leave the passphrase empty).</span>
+                <span class="data-ru">(Нажимайте <strong>Enter</strong> на все запросы, чтобы принять настройки по умолчанию и оставить парольную фразу пустой).</span>
+            </small>
+        </li>
+
+        <li class="mb-3">
+            <span class="data-en">Copy your public key to the Linux server by running:</span>
+            <span class="data-ru">Скопируйте ваш публичный ключ на сервер Linux, выполнив команду:</span>
+            <pre class="mt-2"><code class="language-powershell">Get-Content $env:USERPROFILE\.ssh\id_rsa.pub | ssh root@YOUR_SERVER_IP "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"</code></pre>
+            <small class="text-muted d-block mt-1">
+                <span class="data-en">Note: <code>$env:USERPROFILE</code> is a PowerShell variable that automatically points to your Windows user folder (e.g., <code>C:\Users\YourName</code>).</span>
+                <span class="data-ru">Примечание: <code>$env:USERPROFILE</code> — это переменная PowerShell, которая автоматически указывает на вашу папку пользователя Windows (например, <code>C:\Users\ВашеИмя</code>).</span>
+            </small>
+        </li>
+
+        <li class="mb-3">
+            <span class="data-en"><strong>Convert Private Key to .ppk Format:</strong> Sublime SFTP on Windows uses PuTTY's engine under the hood and requires keys in <code>.ppk</code> format:</span>
+            <span class="data-ru"><strong>Конвертация приватного ключа в формат .ppk:</strong> Пакет SFTP в Sublime Text на Windows использует движок PuTTY и требует ключи в формате <code>.ppk</code>:</span>
+            <ul class="mt-2">
+                <li>
+                    <span class="data-en">Download and open <strong>PuTTYgen</strong> (from <a href="https://www.putty.org/" target="_blank">putty.org</a>).</span>
+                    <span class="data-ru">Скачайте и откройте <strong>PuTTYgen</strong> (с сайта <a href="https://www.putty.org/" target="_blank">putty.org</a>).</span>
+                </li>
+                <li>
+                    <span class="data-en">Click <strong>Conversions &gt; Import key</strong> in the top menu bar.</span>
+                    <span class="data-ru">Нажмите <strong>Conversions &gt; Import key</strong> в верхнем меню.</span>
+                </li>
+                <li>
+                    <span class="data-en">Select your private key file: <code>C:\Users\YOUR_WINDOWS_USERNAME\.ssh\id_rsa</code>.</span>
+                    <span class="data-ru">Выберите ваш файл приватного ключа: <code>C:\Users\YOUR_WINDOWS_USERNAME\.ssh\id_rsa</code>.</span>
+                </li>
+                <li>
+                    <span class="data-en">Click <strong>Save private key</strong> (click <em>Yes</em> if asked to save without a passphrase).</span>
+                    <span class="data-ru">Нажмите <strong>Save private key</strong> (нажмите <em>Yes</em>, если появится запрос на сохранение без парольной фразы).</span>
+                </li>
+                <li>
+                    <span class="data-en">Save the file as <code>C:\Users\YOUR_WINDOWS_USERNAME\.ssh\id_rsa.ppk</code>.</span>
+                    <span class="data-ru">Сохраните файл как <code>C:\Users\YOUR_WINDOWS_USERNAME\.ssh\id_rsa.ppk</code>.</span>
+                </li>
+            </ul>
+        </li>
+
+        <li class="mb-3">
+            <span class="data-en">Update <code>sftp-config.json</code> in Sublime Text 4 to point to your new <code>.ppk</code> key file:</span>
+            <span class="data-ru">Обновите <code>sftp-config.json</code> в Sublime Text 4, указав путь к новому файлу ключа <code>.ppk</code>:</span>
+            <pre class="mt-2"><code class="language-json">"ssh_key_file": "C:/Users/YOUR_WINDOWS_USERNAME/.ssh/id_rsa.ppk"</code></pre>
+            <small class="text-muted">
+                <span class="data-en">Note: <code>sftp-config.json</code> is a JSON configuration file. In JSON, paths must use forward slashes (<code>/</code>) instead of Windows backslashes (<code>\</code>).</span>
+                <span class="data-ru">Примечание: <code>sftp-config.json</code> — это конфигурационный файл формата JSON. В формате JSON в путях необходимо использовать прямые слеши (<code>/</code>) вместо обратных (<code>\</code>).</span>
+            </small>
+        </li>
+    </ol>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-json.min.js"></script>
+        </block>
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-powershell.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
