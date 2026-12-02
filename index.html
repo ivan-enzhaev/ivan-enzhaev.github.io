@@ -248,8 +248,8 @@
         </li>
     </ul>
 
-    <!-- Quick Live Search Filter -->
-    <div class="row justify-content-center mb-5">
+    <!-- Quick Live Search & Compiler Filter -->
+    <div class="row justify-content-center mb-5 g-3">
         <div class="col-md-8 col-lg-6">
             <div class="input-group shadow-sm">
                 <span class="input-group-text bg-white border-end-0 text-muted">🔍</span>
@@ -260,6 +260,24 @@
                     <input type="text" class="form-control border-start-0 py-2 tutorial-search" placeholder="Поиск туториалов..." autocomplete="off">
                 </span>
                 <button class="btn btn-outline-secondary d-none" type="button" id="clearSearchBtn">✕</button>
+            </div>
+
+            <!-- Compiler Filter -->
+            <div class="d-flex justify-content-center align-items-center gap-2 mt-3 flex-wrap" id="compilerFilterGroup" role="group" aria-label="Compiler filter">
+                <span class="text-muted small fw-semibold me-1">
+                    <span class="data-en">Compiler:</span>
+                    <span class="data-ru">Компилятор:</span>
+                </span>
+                <button type="button" class="btn btn-sm btn-dark compiler-filter-btn active" data-compiler="all">
+                    <span class="data-en">All</span>
+                    <span class="data-ru">Все</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-dark compiler-filter-btn" data-compiler="clang">
+                    Clang
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-dark compiler-filter-btn" data-compiler="gcc">
+                    MinGW / GCC
+                </button>
             </div>
         </div>
     </div>
@@ -273,12 +291,12 @@
             
         <div class="row g-4 category-cards-row">
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="gcc">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
-                            <span class="data-en">OpenGL for Windows (C and C++)</span>
-                            <span class="data-ru">OpenGL для Windows (C и C++)</span>
+                            <span class="data-en">OpenGL for Windows (MinGW, C and C++)</span>
+                            <span class="data-ru">OpenGL для Windows (MinGW, C и C++)</span>
                         </div>
                         <span class="badge bg-secondary">26</span>
                     </div>
@@ -401,7 +419,7 @@
 
                         <!-- Collapsible items after limit -->
                         
-                        <div class="collapse overflow-collapse" id="cat-opengl-for-windows--c-and-c----0">
+                        <div class="collapse overflow-collapse" id="cat-opengl-for-windows--mingw--c-and-c----0">
                             <div class="list-group list-group-flush border-top">
                                 
                                 <a href="/tutorials/tools/mingw/build-webp-static-mingw/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 tutorial-item">
@@ -587,9 +605,9 @@
                         <button class="btn btn-light w-100 text-primary fw-semibold border-top py-2 rounded-0 rounded-bottom collapse-toggle-btn"
                                 type="button"
                                 data-bs-toggle="collapse"
-                                data-bs-target="#cat-opengl-for-windows--c-and-c----0"
+                                data-bs-target="#cat-opengl-for-windows--mingw--c-and-c----0"
                                 aria-expanded="false"
-                                aria-controls="cat-opengl-for-windows--c-and-c----0">
+                                aria-controls="cat-opengl-for-windows--mingw--c-and-c----0">
                             <span class="toggle-icon me-1">▼</span>
                             <span class="data-en toggle-label-more">Show 16 more</span>
                             <span class="data-ru toggle-label-more">Показать еще 16</span>
@@ -601,7 +619,40 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="clang">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="data-en">OpenGL for Windows (Clang, C and C++)</span>
+                            <span class="data-ru">OpenGL для Windows (Clang, C и C++)</span>
+                        </div>
+                        <span class="badge bg-secondary">1</span>
+                    </div>
+
+                    <div class="card-body p-0">
+                        <!-- Initial visible items -->
+                        <div class="list-group list-group-flush">
+                            
+                            <a href="/tutorials/tools/clang/windows/setup-clang-windows/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 tutorial-item">
+                                <div class="me-2">
+                                    <span class="text-muted me-2 small">1.</span>
+                                    <span class="fw-semibold text-dark small tutorial-title">
+                                        <span class="data-en">C/C++ Development Environment Setup for Windows (Clang WinLibs &amp; CMake)</span>
+                                        <span class="data-ru">Настройка среды разработки C/C++ для Windows (Clang WinLibs и CMake)</span>
+                                    </span>
+                                </div>
+                                <span class="btn btn-sm btn-outline-secondary py-0 px-2 flex-shrink-0" style="font-size: 0.75rem;">Read</span>
+                            </a>
+                            
+                        </div>
+
+                        <!-- Collapsible items after limit -->
+                        
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 category-card-col" data-compiler="gcc">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -729,7 +780,7 @@
 
                         <!-- Collapsible items after limit -->
                         
-                        <div class="collapse overflow-collapse" id="cat-opengl-for-ubuntu--c-and-c----1">
+                        <div class="collapse overflow-collapse" id="cat-opengl-for-ubuntu--c-and-c----2">
                             <div class="list-group list-group-flush border-top">
                                 
                                 <a href="/tutorials/tools/ubuntu/build-webp-static-ubuntu/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 tutorial-item">
@@ -915,9 +966,9 @@
                         <button class="btn btn-light w-100 text-primary fw-semibold border-top py-2 rounded-0 rounded-bottom collapse-toggle-btn"
                                 type="button"
                                 data-bs-toggle="collapse"
-                                data-bs-target="#cat-opengl-for-ubuntu--c-and-c----1"
+                                data-bs-target="#cat-opengl-for-ubuntu--c-and-c----2"
                                 aria-expanded="false"
-                                aria-controls="cat-opengl-for-ubuntu--c-and-c----1">
+                                aria-controls="cat-opengl-for-ubuntu--c-and-c----2">
                             <span class="toggle-icon me-1">▼</span>
                             <span class="data-en toggle-label-more">Show 16 more</span>
                             <span class="data-ru toggle-label-more">Показать еще 16</span>
@@ -929,7 +980,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -1057,7 +1108,7 @@
 
                         <!-- Collapsible items after limit -->
                         
-                        <div class="collapse overflow-collapse" id="cat-opengl-for-desktop--windows---ubuntu---c-and-c----2">
+                        <div class="collapse overflow-collapse" id="cat-opengl-for-desktop--windows---ubuntu---c-and-c----3">
                             <div class="list-group list-group-flush border-top">
                                 
                                 <a href="/tutorials/sdl3-opengl/desktop/draw-triangle-sdl3-glm-glad-opengl-desktop/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 tutorial-item">
@@ -1298,9 +1349,9 @@
                         <button class="btn btn-light w-100 text-primary fw-semibold border-top py-2 rounded-0 rounded-bottom collapse-toggle-btn"
                                 type="button"
                                 data-bs-toggle="collapse"
-                                data-bs-target="#cat-opengl-for-desktop--windows---ubuntu---c-and-c----2"
+                                data-bs-target="#cat-opengl-for-desktop--windows---ubuntu---c-and-c----3"
                                 aria-expanded="false"
-                                aria-controls="cat-opengl-for-desktop--windows---ubuntu---c-and-c----2">
+                                aria-controls="cat-opengl-for-desktop--windows---ubuntu---c-and-c----3">
                             <span class="toggle-icon me-1">▼</span>
                             <span class="data-en toggle-label-more">Show 21 more</span>
                             <span class="data-ru toggle-label-more">Показать еще 21</span>
@@ -1312,7 +1363,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -1440,7 +1491,7 @@
 
                         <!-- Collapsible items after limit -->
                         
-                        <div class="collapse overflow-collapse" id="cat-opengl-for-webassembly--c-and-c----3">
+                        <div class="collapse overflow-collapse" id="cat-opengl-for-webassembly--c-and-c----4">
                             <div class="list-group list-group-flush border-top">
                                 
                                 <a href="/tutorials/tools/wasm/build-tinyxml2-static-wasm/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 tutorial-item">
@@ -1538,9 +1589,9 @@
                         <button class="btn btn-light w-100 text-primary fw-semibold border-top py-2 rounded-0 rounded-bottom collapse-toggle-btn"
                                 type="button"
                                 data-bs-toggle="collapse"
-                                data-bs-target="#cat-opengl-for-webassembly--c-and-c----3"
+                                data-bs-target="#cat-opengl-for-webassembly--c-and-c----4"
                                 aria-expanded="false"
-                                aria-controls="cat-opengl-for-webassembly--c-and-c----3">
+                                aria-controls="cat-opengl-for-webassembly--c-and-c----4">
                             <span class="toggle-icon me-1">▼</span>
                             <span class="data-en toggle-label-more">Show 8 more</span>
                             <span class="data-ru toggle-label-more">Показать еще 8</span>
@@ -1552,7 +1603,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -1680,7 +1731,7 @@
 
                         <!-- Collapsible items after limit -->
                         
-                        <div class="collapse overflow-collapse" id="cat-opengl-for-android--c-and-c----4">
+                        <div class="collapse overflow-collapse" id="cat-opengl-for-android--c-and-c----5">
                             <div class="list-group list-group-flush border-top">
                                 
                                 <a href="/tutorials/tools/android/build-sdl3-image-webp-so-android/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 tutorial-item">
@@ -1866,9 +1917,9 @@
                         <button class="btn btn-light w-100 text-primary fw-semibold border-top py-2 rounded-0 rounded-bottom collapse-toggle-btn"
                                 type="button"
                                 data-bs-toggle="collapse"
-                                data-bs-target="#cat-opengl-for-android--c-and-c----4"
+                                data-bs-target="#cat-opengl-for-android--c-and-c----5"
                                 aria-expanded="false"
-                                aria-controls="cat-opengl-for-android--c-and-c----4">
+                                aria-controls="cat-opengl-for-android--c-and-c----5">
                             <span class="toggle-icon me-1">▼</span>
                             <span class="data-en toggle-label-more">Show 16 more</span>
                             <span class="data-ru toggle-label-more">Показать еще 16</span>
@@ -1880,7 +1931,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -1946,7 +1997,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -2023,7 +2074,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -2100,7 +2151,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="gcc">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -2219,7 +2270,7 @@
             
         <div class="row g-4 category-cards-row">
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="gcc">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -2657,7 +2708,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="gcc">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -3084,7 +3135,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -3324,7 +3375,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -3487,7 +3538,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -3749,7 +3800,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -3826,7 +3877,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -3870,7 +3921,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="gcc">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -3934,7 +3985,7 @@
             
         <div class="row g-4 category-cards-row">
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="gcc">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -4130,7 +4181,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="gcc">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -4326,7 +4377,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -4414,7 +4465,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -4524,7 +4575,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -4797,7 +4848,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -4883,7 +4934,7 @@
             
         <div class="row g-4 category-cards-row">
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="gcc">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -5047,12 +5098,12 @@
                                     <span class="btn btn-sm btn-outline-secondary py-0 px-2 flex-shrink-0" style="font-size: 0.75rem;">Read</span>
                                 </a>
                                 
-                                <a href="/tutorials/tools/mingw/build-box2d-static-mingw/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 tutorial-item">
+                                <a href="/tutorials/tools/ubuntu/build-box2d-static-ubuntu/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 tutorial-item">
                                     <div class="me-2">
                                         <span class="text-muted me-2 small">14.</span>
                                         <span class="fw-semibold text-dark small tutorial-title">
-                                            <span class="data-en">Building Box2D Static Library for Windows (MinGW &amp; CMake)</span>
-                                            <span class="data-ru">Сборка статической библиотеки Box2D для Windows (MinGW и CMake)</span>
+                                            <span class="data-en">Building Box2D Static Library for Ubuntu (GCC, CMake &amp; Ninja)</span>
+                                            <span class="data-ru">Сборка статической библиотеки Box2D для Ubuntu (GCC, CMake и Ninja)</span>
                                         </span>
                                     </div>
                                     <span class="btn btn-sm btn-outline-secondary py-0 px-2 flex-shrink-0" style="font-size: 0.75rem;">Read</span>
@@ -5069,12 +5120,12 @@
                                     <span class="btn btn-sm btn-outline-secondary py-0 px-2 flex-shrink-0" style="font-size: 0.75rem;">Read</span>
                                 </a>
                                 
-                                <a href="/tutorials/tools/mingw/build-box3d-static-mingw/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 tutorial-item">
+                                <a href="/tutorials/tools/ubuntu/build-box3d-static-ubuntu/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 tutorial-item">
                                     <div class="me-2">
                                         <span class="text-muted me-2 small">16.</span>
                                         <span class="fw-semibold text-dark small tutorial-title">
-                                            <span class="data-en">Building Box3D Static Library for Windows (MinGW &amp; CMake)</span>
-                                            <span class="data-ru">Сборка статической библиотеки Box3D для Windows (MinGW и CMake)</span>
+                                            <span class="data-en">Building Box3D Static Library for Ubuntu (GCC, CMake &amp; Ninja)</span>
+                                            <span class="data-ru">Сборка статической библиотеки Box3D для Ubuntu (GCC, CMake и Ninja)</span>
                                         </span>
                                     </div>
                                     <span class="btn btn-sm btn-outline-secondary py-0 px-2 flex-shrink-0" style="font-size: 0.75rem;">Read</span>
@@ -5112,7 +5163,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -5200,7 +5251,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -5255,7 +5306,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -5310,7 +5361,7 @@
                 </div>
             </div>
             
-            <div class="col-lg-6 category-card-col">
+            <div class="col-lg-6 category-card-col" data-compiler="all">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
                         <div>
@@ -5351,15 +5402,15 @@
     <!-- No Search Results Banner (Hidden by default) -->
     <div id="noSearchResults" class="text-center text-muted my-5 d-none">
         <p class="h5">
-            <span class="data-en">No tutorials found matching your search.</span>
-            <span class="data-ru">Туториалы по вашему запросу не найдены.</span>
+            <span class="data-en">No tutorials found matching your filter.</span>
+            <span class="data-ru">Туториалы по вашему фильтру не найдены.</span>
         </p>
     </div>
 
     
 </div>
 
-<!-- Dynamic Collapse Text & Live Search Handler -->
+<!-- Dynamic Collapse Text, Compiler Filter & Live Search Handler -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Toggle Button Label Switching (Show More <-> Show Less)
@@ -5386,101 +5437,116 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 2. Real-time Search Filter (Handles bilingual inputs)
+    // 2. Real-time Search + Compiler Filter
     const searchInputs = document.querySelectorAll('.tutorial-search');
     const clearBtn = document.getElementById('clearSearchBtn');
     const noResults = document.getElementById('noSearchResults');
-    if (searchInputs.length === 0) return;
+    const compilerBtns = document.querySelectorAll('.compiler-filter-btn');
 
-    let wasFiltered = false;
+    let activeCompiler = 'all';
 
-    const performSearch = (query) => {
+    const applyFilters = () => {
+        const query = (searchInputs[0]?.value || '').trim().toLowerCase();
+
         if (clearBtn) {
             clearBtn.classList.toggle('d-none', query.length === 0);
         }
 
         const activeTabPane = document.querySelector('.tab-pane.active');
         const allTabPanes = document.querySelectorAll('#backendTabsContent .tab-pane');
-        let totalVisibleMatches = 0;
+        let totalVisibleCards = 0;
 
-        if (query !== '' || wasFiltered) {
-            allTabPanes.forEach(tabPane => {
-                const isActivePane = tabPane === activeTabPane;
-                const categoryCols = tabPane.querySelectorAll('.category-card-col');
+        allTabPanes.forEach(tabPane => {
+            const isActivePane = tabPane === activeTabPane;
+            const categoryCols = tabPane.querySelectorAll('.category-card-col');
 
-                categoryCols.forEach(cardCol => {
-                    const items = cardCol.querySelectorAll('.tutorial-item');
-                    let hasMatchInCard = false;
+            categoryCols.forEach(cardCol => {
+                const cardCompiler = cardCol.dataset.compiler || 'all';
+                const matchesCompiler = activeCompiler === 'all' || cardCompiler === activeCompiler;
 
-                    items.forEach(item => {
-                        // textContent searches across both language titles reliably
-                        const titleText = (item.querySelector('.tutorial-title')?.textContent || '').toLowerCase();
-                        const isMatch = query === '' || titleText.includes(query);
-                        item.classList.toggle('d-none', !isMatch);
-                        if (isMatch) hasMatchInCard = true;
-                    });
+                if (!matchesCompiler) {
+                    cardCol.classList.add('d-none');
+                    return;
+                }
 
-                    // Hide or show the entire card column
-                    cardCol.classList.toggle('d-none', !hasMatchInCard && query !== '');
+                const items = cardCol.querySelectorAll('.tutorial-item');
+                let hasMatchInCard = false;
 
-                    // Auto-expand collapse if a hidden tutorial matches the search query
-                    const collapseEl = cardCol.querySelector('.overflow-collapse');
-                    const toggleBtn = cardCol.querySelector('.collapse-toggle-btn');
+                items.forEach(item => {
+                    const titleText = (item.querySelector('.tutorial-title')?.textContent || '').toLowerCase();
+                    const isMatch = query === '' || titleText.includes(query);
+                    item.classList.toggle('d-none', !isMatch);
+                    if (isMatch) hasMatchInCard = true;
+                });
 
-                    if (collapseEl) {
-                        if (query !== '' && hasMatchInCard) {
-                            collapseEl.classList.add('show');
-                            if (toggleBtn) toggleBtn.classList.add('d-none');
-                        } else if (query === '') {
-                            collapseEl.classList.remove('show');
-                            if (toggleBtn) {
-                                toggleBtn.classList.remove('d-none');
-                                toggleBtn.setAttribute('aria-expanded', 'false');
-                                const icon = toggleBtn.querySelector('.toggle-icon');
-                                if (icon) icon.textContent = '▼';
-                                toggleBtn.querySelectorAll('.toggle-label-more').forEach(el => el.classList.remove('d-none'));
-                                toggleBtn.querySelectorAll('.toggle-label-less').forEach(el => el.classList.add('d-none'));
-                            }
+                const shouldShowCard = query === '' || hasMatchInCard;
+                cardCol.classList.toggle('d-none', !shouldShowCard);
+
+                const collapseEl = cardCol.querySelector('.overflow-collapse');
+                const toggleBtn = cardCol.querySelector('.collapse-toggle-btn');
+
+                if (collapseEl) {
+                    if (query !== '' && hasMatchInCard) {
+                        collapseEl.classList.add('show');
+                        if (toggleBtn) toggleBtn.classList.add('d-none');
+                    } else if (query === '') {
+                        collapseEl.classList.remove('show');
+                        if (toggleBtn) {
+                            toggleBtn.classList.remove('d-none');
+                            toggleBtn.setAttribute('aria-expanded', 'false');
+                            const icon = toggleBtn.querySelector('.toggle-icon');
+                            if (icon) icon.textContent = '▼';
+                            toggleBtn.querySelectorAll('.toggle-label-more').forEach(el => el.classList.remove('d-none'));
+                            toggleBtn.querySelectorAll('.toggle-label-less').forEach(el => el.classList.add('d-none'));
                         }
                     }
+                }
 
-                    if (isActivePane && hasMatchInCard) totalVisibleMatches++;
-                });
+                if (isActivePane && shouldShowCard) totalVisibleCards++;
             });
-
-            wasFiltered = query !== '';
-        }
+        });
 
         if (noResults) {
-            noResults.classList.toggle('d-none', totalVisibleMatches > 0 || query === '');
+            noResults.classList.toggle('d-none', totalVisibleCards > 0);
         }
     };
 
-    // Attach listener to both inputs and sync values
+    // Compiler filter buttons
+    compilerBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            activeCompiler = btn.dataset.compiler || 'all';
+            compilerBtns.forEach(b => {
+                const isSelected = b === btn;
+                b.classList.toggle('active', isSelected);
+                b.classList.toggle('btn-dark', isSelected);
+                b.classList.toggle('btn-outline-dark', !isSelected);
+            });
+            applyFilters();
+        });
+    });
+
+    // Attach listener to both language search inputs and sync values
     searchInputs.forEach(input => {
         input.addEventListener('input', () => {
             const val = input.value;
             searchInputs.forEach(other => {
                 if (other !== input) other.value = val;
             });
-            performSearch(val.trim().toLowerCase());
+            applyFilters();
         });
     });
 
     clearBtn?.addEventListener('click', () => {
         searchInputs.forEach(input => input.value = '');
-        performSearch('');
+        applyFilters();
         const visibleInput = Array.from(searchInputs).find(el => el.offsetParent !== null) || searchInputs[0];
         visibleInput?.focus();
     });
 
-    // Re-apply filter and update "No results" banner when changing tabs
+    // Re-apply filters and update "No results" banner when changing tabs
     const tabButtons = document.querySelectorAll('#backendTabs button[data-bs-toggle="pill"]');
     tabButtons.forEach(tab => {
-        tab.addEventListener('shown.bs.tab', () => {
-            const currentQuery = (searchInputs[0]?.value || '').trim().toLowerCase();
-            performSearch(currentQuery);
-        });
+        tab.addEventListener('shown.bs.tab', applyFilters);
     });
 });
 </script>

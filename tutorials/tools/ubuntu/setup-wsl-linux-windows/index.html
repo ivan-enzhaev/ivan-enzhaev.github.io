@@ -217,8 +217,8 @@
             <span class="data-ru">Установка и управление дистрибутивами Linux на Windows через WSL</span>
         </h1>
         <p class="lead text-muted">
-            <span class="data-en">A beginner-friendly guide to installing Ubuntu and Fedora directly from the catalog, configuring user accounts and package managers, and managing WSL 2 instances via Command Prompt (CMD) or PowerShell.</span>
-            <span class="data-ru">Пошаговое руководство для начинающих по установке Ubuntu и Fedora напрямую из каталога, созданию пользователя, обновлению пакетов и управлению WSL 2 через Командную строку (CMD) или PowerShell.</span>
+            <span class="data-en">A beginner-friendly guide to installing Ubuntu 22.04 and Fedora directly from the catalog, configuring user accounts and package managers, managing WSL 2 instances, and building portable static SDL3 executables.</span>
+            <span class="data-ru">Пошаговое руководство для начинающих по установке Ubuntu 22.04 и Fedora напрямую из каталога, настройке пользователя, обновлению пакетов, управлению WSL 2 и сборке переносимых статических программ на SDL3.</span>
         </p>
     </header>
 
@@ -241,34 +241,38 @@
         <!-- Option A: Ubuntu -->
         <div class="card mb-3 border-success">
             <div class="card-header bg-success text-white fw-bold">
-                <span class="data-en">Option A: Installing Ubuntu</span>
-                <span class="data-ru">Вариант A: Установка Ubuntu</span>
+                <span class="data-en">Option A: Installing Ubuntu 22.04 LTS (Recommended for Building Releases)</span>
+                <span class="data-ru">Вариант A: Установка Ubuntu 22.04 LTS (рекомендуется для сборки релизов)</span>
             </div>
             <div class="card-body">
                 <p>
-                    <span class="data-en">Installs the latest LTS release of Ubuntu from the catalog:</span>
-                    <span class="data-ru">Устанавливает актуальный LTS-релиз Ubuntu из каталога:</span>
+                    <span class="data-en">Installs <strong>Ubuntu 22.04 LTS</strong> (<code>glibc 2.35</code>). If you compile C/C++ binaries to share with other Linux users, avoid building on the newest Ubuntu release: <code>glibc</code> guarantees backwards compatibility (binaries built on an older <code>glibc</code> run on newer distros like Ubuntu 24.04/26.04, Debian 12+, Fedora, and Arch), whereas binaries built on the newest <code>glibc</code> will fail to start on older systems.</span>
+                    <span class="data-ru">Устанавливает <strong>Ubuntu 22.04 LTS</strong> (<code>glibc 2.35</code>). Если вы компилируете C/C++ программы для публикации пользователям, не собирайте релизы на самой новой версии Ubuntu: <code>glibc</code> гарантирует обратную совместимость (бинарники со старой <code>glibc</code> запускаются на более новых дистрибутивах — Ubuntu 24.04/26.04, Debian 12+, Fedora, Arch), а вот файлы, собранные под самую свежую <code>glibc</code>, на старых системах не запустятся.</span>
                 </p>
-                <pre><code class="language-cmd">wsl --install -d Ubuntu</code></pre>
-                <small class="text-muted">
-                    <span class="data-en">You can also specify an exact LTS version like <code>wsl --install -d Ubuntu-24.04</code>.</span>
-                    <span class="data-ru">Также можно указать конкретную версию, например <code>wsl --install -d Ubuntu-24.04</code>.</span>
-                </small>
+                <pre><code class="language-cmd">wsl --install -d Ubuntu-22.04</code></pre>
+                <p class="mb-0 text-muted">
+                    <span class="data-en">If you only need the latest Ubuntu LTS for general use (not cross-distro releases), you can run <code>wsl --install -d Ubuntu</code>.</span>
+                    <span class="data-ru">Если вам нужна просто последняя версия Ubuntu для локальной работы (без распространения бинарников), можно использовать <code>wsl --install -d Ubuntu</code>.</span>
+                </p>
             </div>
         </div>
 
         <!-- Option B: Fedora -->
         <div class="card mb-3 border-primary">
             <div class="card-header bg-primary text-white fw-bold">
-                <span class="data-en">Option B: Installing Fedora</span>
-                <span class="data-ru">Вариант B: Установка Fedora</span>
+                <span class="data-en">Option B: Installing Fedora (Great as a Clean Test Environment)</span>
+                <span class="data-ru">Вариант B: Установка Fedora (удобно как чистая среда для тестов)</span>
             </div>
             <div class="card-body">
                 <p>
-                    <span class="data-en">Installs the official Fedora Linux distribution directly from the catalog:</span>
-                    <span class="data-ru">Устанавливает официальный дистрибутив Fedora Linux напрямую из каталога:</span>
+                    <span class="data-en">Installs the official Fedora Linux distribution directly from the catalog. Keeping a clean Fedora instance without compilers or <code>-dev</code> packages is a fast way to verify that binaries compiled on Ubuntu 22.04 run on a completely different, newer Linux distribution:</span>
+                    <span class="data-ru">Устанавливает официальный дистрибутив Fedora Linux напрямую из каталога. Чистая Fedora без компиляторов и <code>-dev</code> пакетов отлично подходит для быстрой проверки того, что бинарники, собранные на Ubuntu 22.04, запускаются на другом, более новом дистрибутиве:</span>
                 </p>
                 <pre><code class="language-cmd">wsl --install -d FedoraLinux-44</code></pre>
+                <p class="mb-0 text-muted">
+                    <span class="data-en">If your Fedora WSL image is minimal and lacks desktop runtime libs for GUI testing, you can install only runtime packages (no <code>-dev</code>): <code>sudo dnf install -y mesa-libGL mesa-dri-drivers libX11 libwayland-client libxkbcommon</code>.</span>
+                    <span class="data-ru">Если WSL-образ Fedora слишком минималистичный и в нём нет базовых библиотек для GUI-тестов, можно поставить только обычные runtime-пакеты (без <code>-dev</code>): <code>sudo dnf install -y mesa-libGL mesa-dri-drivers libX11 libwayland-client libxkbcommon</code>.</span>
+                </p>
             </div>
         </div>
     </section>
@@ -280,15 +284,17 @@
             <span class="data-ru">Шаг 2: Первоначальная настройка пользователя и обновление пакетов</span>
         </h2>
         <p>
-            <span class="data-en">Upon first launch, you will be prompted to create a new <strong>UNIX username</strong> and <strong>password</strong>. Once logged in, update the package manager:</span>
-            <span class="data-ru">При первом запуске вам будет предложено создать <strong>UNIX-пользователя</strong> и <strong>пароль</strong>. После входа в систему обновите пакетный менеджер:</span>
+            <span class="data-en">Upon first launch, you will be prompted to create a new <strong>UNIX username</strong> and <strong>password</strong>. Once logged in, update the package manager and check your <code>glibc</code> version:</span>
+            <span class="data-ru">При первом запуске вам будет предложено создать <strong>UNIX-пользователя</strong> и <strong>пароль</strong>. После входа в систему обновите пакетный менеджер и проверьте версию <code>glibc</code>:</span>
         </p>
 
         <h3 class="h6 fw-bold mt-3 text-success">
             <span class="data-en">For Ubuntu (APT):</span>
             <span class="data-ru">Для Ubuntu (APT):</span>
         </h3>
-        <pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt upgrade -y</code></pre>
+        <pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt upgrade -y
+lsb_release -a
+ldd --version</code></pre>
 
         <h3 class="h6 fw-bold mt-3 text-primary">
             <span class="data-en">For Fedora (DNF):</span>
@@ -312,7 +318,7 @@
             <span class="data-en">1. View Installed Distributions with Details</span>
             <span class="data-ru">1. Просмотр установленных дистрибутивов с подробностями</span>
         </h3>
-        <p class="small text-muted mb-2">
+        <p class="text-muted mb-2">
             <span class="data-en">Displays distro name, current state (Running / Stopped), and engine version (WSL 1 or WSL 2):</span>
             <span class="data-ru">Отображает имя дистрибутива, статус (Running / Stopped) и версию подсистемы (WSL 1 или WSL 2):</span>
         </p>
@@ -336,7 +342,7 @@ wsl -l -o</code></pre>
     </section>
 
     <!-- Step 4: Management Cheatsheet -->
-    <section class="mb-4">
+    <section class="mb-5">
         <h2 class="h4 fw-bold mb-3">
             <span class="data-en">Step 4: Useful WSL Management Commands</span>
             <span class="data-ru">Шаг 4: Полезные команды управления WSL</span>
@@ -353,7 +359,7 @@ wsl -l -o</code></pre>
                 <tbody>
                     <tr>
                         <td><code>wsl -d &lt;DistroName&gt;</code></td>
-                        <td><span class="data-en">Launch a specific distribution (e.g. <code>wsl -d Ubuntu</code>)</span><span class="data-ru">Запустить определенный дистрибутив (например, <code>wsl -d Ubuntu</code>)</span></td>
+                        <td><span class="data-en">Launch a specific distribution (e.g. <code>wsl -d Ubuntu-22.04</code>)</span><span class="data-ru">Запустить определенный дистрибутив (например, <code>wsl -d Ubuntu-22.04</code>)</span></td>
                     </tr>
                     <tr>
                         <td><code>wsl --set-default &lt;DistroName&gt;</code></td>
@@ -378,6 +384,78 @@ wsl -l -o</code></pre>
                 </tbody>
             </table>
         </div>
+    </section>
+
+    <!-- Step 5: Building Portable Static SDL3 Apps -->
+    <section class="mb-4">
+        <h2 class="h4 fw-bold mb-3">
+            <span class="data-en">Step 5: Building Portable Static SDL3 Apps on Ubuntu 22.04</span>
+            <span class="data-ru">Шаг 5: Сборка переносимых статических приложений на SDL3 в Ubuntu 22.04</span>
+        </h2>
+
+        <div class="alert alert-info">
+            <span class="data-en"><strong>Why semi-static instead of <code>-static</code> on Linux?</strong> Fully static linking of <code>glibc</code> (passing <code>-static</code> on Linux) breaks <code>dlopen()</code>, which desktop GPU apps need in order to load system OpenGL/Vulkan drivers, X11, Wayland, and audio backends at runtime. Instead, link <strong>SDL3</strong> and all your own libraries statically, link <code>libgcc</code>/<code>libstdc++</code> statically, and keep <code>glibc</code> dynamic against an older baseline (Ubuntu 22.04, <code>glibc 2.35</code>).</span>
+            <span class="data-ru"><strong>Почему на Linux нужна полустатика, а не <code>-static</code>?</strong> Полная статическая линковка <code>glibc</code> (флаг <code>-static</code> на Linux) ломает <code>dlopen()</code>, через который графические программы подгружают драйверы OpenGL/Vulkan, X11, Wayland и звук во время работы. Вместо этого линкуйте <strong>SDL3</strong> и все свои библиотеки статически, вшейте <code>libgcc</code>/<code>libstdc++</code>, а <code>glibc</code> оставьте динамической на старой базе (Ubuntu 22.04, <code>glibc 2.35</code>).</span>
+        </div>
+
+        <h3 class="h6 fw-bold mt-4 text-success">
+            <span class="data-en">1. Install Build Tools and SDL3 Development Headers (Ubuntu 22.04)</span>
+            <span class="data-ru">1. Установите инструменты сборки и заголовочные файлы для SDL3 (Ubuntu 22.04)</span>
+        </h3>
+        <p class="text-muted mb-2">
+            <span class="data-en">By default, SDL3 loads X11, Wayland, PipeWire, PulseAudio, ALSA, and OpenGL via <code>dlopen()</code> at runtime. These <code>-dev</code> packages are needed only at compile time — end users do not need them installed.</span>
+            <span class="data-ru">По умолчанию SDL3 загружает X11, Wayland, PipeWire, PulseAudio, ALSA и OpenGL через <code>dlopen()</code> во время выполнения. Эти <code>-dev</code> пакеты нужны только при компиляции — конечным пользователям их ставить не придётся.</span>
+        </p>
+        <pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt install -y \
+  build-essential cmake ninja-build wget nano git \
+  libasound2-dev libpulse-dev libpipewire-0.3-dev \
+  libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxinerama-dev \
+  libxss-dev libxtst-dev libxxf86vm-dev \
+  libwayland-dev libxkbcommon-dev libdecor-0-dev \
+  libegl1-mesa-dev libgl1-mesa-dev libgbm-dev libdrm-dev \
+  libudev-dev libdbus-1-dev</code></pre>
+
+        <h3 class="h6 fw-bold mt-4 text-success">
+            <span class="data-en">2. Configure and Build Static SDL3</span>
+            <span class="data-ru">2. Конфигурация и сборка статической SDL3</span>
+        </h3>
+        <pre><code class="language-bash">cmake -B build-ubuntu-static -GNinja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX="$HOME/libs/sdl3-static" \
+  -DBUILD_SHARED_LIBS=OFF \
+  -DSDL_SHARED=OFF \
+  -DSDL_STATIC=ON \
+  -DSDL_TESTS=OFF \
+  -DSDL_EXAMPLES=OFF
+
+cmake --build build-ubuntu-static --parallel --target install</code></pre>
+
+        <h3 class="h6 fw-bold mt-4 text-success">
+            <span class="data-en">3. Link Your Application Properly in CMake</span>
+            <span class="data-ru">3. Правильная линковка вашего приложения в CMake</span>
+        </h3>
+        <ul>
+            <li>
+                <span class="data-en">Add <code>-static-libgcc -static-libstdc++</code> on Linux (<code>target_link_options(${APP_TARGET} PRIVATE -static-libgcc -static-libstdc++)</code>) so users do not run into <code>GLIBCXX_... not found</code> errors.</span>
+                <span class="data-ru">Добавьте флаги <code>-static-libgcc -static-libstdc++</code> на Linux (<code>target_link_options(${APP_TARGET} PRIVATE -static-libgcc -static-libstdc++)</code>), чтобы избежать ошибок <code>GLIBCXX_... not found</code>.</span>
+            </li>
+            <li>
+                <span class="data-en">If using OpenGL with GLAD, load functions via <code>gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)</code> instead of linking <code>-lGL</code> manually in CMake.</span>
+                <span class="data-ru">Если используете OpenGL с GLAD, загружайте функции через <code>gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)</code> и не линкуйте <code>-lGL</code> вручную в CMake.</span>
+            </li>
+        </ul>
+
+        <h3 class="h6 fw-bold mt-4 text-success">
+            <span class="data-en">4. Verify Dependencies Before Publishing</span>
+            <span class="data-ru">4. Проверка зависимостей перед публикацией релиза</span>
+        </h3>
+        <pre><code class="language-bash">ldd ./app
+readelf -d ./app | grep NEEDED
+objdump -T ./app | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -n 5</code></pre>
+        <p class="text-muted mb-0">
+            <span class="data-en">A clean portable binary should list only <code>libc.so.6</code>, <code>libm.so.6</code>, and <code>ld-linux</code> in <code>NEEDED</code> (no <code>libstdc++</code>, <code>libSDL3</code>, <code>libX11</code>, or <code>libwayland-client</code>), and the highest <code>GLIBC_...</code> symbol version should be <code>GLIBC_2.35</code> or lower.</span>
+            <span class="data-ru">У правильно собранного переносимого бинарника в <code>NEEDED</code> должны остаться только <code>libc.so.6</code>, <code>libm.so.6</code> и <code>ld-linux</code> (без <code>libstdc++</code>, <code>libSDL3</code>, <code>libX11</code> или <code>libwayland-client</code>), а максимальная версия символа <code>GLIBC_...</code> не должна превышать <code>GLIBC_2.35</code>.</span>
+        </p>
     </section>
 </div>
 
