@@ -238,10 +238,10 @@
         <span class="data-ru">2. Настройка переменной PATH</span>
     </h3>
     <p>
-        <span class="data-en">Add the <code>bin</code> folder to your System <code>PATH</code> so <code>clang++</code>, <code>ld.lld</code>, and <code>ninja</code> are available in any terminal:</span>
-        <span class="data-ru">Добавьте папку <code>bin</code> в системную переменную <code>PATH</code>, чтобы команды <code>clang++</code>, <code>ld.lld</code> и <code>ninja</code> работали в любом терминале:</span>
+        <span class="data-en">Add the <code>bin</code> folder to your User <code>PATH</code> environment variable so <code>clang++</code>, <code>ld.lld</code>, and <code>ninja</code> are available in any terminal:</span>
+        <span class="data-ru">Добавьте папку <code>bin</code> в пользовательскую переменную <code>PATH</code>, чтобы команды <code>clang++</code>, <code>ld.lld</code> и <code>ninja</code> работали в любом терминале:</span>
     </p>
-    <pre><code class="language-bash"># Add this to your System PATH:
+    <pre><code class="language-bash"># Add this to your User PATH:
 C:\winlibs_clang\bin</code></pre>
 
     <h3 class="category-header">
@@ -253,8 +253,8 @@ C:\winlibs_clang\bin</code></pre>
         <span class="data-ru">Скачайте установщик Windows x64 (<code>.msi</code>) с <a href="https://cmake.org/download/" target="_blank" rel="noopener noreferrer">официального сайта CMake</a>.</span>
     </p>
     <div class="alert alert-warning">
-        <span class="data-en">During installation, select: <strong>"Add CMake to the system PATH for all users"</strong>.</span>
-        <span class="data-ru">Во время установки выберите: <strong>"Add CMake to the system PATH for all users"</strong>.</span>
+        <span class="data-en">During installation, select: <strong>"Add CMake to the system PATH for all users"</strong> (or <strong>"for the current user"</strong> if you do not have administrator rights).</span>
+        <span class="data-ru">Во время установки выберите: <strong>"Add CMake to the system PATH for all users"</strong> (или <strong>"for the current user"</strong>, если нет прав администратора).</span>
     </div>
 
     <h3 class="category-header">
@@ -262,10 +262,11 @@ C:\winlibs_clang\bin</code></pre>
         <span class="data-ru">4. Проверка установки</span>
     </h3>
     <p>
-        <span class="data-en">Open a new terminal (CMD or PowerShell) and verify all tools are detected:</span>
-        <span class="data-ru">Откройте новый терминал (CMD или PowerShell) и проверьте, что все инструменты доступны:</span>
+        <span class="data-en">Open a new terminal (CMD or PowerShell) and verify that all tools are detected and resolved from the expected folders (not from an older MinGW or CMake installation in system <code>PATH</code>):</span>
+        <span class="data-ru">Откройте новый терминал (CMD или PowerShell) и проверьте, что все инструменты доступны и вызываются из нужных папок (а не из старых установок MinGW или CMake в системной <code>PATH</code>):</span>
     </p>
-    <pre><code class="language-bash">clang++ --version
+    <pre><code class="language-bash">where.exe clang++ ld.lld ninja cmake
+clang++ --version
 ld.lld --version
 ninja --version
 cmake --version</code></pre>
