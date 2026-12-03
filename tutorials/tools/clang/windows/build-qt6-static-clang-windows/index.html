@@ -271,8 +271,8 @@
     </ul>
 
     <p class="mt-3">
-        <span class="data-en">Before cloning Qt, verify in a terminal that all required CLI tools are available in <code>PATH</code>:</span>
-        <span class="data-ru">Перед клонированием Qt проверьте в терминале, что все нужные инструменты доступны в <code>PATH</code>:</span>
+        <span class="data-en">Open <strong>Command Prompt (<code>cmd.exe</code>)</strong> and verify that all required CLI tools are available in <code>PATH</code> (keep using this same <code>cmd.exe</code> window for steps 2–4):</span>
+        <span class="data-ru">Откройте обычную <strong>командную строку (<code>cmd.exe</code>)</strong> и проверьте, что все нужные инструменты доступны в <code>PATH</code> (все команды в шагах 2–4 выполняйте в этом же окне <code>cmd.exe</code>):</span>
     </p>
     <pre><code class="language-bash">where.exe git clang++ ld.lld ninja cmake</code></pre>
 
@@ -297,19 +297,23 @@ git clone --depth 1 -b v6.12.1 https://code.qt.io/qt/qtbase.git</code></pre>
         <span class="data-ru">3. Исправление заголовка для -no-pch и конфигурация</span>
     </h3>
     <p>
-        <span class="data-en">When building Qt 6.12.1 with Clang 23 and WinLibs GCC 16 headers, precompiled headers (PCH) lose <code>std::chrono_literals</code> visibility, so we pass <code>-no-pch</code>. Because <code>qthread_win.cpp</code> misses an explicit <code>#include &lt;qspan.h&gt;</code> when PCH is disabled, add it in PowerShell first:</span>
-        <span class="data-ru">При сборке Qt 6.12.1 с Clang 23 и заголовками WinLibs GCC 16 предкомпилированные заголовки (PCH) теряют видимость <code>std::chrono_literals</code>, поэтому мы используем флаг <code>-no-pch</code>. Так как при отключенном PCH в файле <code>qthread_win.cpp</code> не хватает явного <code>#include &lt;qspan.h&gt;</code>, добавьте его перед конфигурацией через PowerShell:</span>
+        <span class="data-en">When building Qt 6.12.1 with Clang 23 and WinLibs GCC 16 headers, precompiled headers (PCH) lose <code>std::chrono_literals</code> visibility, so we pass <code>-no-pch</code>. Because <code>qthread_win.cpp</code> misses an explicit <code>#include &lt;qspan.h&gt;</code> when PCH is disabled, patch it from the same <code>cmd.exe</code> window first:</span>
+        <span class="data-ru">При сборке Qt 6.12.1 с Clang 23 и заголовками WinLibs GCC 16 предкомпилированные заголовки (PCH) теряют видимость <code>std::chrono_literals</code>, поэтому мы используем флаг <code>-no-pch</code>. Так как при отключенном PCH в файле <code>qthread_win.cpp</code> не хватает явного <code>#include &lt;qspan.h&gt;</code>, сначала исправьте его прямо из этого же окна <code>cmd.exe</code>:</span>
     </p>
-    <pre><code class="language-bash">$p='C:\QtSource\qtbase\src\corelib\thread\qthread_win.cpp'; $c=Get-Content $p; if (-not ($c -match 'qspan\.h')) { $i=($c | Select-String '^#include' | Select-Object -First 1).LineNumber; ($c[0..($i-1)] + '#include &lt;qspan.h&gt;' + $c[$i..($c.Length-1)]) | Set-Content $p }</code></pre>
+    <pre><code class="language-bash">powershell -NoProfile -Command "$p='C:\QtSource\qtbase\src\corelib\thread\qthread_win.cpp'; $c=Get-Content $p; if (-not ($c -match 'qspan\.h')) { $i=($c | Select-String '^#include' | Select-Object -First 1).LineNumber; ($c[0..($i-1)] + '#include &lt;qspan.h&gt;' + $c[$i..($c.Length-1)]) | Set-Content $p }"</code></pre>
 
-    <p class="mt-3">
-        <span class="data-en">Now create a separate build folder and configure Qt using <code>configure.bat</code>:</span>
-        <span class="data-ru">Теперь создайте отдельную папку для сборки и запустите <code>configure.bat</code>:</span>
+    <p class="mt-4 mb-1">
+        <span class="data-en">Next, create an empty folder for temporary build files and navigate into it:</span>
+        <span class="data-ru">Далее создайте пустую папку для временных файлов сборки и перейдите в неё:</span>
     </p>
     <pre><code class="language-bash">mkdir C:\QtBuild
-cd C:\QtBuild
+cd C:\QtBuild</code></pre>
 
-C:\QtSource\qtbase\configure.bat ^
+    <p class="mt-3 mb-1">
+        <span class="data-en">Now run the existing <code>configure.bat</code> script (it is already inside <code>C:\QtSource\qtbase\</code> from <code>git clone</code> — do not create it manually):</span>
+        <span class="data-ru">Теперь запустите готовый скрипт <code>configure.bat</code> (он уже находится в папке <code>C:\QtSource\qtbase\</code> после <code>git clone</code> — создавать его вручную не нужно):</span>
+    </p>
+    <pre><code class="language-bash">C:\QtSource\qtbase\configure.bat ^
   -static ^
   -release ^
   -no-pch ^
