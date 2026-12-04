@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    VS Code with CMake, Clang, and clangd (Windows)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container py-4">
+  <h1 class="mb-3">
+    <span class="data-en">VS Code with CMake, Clang, and clangd (Windows)</span>
+    <span class="data-ru">VS Code с CMake, Clang и clangd (Windows)</span>
+  </h1>
+
+  <p class="lead">
+    <span class="data-en">
+      This beginner guide shows how to create a minimal C++ project on Windows in VS Code using <strong>CMake Presets</strong>,
+      <strong>Clang</strong>, <strong>LLD</strong>, <strong>clangd</strong>, and <strong>CodeLLDB</strong>, switch
+      between Debug and Release builds (<code>dist/win</code>), and debug with breakpoints.
+    </span>
+    <span class="data-ru">
+      В этом руководстве для начинающих показано, как создать минимальный проект на C++ в Windows в VS Code с помощью
+      <strong>CMake Presets</strong>, <strong>Clang</strong>, <strong>LLD</strong>, <strong>clangd</strong> и
+      <strong>CodeLLDB</strong>, переключаться между сборками Debug и Release (<code>dist/win</code>) и отлаживать код с точками останова.
+    </span>
+  </p>
+
+  <div class="alert alert-info">
+    <strong><span class="data-en">Prerequisites:</span><span class="data-ru">Предварительные требования:</span></strong>
+    <ul class="mb-0 mt-2">
+      <li>
+        <span class="data-en">
+          Clang (WinLibs) and CMake installed on Windows —
+          <a href="/tutorials/tools/clang/windows/setup-clang-windows">C/C++ Development Environment Setup for Windows (Clang WinLibs &amp; CMake)</a>
+        </span>
+        <span class="data-ru">
+          Clang (WinLibs) и CMake установлены в Windows —
+          <a href="/tutorials/tools/clang/windows/setup-clang-windows">Настройка среды разработки C/C++ для Windows (Clang WinLibs и CMake)</a>
+        </span>
+      </li>
+      <li>
+        <span class="data-en"><a href="https://code.visualstudio.com/" target="_blank" rel="noopener">Visual Studio Code</a> installed on Windows.</span>
+        <span class="data-ru">Установленный <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">Visual Studio Code</a> в Windows.</span>
+      </li>
+    </ul>
+  </div>
+
+  <h2 class="mt-4">
+    <span class="data-en">1. Install VS Code Extensions</span>
+    <span class="data-ru">1. Установка расширений VS Code</span>
+  </h2>
+  <p>
+    <span class="data-en">Open the Extensions panel in VS Code (<code>Ctrl+Shift+X</code>) and install these three extensions:</span>
+    <span class="data-ru">Откройте панель расширений в VS Code (<code>Ctrl+Shift+X</code>) и установите три расширения:</span>
+  </p>
+  <ul>
+    <li><strong>clangd</strong> (<code>llvm-vs-code-extensions.vscode-clangd</code>) — <span class="data-en">code completion, go-to-definition, and diagnostics powered by <code>compile_commands.json</code></span><span class="data-ru">автодополнение, переход к определению и диагностика на основе <code>compile_commands.json</code></span></li>
+    <li><strong>CMake Tools</strong> (<code>ms-vscode.cmake-tools</code>) — <span class="data-en">configure, build, and run CMake projects</span><span class="data-ru">конфигурация, сборка и запуск проектов CMake</span></li>
+    <li><strong>CodeLLDB</strong> (<code>vadimcn.vscode-lldb</code>) — <span class="data-en">debugging with breakpoints on Windows using LLDB</span><span class="data-ru">отладка с точками останова в Windows с помощью LLDB</span></li>
+  </ul>
+
+  <div class="alert alert-warning">
+    <span class="data-en">
+      <strong>Note:</strong> Do not install Microsoft's <em>C/C++</em> extension alongside <code>clangd</code>, or disable its IntelliSense engine (shown in <code>.vscode/settings.json</code> below) so the two language servers do not conflict.
+    </span>
+    <span class="data-ru">
+      <strong>Примечание:</strong> Не используйте стандартное расширение Microsoft <em>C/C++</em> одновременно с <code>clangd</code> (или отключите его движок IntelliSense в <code>.vscode/settings.json</code> ниже), чтобы два языковых сервера не конфликтовали.
+    </span>
+  </div>
+
+  <h2 class="mt-4">
+    <span class="data-en">2. Create the Project Files</span>
+    <span class="data-ru">2. Создание файлов проекта</span>
+  </h2>
+  <p>
+    <span class="data-en">Create a new folder named <code>hello-clang</code>, open it in VS Code (<strong>File → Open Folder...</strong>), and create the following structure:</span>
+    <span class="data-ru">Создайте новую папку <code>hello-clang</code>, откройте её в VS Code (<strong>File → Open Folder...</strong>) и создайте следующую структуру:</span>
+  </p>
+
+  <pre class="bg-dark text-light p-3 rounded"><code>hello-clang/
+├── .vscode/
+│   ├── launch.json
+│   └── settings.json
+├── src/
+│   └── main.cpp
+├── CMakeLists.txt
+└── CMakePresets.json</code></pre>
+
+  <h3 class="h5 mt-3"><code>src/main.cpp</code></h3>
+  <pre class="bg-dark text-light p-3 rounded"><code class="language-cpp">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Hello from Clang and CMake!" &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+
+  <h3 class="h5 mt-3"><code>CMakeLists.txt</code></h3>
+  <pre class="bg-dark text-light p-3 rounded"><code class="language-cmake">cmake_minimum_required(VERSION 3.21)
+
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Debug")
+endif()
+
+project(hello-clang LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(APP_TARGET app)
+
+add_executable(${APP_TARGET} src/main.cpp)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_link_options(${APP_TARGET} PRIVATE -fuse-ld=lld)
+endif()
+
+target_link_options(${APP_TARGET} PRIVATE -static -static-libgcc -static-libstdc++ -pthread)
+
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_compile_options(${APP_TARGET} PRIVATE -Os)
+    target_link_options(${APP_TARGET} PRIVATE -s)
+endif()</code></pre>
+
+  <p class="mt-2">
+    <span class="data-en">
+      On Windows, WinLibs Clang uses <code>Thread model: posix</code>, so <code>-pthread</code> is required alongside <code>-static</code> to link <code>libpthread.a</code> statically. When adding third-party libraries later, keep all your library paths and versions together at the top of <code>CMakeLists.txt</code> without modifying <code>CMakePresets.json</code>.
+    </span>
+    <span class="data-ru">
+      В Windows сборка WinLibs Clang использует <code>Thread model: posix</code>, поэтому вместе с <code>-static</code> нужен флаг <code>-pthread</code> для статической линковки <code>libpthread.a</code>. Когда позже добавите сторонние библиотеки, держите все пути к ним и их версии в одном месте в начале <code>CMakeLists.txt</code>, не меняя <code>CMakePresets.json</code>.
+    </span>
+  </p>
+
+  <h3 class="h5 mt-3"><code>CMakePresets.json</code></h3>
+  <p>
+    <span class="data-en">
+      Each preset writes to its own build directory (<code>dist/win/debug</code> and <code>dist/win/release</code>) so Debug and Release caches never overwrite each other.
+    </span>
+    <span class="data-ru">
+      Каждый пресет использует свою папку сборки (<code>dist/win/debug</code> и <code>dist/win/release</code>), чтобы кэши Debug и Release не перезаписывали друг друга.
+    </span>
+  </p>
+  <pre class="bg-dark text-light p-3 rounded"><code class="language-json">{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "win-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "win-debug",
+      "displayName": "Windows Clang Debug",
+      "inherits": "win-base",
+      "binaryDir": "${sourceDir}/dist/win/debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "win-release",
+      "displayName": "Windows Clang Release",
+      "inherits": "win-base",
+      "binaryDir": "${sourceDir}/dist/win/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ]
+}</code></pre>
+
+  <h3 class="h5 mt-3"><code>.vscode/settings.json</code></h3>
+  <p>
+    <span class="data-en">
+      This tells CMake Tools to copy <code>compile_commands.json</code> from the active build directory to the project root automatically so <code>clangd</code> always matches the active build type.
+    </span>
+    <span class="data-ru">
+      Эти настройки заставляют CMake Tools автоматически копировать <code>compile_commands.json</code> из активной папки сборки в корень проекта, чтобы <code>clangd</code> всегда соответствовал выбранной конфигурации сборки.
+    </span>
+  </p>
+  <pre class="bg-dark text-light p-3 rounded"><code class="language-json">{
+  "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json",
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.arguments": [
+    "--background-index",
+    "--clang-tidy",
+    "--header-insertion=never"
+  ]
+}</code></pre>
+
+  <h3 class="h5 mt-3"><code>.vscode/launch.json</code></h3>
+  <p>
+    <span class="data-en">
+      This tells CodeLLDB to launch whichever executable CMake Tools currently has active.
+    </span>
+    <span class="data-ru">
+      Эта конфигурация указывает CodeLLDB запускать тот исполняемый файл, который сейчас выбран в CMake Tools.
+    </span>
+  </p>
+  <pre class="bg-dark text-light p-3 rounded"><code class="language-json">{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug (LLDB)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${command:cmake.launchTargetPath}",
+      "args": [],
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}</code></pre>
+
+  <h2 class="mt-4">
+    <span class="data-en">3. Build and Run on Windows (<code>dist/win</code>)</span>
+    <span class="data-ru">3. Сборка и запуск в Windows (<code>dist/win</code>)</span>
+  </h2>
+  <ol>
+    <li>
+      <span class="data-en">
+        Click the <strong>CMake</strong> icon (the triangle-with-ruler icon at the bottom of the far-left vertical Activity Bar).
+        In <strong>Project Status → Configure</strong>, click <strong>[No Configure Preset Selected]</strong> (or hover over the active preset name and click the <strong>pencil</strong> icon) and pick
+        <strong>Windows Clang Debug</strong> or <strong>Windows Clang Release</strong>.
+        You can also press <code>Ctrl+Shift+P</code> and run <strong>CMake: Select Configure Preset</strong>.
+      </span>
+      <span class="data-ru">
+        Нажмите значок <strong>CMake</strong> (треугольник с линейкой внизу самой левой вертикальной панели Activity Bar).
+        В разделе <strong>Project Status → Configure</strong> нажмите <strong>[No Configure Preset Selected]</strong> (или наведите курсор на текущий пресет и нажмите значок <strong>карандаша</strong>) и выберите
+        <strong>Windows Clang Debug</strong> или <strong>Windows Clang Release</strong>.
+        Также можно нажать <code>Ctrl+Shift+P</code> и выполнить <strong>CMake: Select Configure Preset</strong>.
+      </span>
+    </li>
+    <li>
+      <span class="data-en">
+        If asked for a Build Preset, select <strong>[Default]</strong> so it always builds whichever Configure preset is active.
+      </span>
+      <span class="data-ru">
+        Если появится запрос на выбор Build Preset, выберите <strong>[Default]</strong>, чтобы всегда собирался активный Configure-пресет.
+      </span>
+    </li>
+    <li>
+      <span class="data-en">
+        Click the <strong>▷</strong> (Run) button on the bottom status bar (next to <strong>⚙ Build</strong>).
+      </span>
+      <span class="data-ru">
+        Нажмите кнопку запуска <strong>▷</strong> на нижней панели состояния (рядом с <strong>⚙ Build</strong>).
+      </span>
+    </li>
+    <li>
+      <span class="data-en">
+        CMake builds <code>dist/win/debug/app.exe</code> or <code>dist/win/release/app.exe</code>, copies <code>compile_commands.json</code> to the project root, and prints <code>Hello from Clang and CMake!</code> in the terminal.
+      </span>
+      <span class="data-ru">
+        CMake соберёт <code>dist/win/debug/app.exe</code> или <code>dist/win/release/app.exe</code>, скопирует <code>compile_commands.json</code> в корень проекта и выведет <code>Hello from Clang and CMake!</code> в терминале.
+      </span>
+    </li>
+  </ol>
+
+  <div class="alert alert-warning">
+    <span class="data-en">
+      <strong>If CMake says <code>clang</code> was not found in <code>PATH</code>:</strong>
+      Close <strong>all</strong> VS Code windows completely and reopen VS Code after adding <code>C:\winlibs_clang\bin</code> to <code>PATH</code>. Also avoid running VS Code as Administrator if <code>C:\winlibs_clang\bin</code> was added to your User <code>Path</code> (not System <code>Path</code>).
+    </span>
+    <span class="data-ru">
+      <strong>Если CMake пишет, что <code>clang</code> не найден в <code>PATH</code>:</strong>
+      Полностью закройте <strong>все</strong> окна VS Code и откройте его заново после добавления <code>C:\winlibs_clang\bin</code> в <code>PATH</code>. Также не запускайте VS Code от имени администратора, если <code>C:\winlibs_clang\bin</code> добавлен в пользовательский <code>Path</code>, а не в системный.
+    </span>
+  </div>
+
+  <div class="alert alert-info">
+    <span class="data-en">
+      <strong>Tips:</strong>
+      When you switch presets, <code>compile_commands.json</code> updates automatically; if <code>clangd</code> still shows old diagnostics, run <code>Ctrl+Shift+P</code> → <strong>clangd: Restart language server</strong>.
+      If you edit <code>CMakePresets.json</code> and the picker still lists old preset names, run <code>Ctrl+Shift+P</code> → <strong>Developer: Reload Window</strong>.
+    </span>
+    <span class="data-ru">
+      <strong>Советы:</strong>
+      При смене пресета файл <code>compile_commands.json</code> обновляется автоматически; если <code>clangd</code> ещё показывает старые ошибки, выполните <code>Ctrl+Shift+P</code> → <strong>clangd: Restart language server</strong>.
+      Если вы изменили <code>CMakePresets.json</code>, а список пресетов не обновился, выполните <code>Ctrl+Shift+P</code> → <strong>Developer: Reload Window</strong>.
+    </span>
+  </div>
+
+  <h2 class="mt-4">
+    <span class="data-en">4. Debug with Breakpoints (Debug Mode)</span>
+    <span class="data-ru">4. Отладка с точками останова (режим Debug)</span>
+  </h2>
+  <ol>
+    <li>
+      <span class="data-en">
+        Make sure <strong>Windows Clang Debug</strong> is selected as the Configure Preset and build the project using <strong>⚙ Build</strong> (<code>F7</code>).
+      </span>
+      <span class="data-ru">
+        Убедитесь, что в качестве Configure Preset выбран <strong>Windows Clang Debug</strong>, и соберите проект кнопкой <strong>⚙ Build</strong> (<code>F7</code>).
+      </span>
+    </li>
+    <li>
+      <span class="data-en">
+        Open <code>src/main.cpp</code> and click to the left of a line number (for example on the <code>std::cout</code> line) to place a red breakpoint dot.
+      </span>
+      <span class="data-ru">
+        Откройте <code>src/main.cpp</code> и щёлкните слева от номера строки (например, на строке с <code>std::cout</code>), чтобы поставить красную точку останова.
+      </span>
+    </li>
+    <li>
+      <span class="data-en">
+        Press <code>F5</code> to start <strong>Debug (LLDB)</strong>. Execution pauses at your breakpoint so you can inspect variables and step through code (<code>F10</code> Step Over, <code>F11</code> Step Into, <code>F5</code> Continue, <code>Shift+F5</code> Stop).
+      </span>
+      <span class="data-ru">
+        Нажмите <code>F5</code> для запуска <strong>Debug (LLDB)</strong>. Выполнение остановится на точке останова, и вы сможете просматривать переменные и идти по шагам (<code>F10</code> — шаг с обходом, <code>F11</code> — шаг с заходом, <code>F5</code> — продолжить, <code>Shift+F5</code> — остановить).
+      </span>
+    </li>
+  </ol>
+  <p class="mt-2">
+    <span class="data-en">
+      Switch back to <strong>Windows Clang Release</strong> when building final binaries, because Release passes <code>-Os</code> and <code>-s</code> to strip debug symbols.
+    </span>
+    <span class="data-ru">
+      Когда будете собирать финальную версию, переключитесь обратно на <strong>Windows Clang Release</strong>, так как в Release используются флаги <code>-Os</code> и <code>-s</code> для удаления отладочных символов.
+    </span>
+  </p>
+
+  <h2 class="mt-4">
+    <span class="data-en">5. Optional: <code>.gitignore</code></span>
+    <span class="data-ru">5. Дополнительно: <code>.gitignore</code></span>
+  </h2>
+  <pre class="bg-dark text-light p-3 rounded"><code>dist/
+compile_commands.json</code></pre>
+
+  <div class="alert alert-info mt-4">
+    <span class="data-en">
+      <strong>Next step (optional):</strong> If you later want to build and test this same project for Linux using Ubuntu WSL alongside Windows, see the <a href="/tutorials/tools/clang/desktop/setup-vscode-cmake-clang-desktop">VS Code with CMake, Clang, and clangd (Windows &amp; Ubuntu WSL)</a> guide.
+    </span>
+    <span class="data-ru">
+      <strong>Следующий шаг (по желанию):</strong> Если позже захотите собирать и проверять этот же проект под Linux в Ubuntu WSL наряду с Windows, перейдите к руководству <a href="/tutorials/tools/clang/desktop/setup-vscode-cmake-clang-desktop">VS Code с CMake, Clang и clangd (Windows и Ubuntu WSL)</a>.
+    </span>
+  </div>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-c.min.js"></script>
+            <script src="/libs/prism/1.30.0/components/prism-cpp.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-json.min.js"></script>
+        </block>
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
