@@ -240,53 +240,91 @@
         <span class="data-en">1. Install &amp; Run WSL Distributions (Windows Terminal / PowerShell)</span>
         <span class="data-ru">1. Установка и запуск дистрибутивов WSL (Windows Terminal / PowerShell)</span>
     </h3>
-    <p>
-        <span class="data-en">First, list all available online distributions to check exact names (such as <code>Ubuntu-22.04</code>, <code>Ubuntu-26.04</code>, and the current <code>FedoraLinux-XX</code> version):</span>
-        <span class="data-ru">Сначала выведите список доступных онлайн-дистрибутивов, чтобы узнать точные имена (например, <code>Ubuntu-22.04</code>, <code>Ubuntu-26.04</code> и актуальную версию <code>FedoraLinux-XX</code>):</span>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">List all available online distributions to check exact names (such as <code>Ubuntu-22.04</code>, <code>Ubuntu-26.04</code>, and the current <code>FedoraLinux-XX</code> version):</span>
+        <span class="data-ru">Выведите список доступных онлайн-дистрибутивов, чтобы узнать точные имена (например, <code>Ubuntu-22.04</code>, <code>Ubuntu-26.04</code> и актуальную версию <code>FedoraLinux-XX</code>):</span>
     </p>
     <pre><code class="language-bash">wsl --list --online</code></pre>
 
-    <p class="mt-3">
-        <span class="data-en">Install Ubuntu 22.04 (for building), the latest Ubuntu (for clean testing), and optionally clean Fedora (to test outside the Ubuntu ecosystem):</span>
-        <span class="data-ru">Установите Ubuntu 22.04 (для сборки), последнюю Ubuntu (для чистого тестирования) и, желательно, чистую Fedora (для проверки вне экосистемы Ubuntu):</span>
+    <p class="mt-3 mb-1">
+        <span class="data-en">Install Ubuntu 22.04 (your build environment):</span>
+        <span class="data-ru">Установите Ubuntu 22.04 (среда для сборки):</span>
     </p>
-    <pre><code class="language-bash"># Build environment
-wsl --install -d Ubuntu-22.04
+    <pre><code class="language-bash">wsl --install -d Ubuntu-22.04</code></pre>
 
-# Clean test environments (check exact names from wsl --list --online)
-wsl --install -d Ubuntu-26.04
-wsl --install -d FedoraLinux-43</code></pre>
-
-    <p class="mt-3">
-        <span class="data-en">When you have multiple WSL distributions installed (e.g., Ubuntu 26 and 22), list them and launch the specific one you want with <code>-d</code>:</span>
-        <span class="data-ru">Если у вас установлено несколько дистрибутивов WSL (например, Ubuntu 26 и 22), посмотрите их список и запускайте нужный с помощью флага <code>-d</code>:</span>
+    <p class="mt-3 mb-1">
+        <span class="data-en">Install the latest Ubuntu (clean test environment):</span>
+        <span class="data-ru">Установите последнюю версию Ubuntu (чистая тестовая среда):</span>
     </p>
-    <pre><code class="language-bash"># List installed distros
-wsl --list --verbose
+    <pre><code class="language-bash">wsl --install -d Ubuntu-26.04</code></pre>
 
-# Launch a specific distro
-wsl -d Ubuntu-22.04
-wsl -d Ubuntu-26.04
-wsl -d FedoraLinux-43
+    <p class="mt-3 mb-1">
+        <span class="data-en">Optionally install clean Fedora (to test outside the Ubuntu ecosystem — replace <code>FedoraLinux-45</code> if a newer version is listed by <code>wsl --list --online</code>):</span>
+        <span class="data-ru">При желании установите чистую Fedora (для проверки вне экосистемы Ubuntu — замените <code>FedoraLinux-45</code>, если в выводе <code>wsl --list --online</code> появилась более новая версия):</span>
+    </p>
+    <pre><code class="language-bash">wsl --install -d FedoraLinux-45</code></pre>
 
-# (Optional) Set Ubuntu-22.04 as your default WSL distro
-wsl --set-default Ubuntu-22.04</code></pre>
+    <p class="mt-3 mb-1">
+        <span class="data-en">List your installed WSL distributions:</span>
+        <span class="data-ru">Посмотрите список установленных дистрибутивов WSL:</span>
+    </p>
+    <pre><code class="language-bash">wsl --list --verbose</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">(Optional) Set <code>Ubuntu-22.04</code> as your default WSL distribution:</span>
+        <span class="data-ru">(Дополнительно) Сделайте <code>Ubuntu-22.04</code> дистрибутивом WSL по умолчанию:</span>
+    </p>
+    <pre><code class="language-bash">wsl --set-default Ubuntu-22.04</code></pre>
 
     <!-- Step 2: Build Environment Setup -->
     <h3 class="category-header mt-5">
         <span class="data-en">2. Install Clang, LLD, Ninja &amp; CMake (Inside Ubuntu 22.04)</span>
         <span class="data-ru">2. Установка Clang, LLD, Ninja и CMake (внутри Ubuntu 22.04)</span>
     </h3>
-    <p>
-        <span class="data-en">Launch your build distro (<code>wsl -d Ubuntu-22.04</code> or native Ubuntu 22.04), update packages, and install the LLVM toolchain, CMake, Ninja, and base system headers:</span>
-        <span class="data-ru">Запустите сборочный дистрибутив (<code>wsl -d Ubuntu-22.04</code> или обычную Ubuntu 22.04), обновите пакеты и установите инструменты LLVM, CMake, Ninja и базовые заголовки:</span>
-    </p>
-    <pre><code class="language-bash">sudo apt update && sudo apt upgrade -y
-sudo apt install -y clang lld lldb cmake ninja-build build-essential pkg-config</code></pre>
 
-    <div class="alert alert-info">
-        <span class="data-en"><strong>Note:</strong> Unlike Windows, <code>apt</code> installs all binaries directly into <code>/usr/bin</code>, so no manual <code>PATH</code> configuration is required.</span>
-        <span class="data-ru"><strong>Примечание:</strong> В отличие от Windows, <code>apt</code> устанавливает все бинарные файлы в <code>/usr/bin</code>, поэтому настраивать <code>PATH</code> вручную не нужно.</span>
+    <p class="mt-3 mb-1">
+        <span class="data-en">Launch your build distribution (<code>Ubuntu-22.04</code>) from Windows PowerShell or CMD:</span>
+        <span class="data-ru">Запустите сборочный дистрибутив (<code>Ubuntu-22.04</code>) из Windows PowerShell или CMD:</span>
+    </p>
+    <pre><code class="language-bash">wsl -d Ubuntu-22.04</code></pre>
+
+    <div class="alert alert-info mt-3">
+        <span class="data-en">
+            <strong>Tip:</strong> To paste any copied command into the WSL terminal, click the <strong>right mouse button</strong> inside the terminal window and press <code>Enter</code>.
+        </span>
+        <span class="data-ru">
+            <strong>Совет:</strong> Чтобы вставить скопированную команду в терминал WSL, нажмите <strong>правую кнопку мыши</strong> в окне терминала и нажмите <code>Enter</code>.
+        </span>
+    </div>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Update the package list and upgrade existing packages:</span>
+        <span class="data-ru">Обновите список пакетов и существующие пакеты:</span>
+    </p>
+    <pre><code class="language-bash">sudo apt update && sudo apt upgrade -y</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Install Clang, LLD, LLDB, Ninja, base build tools, <code>pkg-config</code>, and <code>wget</code> (we will install a newer CMake separately because Ubuntu 22.04 ships with CMake 3.22.1, which is too old for Qt 6.12+ and modern presets):</span>
+        <span class="data-ru">Установите Clang, LLD, LLDB, Ninja, базовые инструменты сборки, <code>pkg-config</code> и <code>wget</code> (более новую версию CMake мы установим отдельно, так как в репозитории Ubuntu 22.04 находится CMake 3.22.1, который слишком стар для Qt 6.12+ и современных пресетов):</span>
+    </p>
+    <pre><code class="language-bash">sudo apt install -y clang lld lldb ninja-build build-essential pkg-config wget</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Download Kitware's official CMake 3.31.6 installer:</span>
+        <span class="data-ru">Скачайте официальный установщик CMake 3.31.6 от Kitware:</span>
+    </p>
+    <pre><code class="language-bash">wget -O /tmp/cmake.sh https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-linux-x86_64.sh</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Install CMake 3.31.6 into <code>/usr/local</code> and remove the temporary installer file:</span>
+        <span class="data-ru">Установите CMake 3.31.6 в <code>/usr/local</code> и удалите временный файл установщика:</span>
+    </p>
+    <pre><code class="language-bash">sudo sh /tmp/cmake.sh --prefix=/usr/local --exclude-subdir --skip-license && rm -f /tmp/cmake.sh</code></pre>
+
+    <div class="alert alert-info mt-3">
+        <span class="data-en"><strong>Note:</strong> Unlike Windows, <code>apt</code> installs binaries into <code>/usr/bin</code> and the CMake script installs into <code>/usr/local/bin</code> — both are already in <code>PATH</code>, so no manual <code>PATH</code> setup is required.</span>
+        <span class="data-ru"><strong>Примечание:</strong> В отличие от Windows, <code>apt</code> устанавливает бинарники в <code>/usr/bin</code>, а скрипт CMake — в <code>/usr/local/bin</code>; оба каталога уже есть в <code>PATH</code>, поэтому настраивать <code>PATH</code> вручную не нужно.</span>
     </div>
 
     <!-- Step 3: Verification -->
@@ -294,14 +332,30 @@ sudo apt install -y clang lld lldb cmake ninja-build build-essential pkg-config<
         <span class="data-en">3. Verification (Inside Ubuntu 22.04)</span>
         <span class="data-ru">3. Проверка установки (внутри Ubuntu 22.04)</span>
     </h3>
-    <p>
-        <span class="data-en">Verify that all tools are installed and ready:</span>
-        <span class="data-ru">Убедитесь, что все инструменты установлены и доступны:</span>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Check Clang:</span>
+        <span class="data-ru">Проверьте Clang:</span>
     </p>
-    <pre><code class="language-bash">clang++ --version
-ld.lld --version
-ninja --version
-cmake --version</code></pre>
+    <pre><code class="language-bash">clang++ --version</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Check LLD:</span>
+        <span class="data-ru">Проверьте LLD:</span>
+    </p>
+    <pre><code class="language-bash">ld.lld --version</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Check Ninja:</span>
+        <span class="data-ru">Проверьте Ninja:</span>
+    </p>
+    <pre><code class="language-bash">ninja --version</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Check CMake (should show <code>3.31.6</code>):</span>
+        <span class="data-ru">Проверьте CMake (должна отобразиться версия <code>3.31.6</code>):</span>
+    </p>
+    <pre><code class="language-bash">cmake --version</code></pre>
 
     <div class="alert alert-success mt-4">
         <span class="data-en"><strong>Quick CMake Usage:</strong> Configure any project with Clang, LLD, and Ninja using the exact same command as on Windows:<br><code>cmake -B build -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld"</code></span>
@@ -314,19 +368,19 @@ cmake --version</code></pre>
         <span class="data-ru">4. Чистые тестовые среды (только минимальный runtime — для WSL)</span>
     </h3>
     <p>
-        <span class="data-en">In your clean test distributions (<code>Ubuntu-26.04</code> and <code>FedoraLinux-XX</code>), <strong>do not install compilers or <code>-dev</code> packages</strong>. Minimal WSL images only need runtime graphics/windowing libraries (which are already pre-installed on real desktop Ubuntu or Fedora systems):</span>
-        <span class="data-ru">В чистых тестовых дистрибутивах (<code>Ubuntu-26.04</code> и <code>FedoraLinux-XX</code>) <strong>не устанавливайте компиляторы и <code>-dev</code> пакеты</strong>. Для минимальных образов WSL достаточно установить только базовые runtime-библиотеки графики и окон (на реальной десктопной Ubuntu или Fedora они уже есть из коробки):</span>
+        <span class="data-en">In your clean test distributions (<code>Ubuntu-26.04</code> and <code>FedoraLinux-45</code>), <strong>do not install compilers or <code>-dev</code> packages</strong>. Minimal WSL images only need runtime graphics/windowing libraries (which are already pre-installed on real desktop Ubuntu or Fedora systems):</span>
+        <span class="data-ru">В чистых тестовых дистрибутивах (<code>Ubuntu-26.04</code> и <code>FedoraLinux-45</code>) <strong>не устанавливайте компиляторы и <code>-dev</code> пакеты</strong>. Для минимальных образов WSL достаточно установить только базовые runtime-библиотеки графики и окон (на реальной десктопной Ubuntu или Fedora они уже есть из коробки):</span>
     </p>
 
-    <p class="fw-bold mb-1">
-        <span class="data-en">Clean Ubuntu 26.04 WSL (only needed on minimal WSL):</span>
-        <span class="data-ru">Чистая Ubuntu 26.04 WSL (нужно только в минимальном WSL):</span>
+    <p class="fw-bold mb-1 mt-3">
+        <span class="data-en">Clean Ubuntu 26.04 WSL (launch with <code>wsl -d Ubuntu-26.04</code> — only needed on minimal WSL):</span>
+        <span class="data-ru">Чистая Ubuntu 26.04 WSL (запуск через <code>wsl -d Ubuntu-26.04</code> — нужно только в минимальном WSL):</span>
     </p>
     <pre><code class="language-bash">sudo apt update && sudo apt install -y libgl1 libegl1 mesa-vulkan-drivers libwayland-client0 libxkbcommon0</code></pre>
 
     <p class="fw-bold mb-1 mt-3">
-        <span class="data-en">Clean Fedora WSL (recommended non-Ubuntu release testing):</span>
-        <span class="data-ru">Чистая Fedora WSL (рекомендуется для проверки релизов вне Ubuntu):</span>
+        <span class="data-en">Clean Fedora WSL (launch with <code>wsl -d FedoraLinux-45</code> — recommended non-Ubuntu release testing):</span>
+        <span class="data-ru">Чистая Fedora WSL (запуск через <code>wsl -d FedoraLinux-45</code> — рекомендуется для проверки релизов вне Ubuntu):</span>
     </p>
     <pre><code class="language-bash">sudo dnf install -y mesa-libGL mesa-libEGL mesa-dri-drivers mesa-vulkan-drivers vulkan-loader wayland-libs libxkbcommon</code></pre>
 </div>

@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    Building Static Qt 6 for Desktop OpenGL with Clang &amp; CMake (Ubuntu 22.04 WSL)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container bg-white p-5 shadow-sm rounded mb-5">
+    <header class="mb-5 border-bottom pb-3">
+        <h1 class="fw-bold text-dark">
+            <span class="data-en">Building Static Qt 6 for Desktop OpenGL with Clang (Ubuntu 22.04 WSL)</span>
+            <span class="data-ru">Статическая сборка Qt 6 для Desktop OpenGL с Clang (Ubuntu 22.04 WSL)</span>
+        </h1>
+    </header>
+
+    <div class="alert alert-info mb-4">
+        <span class="data-en">
+            <strong>Before you begin:</strong> Make sure you have Ubuntu 22.04 WSL (build) and clean Ubuntu 26.04 / Fedora WSL (testing) set up with Clang, LLD, Ninja, and CMake, and VS Code configured for WSL:
+            <ul class="mb-0 mt-2">
+                <li><a href="/tutorials/tools/clang/ubuntu/setup-clang-ubuntu" class="fw-bold">C/C++ Development Environment Setup for Ubuntu &amp; WSL (Clang, LLD &amp; CMake)</a></li>
+                <li><a href="/tutorials/tools/clang/ubuntu/setup-vscode-cmake-clang-ubuntu" class="fw-bold">VS Code with CMake, Clang, and clangd (Ubuntu WSL)</a></li>
+            </ul>
+        </span>
+        <span class="data-ru">
+            <strong>Перед началом:</strong> Убедитесь, что у вас настроены Ubuntu 22.04 WSL (для сборки) и чистые Ubuntu 26.04 / Fedora WSL (для проверки) с Clang, LLD, Ninja и CMake, а также VS Code для работы с WSL:
+            <ul class="mb-0 mt-2">
+                <li><a href="/tutorials/tools/clang/ubuntu/setup-clang-ubuntu" class="fw-bold">Настройка среды разработки C/C++ для Ubuntu и WSL (Clang, LLD и CMake)</a></li>
+                <li><a href="/tutorials/tools/clang/ubuntu/setup-vscode-cmake-clang-ubuntu" class="fw-bold">VS Code с CMake, Clang и clangd (Ubuntu WSL)</a></li>
+            </ul>
+        </span>
+    </div>
+
+    <div class="alert alert-secondary mb-4">
+        <span class="data-en">
+            <strong>Key Results:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Installation folder: <code>~/libs/qt-6.12.1-static-clang</code> — only <strong>260 MB</strong></li>
+                <li>Shallow clone of <code>qtbase</code> only (~66 MB download, 423 MB on disk; temporary build folder ~3.3 GB) — includes Desktop OpenGL, <code>QWindow</code>, <code>QtWidgets</code>, and <code>WaylandClient</code></li>
+                <li>Build time: ~13 minutes on Ubuntu 22.04 WSL</li>
+                <li>Release stripped binary (<code>dist/linux/release/app</code>): <strong>24 MB</strong> with static Qt, static <code>libgcc</code> / <code>libstdc++</code>, bundled internal dependencies (<code>pcre</code>, <code>zlib</code>, <code>libpng</code>, <code>libjpeg</code>, <code>harfbuzz</code>, <code>doubleconversion</code>), and fast linking via <code>lld</code></li>
+            </ul>
+        </span>
+        <span class="data-ru">
+            <strong>Ключевые результаты:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Папка установки: <code>~/libs/qt-6.12.1-static-clang</code> — всего <strong>260 МБ</strong></li>
+                <li>Клонирование только <code>qtbase</code> (~66 МБ загрузка, 423 МБ на диске; временная папка сборки ~3.3 ГБ) — включает Desktop OpenGL, <code>QWindow</code>, <code>QtWidgets</code> и <code>WaylandClient</code></li>
+                <li>Время сборки: ~13 минут в Ubuntu 22.04 WSL</li>
+                <li>Финальный сжатый (stripped) Release-бинарник (<code>dist/linux/release/app</code>): <strong>24 МБ</strong> со статическим Qt, статическими <code>libgcc</code> / <code>libstdc++</code>, встроенными зависимостями (<code>pcre</code>, <code>zlib</code>, <code>libpng</code>, <code>libjpeg</code>, <code>harfbuzz</code>, <code>doubleconversion</code>) и быстрой линковкой через <code>lld</code></li>
+            </ul>
+        </span>
+    </div>
+
+    <!-- Step 1 -->
+    <h3 class="category-header">
+        <span class="data-en">1. Prerequisites &amp; System Dependencies (Ubuntu 22.04 WSL)</span>
+        <span class="data-ru">1. Необходимые инструменты и зависимости (Ubuntu 22.04 WSL)</span>
+    </h3>
+    <p>
+        <span class="data-en">Open Windows PowerShell or Command Prompt (<code>cmd.exe</code>) and launch your <strong>Ubuntu-22.04</strong> WSL terminal:</span>
+        <span class="data-ru">Откройте Windows PowerShell или командную строку (<code>cmd.exe</code>) и запустите терминал <strong>Ubuntu-22.04</strong> WSL:</span>
+    </p>
+    <pre><code class="language-bash">wsl -d Ubuntu-22.04</code></pre>
+
+    <div class="alert alert-info mt-3">
+        <span class="data-en">
+            <strong>Tip:</strong> To paste any copied command into the WSL terminal, click the <strong>right mouse button</strong> inside the terminal window and press <code>Enter</code>.
+        </span>
+        <span class="data-ru">
+            <strong>Совет:</strong> Чтобы вставить скопированную команду в терминал WSL, нажмите <strong>правую кнопку мыши</strong> в окне терминала и нажмите <code>Enter</code>.
+        </span>
+    </div>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Update the APT package list:</span>
+        <span class="data-ru">Обновите список пакетов APT:</span>
+    </p>
+    <pre><code class="language-bash">sudo apt update</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Install the OpenGL, X11/XCB, Wayland, Fontconfig, and FreeType development headers required to compile static <code>qtbase</code>:</span>
+        <span class="data-ru">Установите заголовочные файлы для OpenGL, X11/XCB, Wayland, Fontconfig и FreeType, необходимые для статической сборки <code>qtbase</code>:</span>
+    </p>
+    <pre><code class="language-bash">sudo apt install -y \
+  libgl1-mesa-dev libegl1-mesa-dev \
+  libfontconfig1-dev libfreetype6-dev \
+  libxkbcommon-dev libxkbcommon-x11-dev \
+  libx11-dev libx11-xcb-dev libxext-dev libxfixes-dev libxi-dev libxrender-dev \
+  libxcb1-dev libxcb-cursor-dev libxcb-glx0-dev libxcb-icccm4-dev \
+  libxcb-image0-dev libxcb-keysyms1-dev libxcb-randr0-dev \
+  libxcb-render-util0-dev libxcb-shape0-dev libxcb-shm0-dev \
+  libxcb-sync-dev libxcb-util-dev libxcb-xfixes0-dev libxcb-xkb-dev \
+  libwayland-dev wayland-protocols</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Verify that all required CLI tools are available in <code>PATH</code>:</span>
+        <span class="data-ru">Убедитесь, что все нужные консольные инструменты доступны в <code>PATH</code>:</span>
+    </p>
+    <pre><code class="language-bash">which git clang++ ld.lld ninja cmake</code></pre>
+
+    <!-- Step 2 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">2. Clone Only qtbase</span>
+        <span class="data-ru">2. Клонирование только модуля qtbase</span>
+    </h3>
+    <p>
+        <span class="data-en">Because you only need <strong>Desktop OpenGL</strong>, <strong>QWindow</strong>, <strong>QtWidgets</strong>, and <strong>WaylandClient</strong>, you do not need the full umbrella Qt repository. Everything you need is inside <code>qtbase</code>.</span>
+        <span class="data-ru">Так как для работы нужны только <strong>Desktop OpenGL</strong>, <strong>QWindow</strong>, <strong>QtWidgets</strong> и <strong>WaylandClient</strong>, вам не требуется клонировать весь репозиторий Qt. Всё необходимое уже находится внутри <code>qtbase</code>.</span>
+    </p>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Create a folder for the Qt source code:</span>
+        <span class="data-ru">Создайте папку для исходного кода Qt:</span>
+    </p>
+    <pre><code class="language-bash">mkdir -p ~/qt-source</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Navigate into the new folder:</span>
+        <span class="data-ru">Перейдите в созданную папку:</span>
+    </p>
+    <pre><code class="language-bash">cd ~/qt-source</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Shallow-clone only the <code>qtbase</code> repository for Qt 6.12.1 (~66 MB download):</span>
+        <span class="data-ru">Клонируйте только репозиторий <code>qtbase</code> для версии Qt 6.12.1 без истории коммитов (~66 МБ загрузка):</span>
+    </p>
+    <pre><code class="language-bash">git clone --depth 1 -b v6.12.1 https://code.qt.io/qt/qtbase.git</code></pre>
+
+    <!-- Step 3 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">3. Configure Static Qt 6 with Clang &amp; LLD</span>
+        <span class="data-ru">3. Конфигурация статического Qt 6 с Clang и LLD</span>
+    </h3>
+    <p>
+        <span class="data-en">Build Qt out-of-source in a separate directory with bundled third-party libraries (<code>-qt-*</code>) and <code>-no-icu</code> so the resulting Linux binary does not depend on Ubuntu 22.04-specific ICU or PCRE package versions.</span>
+        <span class="data-ru">Соберите Qt в отдельной папке со встроенными сторонними библиотеками (<code>-qt-*</code>) и флагом <code>-no-icu</code>, чтобы итоговый бинарник не зависел от конкретных версий пакетов ICU или PCRE из Ubuntu 22.04.</span>
+    </p>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Create an empty shadow build directory:</span>
+        <span class="data-ru">Создайте пустую папку для временных файлов сборки:</span>
+    </p>
+    <pre><code class="language-bash">mkdir -p ~/qt-build</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Navigate into the build directory:</span>
+        <span class="data-ru">Перейдите в папку сборки:</span>
+    </p>
+    <pre><code class="language-bash">cd ~/qt-build</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Run the <code>configure</code> script inside <code>~/qt-source/qtbase</code>:</span>
+        <span class="data-ru">Запустите скрипт <code>configure</code> из папки <code>~/qt-source/qtbase</code>:</span>
+    </p>
+    <pre><code class="language-bash">~/qt-source/qtbase/configure \
+  -static \
+  -release \
+  -prefix "$HOME/libs/qt-6.12.1-static-clang" \
+  -platform linux-clang \
+  -linker lld \
+  -opensource \
+  -confirm-license \
+  -opengl desktop \
+  -no-icu \
+  -qt-zlib \
+  -qt-pcre \
+  -qt-libpng \
+  -qt-libjpeg \
+  -qt-harfbuzz \
+  -qt-doubleconversion \
+  -nomake examples \
+  -nomake tests</code></pre>
+
+    <!-- Step 4 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">4. Compile and Install</span>
+        <span class="data-ru">4. Компиляция и установка</span>
+    </h3>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Compile Qt using all available CPU threads:</span>
+        <span class="data-ru">Скомпилируйте Qt, задействовав все доступные потоки процессора:</span>
+    </p>
+    <pre><code class="language-bash">ninja</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Install the compiled static libraries and headers into <code>~/libs/qt-6.12.1-static-clang</code>:</span>
+        <span class="data-ru">Установите скомпилированные статические библиотеки и заголовки в <code>~/libs/qt-6.12.1-static-clang</code>:</span>
+    </p>
+    <pre><code class="language-bash">ninja install</code></pre>
+
+    <div class="alert alert-info mt-3">
+        <p class="mb-2">
+            <span class="data-en"><strong>Optional cleanup:</strong> After <code>ninja install</code> completes, you can delete the temporary build and source folders (~3.7 GB) to free up disk space:</span>
+            <span class="data-ru"><strong>Дополнительная очистка:</strong> После завершения <code>ninja install</code> вы можете удалить временные папки сборки и исходников (~3.7 ГБ), чтобы освободить место на диске:</span>
+        </p>
+        <pre class="mb-0"><code class="language-bash">rm -rf ~/qt-build ~/qt-source</code></pre>
+    </div>
+
+    <!-- Step 5 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">5. Set Up the Test Project for VS Code (Ubuntu 22.04 WSL)</span>
+        <span class="data-ru">5. Подготовка тестового проекта для VS Code (Ubuntu 22.04 WSL)</span>
+    </h3>
+    <p>
+        <span class="data-en">
+            Make sure you have installed the <strong>clangd</strong>, <strong>CMake Tools</strong>, <strong>CodeLLDB</strong>, and <strong>WSL</strong> extensions in VS Code as shown in
+            <a href="/tutorials/tools/clang/ubuntu/setup-vscode-cmake-clang-ubuntu">VS Code with CMake, Clang, and clangd (Ubuntu WSL)</a>.
+        </span>
+        <span class="data-ru">
+            Убедитесь, что в VS Code установлены расширения <strong>clangd</strong>, <strong>CMake Tools</strong>, <strong>CodeLLDB</strong> и <strong>WSL</strong>, как показано в руководстве
+            <a href="/tutorials/tools/clang/ubuntu/setup-vscode-cmake-clang-ubuntu">VS Code с CMake, Clang и clangd (Ubuntu WSL)</a>.
+        </span>
+    </p>
+
+    <h4 class="mt-4 fw-bold text-secondary">
+        <span class="data-en">Option A: Clone the Ready-to-Run GitHub Project</span>
+        <span class="data-ru">Вариант А: Клонировать готовый проект с GitHub</span>
+    </h4>
+    <p>
+        <span class="data-en">
+            Clone the repository from GitHub into <code>C:\projects\</code> on <strong>Windows</strong> (not inside WSL) so you can easily test the Linux release binary across multiple WSL distributions from Windows PowerShell or CMD later:
+            <a href="https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-ubuntu-vscode" target="_blank" rel="noopener noreferrer" class="fw-bold">github.com/ivan-enzhaev/opengl-triangle-qt6-clang-ubuntu-vscode</a>
+        </span>
+        <span class="data-ru">
+            Клонируйте репозиторий с GitHub в папку <code>C:\projects\</code> в <strong>Windows</strong> (не внутрь WSL), чтобы позже можно было легко проверять релизный Linux-бинарник сразу в нескольких дистрибутивах WSL из Windows PowerShell или CMD:
+            <a href="https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-ubuntu-vscode" target="_blank" rel="noopener noreferrer" class="fw-bold">github.com/ivan-enzhaev/opengl-triangle-qt6-clang-ubuntu-vscode</a>
+        </span>
+    </p>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Clone the example repository from Windows Command Prompt or PowerShell:</span>
+        <span class="data-ru">Клонируйте репозиторий с примером из командной строки Windows или PowerShell:</span>
+    </p>
+    <pre><code class="language-bash">git clone https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-ubuntu-vscode.git</code></pre>
+
+    <h4 class="mt-4 fw-bold text-secondary">
+        <span class="data-en">Option B: Create the Project Manually from Scratch</span>
+        <span class="data-ru">Вариант Б: Создать проект вручную с нуля</span>
+    </h4>
+    <ol>
+        <li>
+            <span class="data-en">
+                Create a new folder <code>C:\projects\opengl-triangle-qt6-clang-ubuntu-vscode</code> on <strong>Windows</strong> (not inside WSL) so all WSL distributions can access and test the built binary.
+            </span>
+            <span class="data-ru">
+                Создайте новую папку <code>C:\projects\opengl-triangle-qt6-clang-ubuntu-vscode</code> в <strong>Windows</strong> (не внутри WSL), чтобы все дистрибутивы WSL могли запускать собранный бинарник для проверки.
+            </span>
+        </li>
+        <li>
+            <span class="data-en">
+                Open this folder in VS Code: launch VS Code from the Windows Start menu and choose <strong>File → Open Folder...</strong> (or open the folder in File Explorer, type <code>cmd</code> in the address bar, press <code>Enter</code>, and run <code>code .</code>).
+            </span>
+            <span class="data-ru">
+                Откройте эту папку в VS Code: запустите VS Code через меню «Пуск» Windows и выберите <strong>File → Open Folder...</strong> (или откройте папку в Проводнике, введите <code>cmd</code> в адресную строку, нажмите <code>Enter</code> и выполните <code>code .</code>).
+            </span>
+        </li>
+        <li>
+            <span class="data-en">Create the following folders and files inside <code>opengl-triangle-qt6-clang-ubuntu-vscode</code>:</span>
+            <span class="data-ru">Создайте следующую структуру папок и файлов внутри <code>opengl-triangle-qt6-clang-ubuntu-vscode</code>:</span>
+        </li>
+    </ol>
+    <pre><code class="language-bash">opengl-triangle-qt6-clang-ubuntu-vscode/
+├── .vscode/
+│   ├── launch.json
+│   └── settings.json
+├── src/
+│   ├── main.cpp
+│   ├── mainwindow.h
+│   └── mainwindow.cpp
+├── CMakeLists.txt
+└── CMakePresets.json</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>CMakeLists.txt</code></h5>
+    <pre><code class="language-cmake">cmake_minimum_required(VERSION 3.21)
+
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Debug") # "Debug" or "Release"
+endif()
+
+project(opengl-triangle-qt6-clang-ubuntu-vscode LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(QT_PATH "$ENV{HOME}/libs/qt-6.12.1-static-clang")
+list(APPEND CMAKE_PREFIX_PATH "${QT_PATH}")
+
+find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets)
+find_package(Qt6 QUIET COMPONENTS WaylandClient)
+
+set(APP_TARGET app)
+
+set(PROJECT_SOURCES
+    src/main.cpp
+    src/mainwindow.h
+    src/mainwindow.cpp
+)
+
+qt_add_executable(${APP_TARGET} ${PROJECT_SOURCES})
+
+set_target_properties(${APP_TARGET} PROPERTIES
+    AUTOMOC ON
+)
+
+target_include_directories(${APP_TARGET} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_link_libraries(${APP_TARGET} PRIVATE
+    Qt6::Widgets
+    Qt6::OpenGLWidgets
+)
+
+if(TARGET Qt6::WaylandClient)
+    target_link_libraries(${APP_TARGET} PRIVATE Qt6::WaylandClient)
+endif()
+if(TARGET Qt6::QWaylandIntegrationPlugin)
+    qt_import_plugins(${APP_TARGET} INCLUDE Qt6::QWaylandIntegrationPlugin)
+endif()
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_link_options(${APP_TARGET} PRIVATE -fuse-ld=lld)
+endif()
+
+target_link_options(${APP_TARGET} PRIVATE -static-libgcc -static-libstdc++)
+
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_compile_options(${APP_TARGET} PRIVATE -Os)
+    target_link_options(${APP_TARGET} PRIVATE -s)
+endif()</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>CMakePresets.json</code></h5>
+    <pre><code class="language-json">{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "linux-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "linux-debug",
+      "displayName": "Linux Clang Debug",
+      "inherits": "linux-base",
+      "binaryDir": "${sourceDir}/dist/linux/debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "linux-release",
+      "displayName": "Linux Clang Release",
+      "inherits": "linux-base",
+      "binaryDir": "${sourceDir}/dist/linux/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ]
+}</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>.vscode/settings.json</code></h5>
+    <pre><code class="language-json">{
+  "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json",
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.arguments": [
+    "--background-index",
+    "--clang-tidy",
+    "--header-insertion=never"
+  ]
+}</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>.vscode/launch.json</code></h5>
+    <pre><code class="language-json">{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug (LLDB)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${command:cmake.launchTargetPath}",
+      "args": [],
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>src/main.cpp</code></h5>
+    <pre><code class="language-cpp">#include "mainwindow.h"
+
+#include &lt;QApplication&gt;
+#include &lt;QSurfaceFormat&gt;
+
+int main(int argc, char *argv[])
+{
+    QSurfaceFormat format;
+    format.setVersion(3, 3);
+    format.setProfile(QSurfaceFormat::CoreProfile);
+    format.setDepthBufferSize(24);
+    QSurfaceFormat::setDefaultFormat(format);
+
+    QApplication a(argc, argv);
+    MainWindow w;
+    w.show();
+    return a.exec();
+}</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>src/mainwindow.h</code></h5>
+    <pre><code class="language-cpp">#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
+#include &lt;QMainWindow&gt;
+#include &lt;QOpenGLFunctions_3_3_Core&gt;
+#include &lt;QOpenGLWidget&gt;
+
+class GLWidget : public QOpenGLWidget, protected QOpenGLFunctions_3_3_Core
+{
+    Q_OBJECT
+public:
+    explicit GLWidget(QWidget *parent = nullptr);
+    ~GLWidget() override;
+
+protected:
+    void initializeGL() override;
+    void resizeGL(int w, int h) override;
+    void paintGL() override;
+
+private:
+    GLuint m_shaderProgram = 0;
+    GLuint m_vao = 0;
+    GLuint m_vbo = 0;
+};
+
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT
+
+public:
+    MainWindow(QWidget *parent = nullptr);
+    ~MainWindow();
+
+private:
+    GLWidget *m_glWidget = nullptr;
+};
+
+#endif // MAINWINDOW_H</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>src/mainwindow.cpp</code></h5>
+    <pre><code class="language-cpp">#include "mainwindow.h"
+
+static const char *vertexShaderSource = R"(#version 330 core
+layout (location = 0) in vec3 aPos;
+layout (location = 1) in vec3 aColor;
+
+out vec3 ourColor;
+
+void main()
+{
+    gl_Position = vec4(aPos, 1.0);
+    ourColor = aColor;
+}
+)";
+
+static const char *fragmentShaderSource = R"(#version 330 core
+in vec3 ourColor;
+out vec4 FragColor;
+
+void main()
+{
+    FragColor = vec4(ourColor, 1.0);
+}
+)";
+
+GLWidget::GLWidget(QWidget *parent)
+    : QOpenGLWidget(parent)
+{
+}
+
+GLWidget::~GLWidget()
+{
+    makeCurrent();
+    if (m_vao)
+        glDeleteVertexArrays(1, &amp;m_vao);
+    if (m_vbo)
+        glDeleteBuffers(1, &amp;m_vbo);
+    if (m_shaderProgram)
+        glDeleteProgram(m_shaderProgram);
+    doneCurrent();
+}
+
+void GLWidget::initializeGL()
+{
+    initializeOpenGLFunctions();
+
+    GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+    glShaderSource(vertexShader, 1, &amp;vertexShaderSource, nullptr);
+    glCompileShader(vertexShader);
+
+    GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+    glShaderSource(fragmentShader, 1, &amp;fragmentShaderSource, nullptr);
+    glCompileShader(fragmentShader);
+
+    m_shaderProgram = glCreateProgram();
+    glAttachShader(m_shaderProgram, vertexShader);
+    glAttachShader(m_shaderProgram, fragmentShader);
+    glLinkProgram(m_shaderProgram);
+
+    glDeleteShader(vertexShader);
+    glDeleteShader(fragmentShader);
+
+    float vertices[] = {
+        0.0f, 0.5f, 0.0f, 1.0f, 0.0f, 0.0f,
+        -0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
+        0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f
+    };
+
+    glGenVertexArrays(1, &amp;m_vao);
+    glGenBuffers(1, &amp;m_vbo);
+
+    glBindVertexArray(m_vao);
+
+    glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)0);
+    glEnableVertexAttribArray(0);
+
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+
+    glEnable(GL_DEPTH_TEST);
+}
+
+void GLWidget::resizeGL(int w, int h)
+{
+    glViewport(0, 0, w, h);
+}
+
+void GLWidget::paintGL()
+{
+    glClearColor(0.12f, 0.12f, 0.14f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    glUseProgram(m_shaderProgram);
+    glBindVertexArray(m_vao);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glBindVertexArray(0);
+}
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent)
+{
+    setWindowTitle("Qt 6.12 Static - OpenGL 3.3 Core");
+    resize(400, 300);
+
+    m_glWidget = new GLWidget(this);
+    setCentralWidget(m_glWidget);
+}
+
+MainWindow::~MainWindow()
+{
+}</code></pre>
+
+    <!-- Step 6 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">6. Build, Run, and Debug in VS Code (Ubuntu 22.04 WSL)</span>
+        <span class="data-ru">6. Сборка, запуск и отладка в VS Code (Ubuntu 22.04 WSL)</span>
+    </h3>
+    <ol>
+        <li>
+            <span class="data-en">Click the blue <strong><code>&gt;&lt;</code></strong> button in the bottom-left corner of VS Code → <strong>Connect to WSL using Distro...</strong> → <strong>Ubuntu-22.04</strong>, then open your project folder via <strong>File → Open Folder...</strong> (for example <code>/mnt/c/projects/opengl-triangle-qt6-clang-ubuntu-vscode</code>).</span>
+            <span class="data-ru">Нажмите синюю кнопку <strong><code>&gt;&lt;</code></strong> в левом нижнем углу VS Code → <strong>Connect to WSL using Distro...</strong> → <strong>Ubuntu-22.04</strong>, затем откройте папку проекта через <strong>File → Open Folder...</strong> (например, <code>/mnt/c/projects/opengl-triangle-qt6-clang-ubuntu-vscode</code>).</span>
+        </li>
+        <li>
+            <span class="data-en">When VS Code asks to trust the folder, click <strong>Yes, I trust the authors</strong> (or click the <strong>Trust</strong> / <strong>Restricted Mode</strong> button in the bottom-left corner and choose <strong>Trust</strong>) so CMake Tools, <code>clangd</code>, and debugging extensions are enabled.</span>
+            <span class="data-ru">Когда VS Code спросит о доверии к папке, нажмите <strong>Yes, I trust the authors</strong> (или нажмите кнопку <strong>Trust</strong> / <strong>Restricted Mode</strong> в левом нижнем углу и выберите <strong>Trust</strong>), чтобы активировать CMake Tools, <code>clangd</code> и отладчик.</span>
+        </li>
+        <li>
+            <span class="data-en">In the <strong>CMake</strong> sidebar under <strong>Project Status → Configure</strong> (or <code>Ctrl+Shift+P</code> → <strong>CMake: Select Configure Preset</strong>), select <strong>Linux Clang Debug</strong> (to debug) or <strong>Linux Clang Release</strong> (for the final stripped 24 MB binary). If asked for a Build Preset, choose <strong>[Default]</strong>.</span>
+            <span class="data-ru">На боковой панели <strong>CMake</strong> в разделе <strong>Project Status → Configure</strong> (или через <code>Ctrl+Shift+P</code> → <strong>CMake: Select Configure Preset</strong>) выберите <strong>Linux Clang Debug</strong> (для отладки) или <strong>Linux Clang Release</strong> (для финального сжатого бинарника на 24 МБ). При запросе Build Preset выберите <strong>[Default]</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">Click <strong>▷</strong> (Run) on the bottom status bar (or press <code>F7</code> to build and <code>F5</code> to debug with breakpoints via <strong>CodeLLDB</strong>). The Qt window with the RGB OpenGL 3.3 Core triangle will appear via WSLg!</span>
+            <span class="data-ru">Нажмите <strong>▷</strong> (Запуск) на нижней панели состояния (или <code>F7</code> для сборки и <code>F5</code> для отладки с точками останова через <strong>CodeLLDB</strong>). Окно Qt с RGB-треугольником OpenGL 3.3 Core откроется через WSLg!</span>
+        </li>
+    </ol>
+
+    <div class="alert alert-info">
+        <span class="data-en">
+            <strong>Note:</strong> If your project is stored on a Windows NTFS drive and CMake fails with <code>configure_file: Operation not permitted</code>, follow the <code>/etc/wsl.conf</code> <code>metadata</code> tip in <a href="/tutorials/tools/clang/ubuntu/setup-vscode-cmake-clang-ubuntu">VS Code with CMake, Clang, and clangd (Ubuntu WSL)</a>.
+            Make sure you switch to <strong>Linux Clang Release</strong> and rebuild before testing distribution binaries.
+        </span>
+        <span class="data-ru">
+            <strong>Примечание:</strong> Если проект хранится на диске Windows NTFS и CMake выдаёт ошибку <code>configure_file: Operation not permitted</code>, примените настройку <code>metadata</code> в <code>/etc/wsl.conf</code> из руководства <a href="/tutorials/tools/clang/ubuntu/setup-vscode-cmake-clang-ubuntu">VS Code с CMake, Clang и clangd (Ubuntu WSL)</a>.
+            Перед проверкой финального бинарника обязательно переключитесь на <strong>Linux Clang Release</strong> и пересоберите проект.
+        </span>
+    </div>
+
+    <!-- Step 7 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">7. Test the Release Binary on Clean Ubuntu 26.04 and Fedora WSL</span>
+        <span class="data-ru">7. Проверка Release-бинарника на чистых Ubuntu 26.04 и Fedora WSL</span>
+    </h3>
+    <p>
+        <span class="data-en">
+            Because you built <code>dist/linux/release/app</code> on <strong>Ubuntu 22.04</strong> (older <code>glibc</code>) with static Qt, static <code>libgcc</code>, and static <code>libstdc++</code>, test it from Windows PowerShell or CMD inside your project folder on your clean testing distributions.
+        </span>
+        <span class="data-ru">
+            Поскольку <code>dist/linux/release/app</code> собран в <strong>Ubuntu 22.04</strong> (более старая <code>glibc</code>) со статическим Qt, <code>libgcc</code> и <code>libstdc++</code>, проверьте его из Windows PowerShell или CMD в папке проекта на чистых тестовых дистрибутивах.
+        </span>
+    </p>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">List your installed WSL distributions to check their exact names:</span>
+        <span class="data-ru">Выведите список установленных дистрибутивов WSL, чтобы узнать их точные названия:</span>
+    </p>
+    <pre><code class="language-bash">wsl -l -v</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Run the release binary on clean <strong>Ubuntu 26.04</strong> WSL (replace the distro name if yours differs):</span>
+        <span class="data-ru">Запустите релизный бинарник в чистой <strong>Ubuntu 26.04</strong> WSL (подставьте своё имя дистрибутива, если оно отличается):</span>
+    </p>
+    <pre><code class="language-bash">wsl -d Ubuntu-26.04 -- ./dist/linux/release/app</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Run the release binary on clean <strong>Fedora</strong> WSL (replace <code>FedoraLinux-45</code> with your exact distro name from <code>wsl -l -v</code>):</span>
+        <span class="data-ru">Запустите релизный бинарник в чистой <strong>Fedora</strong> WSL (замените <code>FedoraLinux-45</code> на точное имя из вывода <code>wsl -l -v</code>):</span>
+    </p>
+    <pre><code class="language-bash">wsl -d FedoraLinux-45 -- ./dist/linux/release/app</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">On both clean distributions, the Qt OpenGL triangle window should launch via WSLg. If a minimal distro reports a missing system graphics or windowing runtime library (such as OpenGL, Wayland, XCB, or Fontconfig), inspect any missing dynamic dependencies inside that distro:</span>
+        <span class="data-ru">На обоих чистых дистрибутивах должно открыться окно Qt с OpenGL-треугольником через WSLg. Если в минимальном дистрибутиве отсутствует какая-либо системная графическая или оконная библиотека (например, OpenGL, Wayland, XCB или Fontconfig), проверьте недостающие динамические зависимости командой:</span>
+    </p>
+    <pre><code class="language-bash">wsl -d FedoraLinux-45 -- ldd ./dist/linux/release/app | grep "not found"</code></pre>
+
+    <!-- Step 8 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">8. Optional: <code>.gitignore</code></span>
+        <span class="data-ru">8. Дополнительно: <code>.gitignore</code></span>
+    </h3>
+    <p>
+        <span class="data-en">If you track your project with Git, add generated build artifacts and <code>compile_commands.json</code> to <code>.gitignore</code>:</span>
+        <span class="data-ru">Если вы используете Git, добавьте папки сборки и <code>compile_commands.json</code> в <code>.gitignore</code>:</span>
+    </p>
+    <pre><code class="language-bash">dist/
+compile_commands.json</code></pre>
+
+    <!-- License Note -->
+    <div class="alert alert-warning mt-5">
+        <h5 class="fw-bold">
+            <span class="data-en">Important Note on LGPLv3 &amp; Static Linking</span>
+            <span class="data-ru">Важное примечание о лицензии LGPLv3 и статической линковке</span>
+        </h5>
+        <span class="data-en">
+            Don't forget about this: If you distribute a statically built Qt Linux binary under the free LGPLv3 license, you must choose one of two options:
+            <ol class="mb-0 mt-2">
+                <li><strong>Make your project open source</strong> and share your full source code.</li>
+                <li><strong>Keep your source code private</strong>, but provide your compiled <code>.o</code> object files so users can relink the application with their own Qt library.</li>
+            </ol>
+        </span>
+        <span class="data-ru">
+            Не забывайте об этом: если вы распространяете статически собранный исполняемый файл Qt для Linux под бесплатной лицензией LGPLv3, вам необходимо выбрать один из двух вариантов:
+            <ol class="mb-0 mt-2">
+                <li><strong>Сделать проект открытым (Open Source)</strong> и опубликовать весь исходный код.</li>
+                <li><strong>Оставить исходный код закрытым</strong>, но предоставить скомпилированные объектные файлы (<code>.o</code>), чтобы пользователи могли перелинковать приложение со своей версией Qt.</li>
+            </ol>
+        </span>
+    </div>
+
+    <section class="mt-5 pt-4 border-top text-center">
+        <p class="lead mb-3">
+            <span class="data-en">Complete unified source code and scripts are available on GitHub:</span>
+            <span class="data-ru">Полный единый исходный код и скрипты сборки доступны на GitHub:</span>
+        </p>
+        <a href="https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-ubuntu-vscode" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg px-4 shadow-sm">
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Смотреть на GitHub</span>
+        </a>
+    </section>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-c.min.js"></script>
+            <script src="/libs/prism/1.30.0/components/prism-cpp.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-json.min.js"></script>
+        </block>
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
