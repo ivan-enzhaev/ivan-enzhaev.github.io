@@ -265,16 +265,16 @@
             <span class="data-ru"><strong>Git:</strong> Скачайте и установите <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener noreferrer">Git for Windows</a> (при настройках по умолчанию команда <code>git</code> автоматически добавляется в <code>PATH</code>).</span>
         </li>
         <li>
-            <span class="data-en"><strong>Qt Creator:</strong> Open <a href="https://github.com/qt-creator/qt-creator/releases" target="_blank" rel="noopener noreferrer">Qt Creator GitHub Releases</a>, <strong>scroll down to the Assets section</strong> (do not click the <code>download.qt.io</code> link at the top of the release notes), and download <code>qtcreator-windows-x64-msvc-*.msi</code> (for example, <code>qtcreator-windows-x64-msvc-21.0.0.msi</code>, or the <code>.7z</code> archive for a portable version).</span>
-            <span class="data-ru"><strong>Qt Creator:</strong> Откройте страницу <a href="https://github.com/qt-creator/qt-creator/releases" target="_blank" rel="noopener noreferrer">GitHub релизов Qt Creator</a>, <strong>прокрутите вниз до раздела Assets</strong> (не переходите по ссылке <code>download.qt.io</code> в верхней части описания) и скачайте <code>qtcreator-windows-x64-msvc-*.msi</code> (например, <code>qtcreator-windows-x64-msvc-21.0.0.msi</code>, либо архив <code>.7z</code> для портативной версии).</span>
+            <span class="data-en"><strong>Qt Creator (IDE — used later in Steps 5–6):</strong> Open <a href="https://github.com/qt-creator/qt-creator/releases" target="_blank" rel="noopener noreferrer">Qt Creator GitHub Releases</a>, <strong>scroll down to the Assets section</strong> (do not click the <code>download.qt.io</code> link at the top of the release notes), download <code>qtcreator-windows-x64-msvc-*.msi</code> (for example, <code>qtcreator-windows-x64-msvc-21.0.0.msi</code>, or the <code>.7z</code> archive for a portable version), and <strong>run the installer</strong>. <em>(Note: <code>msvc</code> in the filename only means how the IDE itself was compiled—it works fine with your Clang/WinLibs toolchain. Optional if you prefer VS Code, CLion, or CLI scripts.)</em></span>
+            <span class="data-ru"><strong>Qt Creator (среда разработки IDE — понадобится на шагах 5–6):</strong> Откройте страницу <a href="https://github.com/qt-creator/qt-creator/releases" target="_blank" rel="noopener noreferrer">GitHub релизов Qt Creator</a>, <strong>прокрутите вниз до раздела Assets</strong> (не переходите по ссылке <code>download.qt.io</code> в верхней части описания), скачайте <code>qtcreator-windows-x64-msvc-*.msi</code> (например, <code>qtcreator-windows-x64-msvc-21.0.0.msi</code>, либо архив <code>.7z</code> для портативной версии) и <strong>запустите установщик</strong>. <em>(Примечание: слово <code>msvc</code> в имени файла означает лишь то, чем собрана сама IDE — она без проблем работает с вашим компилятором Clang/WinLibs. Установка необязательна, если вы используете VS Code, CLion или только консоль.)</em></span>
         </li>
     </ul>
 
-    <p class="mt-3">
-        <span class="data-en">Open <strong>Command Prompt (<code>cmd.exe</code>)</strong> and verify that all required CLI tools are available in <code>PATH</code> (keep using this same <code>cmd.exe</code> window for steps 2–4):</span>
-        <span class="data-ru">Откройте обычную <strong>командную строку (<code>cmd.exe</code>)</strong> и проверьте, что все нужные инструменты доступны в <code>PATH</code> (все команды в шагах 2–4 выполняйте в этом же окне <code>cmd.exe</code>):</span>
+    <p class="mt-3 mb-1">
+        <span class="data-en">Open <strong>Command Prompt (<code>cmd.exe</code>)</strong> and check that all required CLI tools are available in <code>PATH</code> and resolve to the expected 64-bit WinLibs paths (keep using this same <code>cmd.exe</code> window for steps 2–4):</span>
+        <span class="data-ru">Откройте обычную <strong>командную строку (<code>cmd.exe</code>)</strong> и проверьте, что все нужные инструменты доступны в <code>PATH</code> и ведут на правильные 64-битные пути WinLibs (все команды в шагах 2–4 выполняйте в этом же окне <code>cmd.exe</code>):</span>
     </p>
-    <pre><code class="language-bash">where.exe git clang++ ld.lld ninja cmake</code></pre>
+    <pre><code class="language-bash">where.exe git clang++ ld.lld windres ninja cmake</code></pre>
 
     <!-- Step 2 -->
     <h3 class="category-header mt-5">
@@ -285,33 +285,51 @@
         <span class="data-en">Because you only need <strong>Desktop OpenGL</strong>, <strong>QWindow</strong>, and <strong>QtWidgets</strong>, you do not need the full umbrella Qt repository or Perl. Everything you need is inside <code>qtbase</code>:</span>
         <span class="data-ru">Так как для работы нужны только <strong>Desktop OpenGL</strong>, <strong>QWindow</strong> и <strong>QtWidgets</strong>, вам не требуется клонировать весь репозиторий Qt или устанавливать Perl. Всё необходимое уже находится внутри <code>qtbase</code>:</span>
     </p>
-    <pre><code class="language-bash">mkdir C:\QtSource
-cd C:\QtSource
 
-# Shallow clone of qtbase only (~66 MB download, ~345 MB on disk)
-git clone --depth 1 -b v6.12.1 https://code.qt.io/qt/qtbase.git</code></pre>
+    <p class="mb-1">
+        <span class="data-en">1. Create an empty folder for the Qt source code:</span>
+        <span class="data-ru">1. Создайте пустую папку для исходного кода Qt:</span>
+    </p>
+    <pre><code class="language-bash">mkdir C:\QtSource</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">2. Switch into the new source folder:</span>
+        <span class="data-ru">2. Перейдите в созданную папку:</span>
+    </p>
+    <pre><code class="language-bash">cd C:\QtSource</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">3. Download only the <code>qtbase</code> repository for Qt 6.12.1 without full git history (~66 MB download, ~345 MB on disk):</span>
+        <span class="data-ru">3. Скачайте только репозиторий <code>qtbase</code> версии Qt 6.12.1 без полной истории коммитов (~66 МБ загрузка, ~345 МБ на диске):</span>
+    </p>
+    <pre><code class="language-bash">git clone --depth 1 -b v6.12.1 https://code.qt.io/qt/qtbase.git</code></pre>
 
     <!-- Step 3 -->
     <h3 class="category-header mt-5">
         <span class="data-en">3. Patch Missing Header for -no-pch &amp; Configure</span>
         <span class="data-ru">3. Исправление заголовка для -no-pch и конфигурация</span>
     </h3>
-    <p>
-        <span class="data-en">When building Qt 6.12.1 with Clang 23 and WinLibs GCC 16 headers, precompiled headers (PCH) lose <code>std::chrono_literals</code> visibility, so we pass <code>-no-pch</code>. Because <code>qthread_win.cpp</code> misses an explicit <code>#include &lt;qspan.h&gt;</code> when PCH is disabled, patch it from the same <code>cmd.exe</code> window first:</span>
-        <span class="data-ru">При сборке Qt 6.12.1 с Clang 23 и заголовками WinLibs GCC 16 предкомпилированные заголовки (PCH) теряют видимость <code>std::chrono_literals</code>, поэтому мы используем флаг <code>-no-pch</code>. Так как при отключенном PCH в файле <code>qthread_win.cpp</code> не хватает явного <code>#include &lt;qspan.h&gt;</code>, сначала исправьте его прямо из этого же окна <code>cmd.exe</code>:</span>
+    <p class="mb-1">
+        <span class="data-en">1. When building Qt 6.12.1 with Clang 23 and WinLibs GCC 16 headers, precompiled headers (PCH) lose <code>std::chrono_literals</code> visibility, so we pass <code>-no-pch</code>. Because <code>qthread_win.cpp</code> misses an explicit <code>#include &lt;qspan.h&gt;</code> when PCH is disabled, patch that file from the same <code>cmd.exe</code> window first:</span>
+        <span class="data-ru">1. При сборке Qt 6.12.1 с Clang 23 и заголовками WinLibs GCC 16 предкомпилированные заголовки (PCH) теряют видимость <code>std::chrono_literals</code>, поэтому мы используем флаг <code>-no-pch</code>. Так как при отключенном PCH в файле <code>qthread_win.cpp</code> не хватает явного <code>#include &lt;qspan.h&gt;</code>, сначала исправьте его прямо из этого же окна <code>cmd.exe</code>:</span>
     </p>
     <pre><code class="language-bash">powershell -NoProfile -Command "$p='C:\QtSource\qtbase\src\corelib\thread\qthread_win.cpp'; $c=Get-Content $p; if (-not ($c -match 'qspan\.h')) { $i=($c | Select-String '^#include' | Select-Object -First 1).LineNumber; ($c[0..($i-1)] + '#include &lt;qspan.h&gt;' + $c[$i..($c.Length-1)]) | Set-Content $p }"</code></pre>
 
     <p class="mt-4 mb-1">
-        <span class="data-en">Next, create an empty folder for temporary build files and navigate into it:</span>
-        <span class="data-ru">Далее создайте пустую папку для временных файлов сборки и перейдите в неё:</span>
+        <span class="data-en">2. Create a dedicated empty folder for temporary build files (so they do not clutter your user folder):</span>
+        <span class="data-ru">2. Создайте отдельную пустую папку для временных файлов сборки (чтобы они не попали в вашу домашнюю папку):</span>
     </p>
-    <pre><code class="language-bash">mkdir C:\QtBuild
-cd C:\QtBuild</code></pre>
+    <pre><code class="language-bash">mkdir C:\QtBuild</code></pre>
 
     <p class="mt-3 mb-1">
-        <span class="data-en">Now run the existing <code>configure.bat</code> script (it is already inside <code>C:\QtSource\qtbase\</code> from <code>git clone</code> — do not create it manually):</span>
-        <span class="data-ru">Теперь запустите готовый скрипт <code>configure.bat</code> (он уже находится в папке <code>C:\QtSource\qtbase\</code> после <code>git clone</code> — создавать его вручную не нужно):</span>
+        <span class="data-en">3. Switch into the build folder and make sure your terminal prompt now shows <code>C:\QtBuild&gt;</code>:</span>
+        <span class="data-ru">3. Перейдите в папку сборки и убедитесь, что строка приглашения в терминале теперь показывает <code>C:\QtBuild&gt;</code>:</span>
+    </p>
+    <pre><code class="language-bash">cd C:\QtBuild</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">4. Run the existing <code>configure.bat</code> script (it is already inside <code>C:\QtSource\qtbase\</code> from <code>git clone</code> — do not create it manually). Passing <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> ensures <code>.rc</code> resources compile as 64-bit even if another 32-bit <code>windres.exe</code> or <code>rc.exe</code> exists in your system <code>PATH</code> (adjust the path if you extracted WinLibs elsewhere):</span>
+        <span class="data-ru">4. Запустите готовый скрипт <code>configure.bat</code> (он уже находится в папке <code>C:\QtSource\qtbase\</code> после <code>git clone</code> — создавать его вручную не нужно). Флаг <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> гарантирует 64-битную компиляцию ресурсов <code>.rc</code>, даже если в системной <code>PATH</code> есть другой 32-битный <code>windres.exe</code> или <code>rc.exe</code> (поправьте путь, если вы распаковали WinLibs в другую папку):</span>
     </p>
     <pre><code class="language-bash">C:\QtSource\qtbase\configure.bat ^
   -static ^
@@ -322,20 +340,26 @@ cd C:\QtBuild</code></pre>
   -opengl desktop ^
   -nomake examples ^
   -nomake tests ^
-  -- -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld"</code></pre>
+  -- -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld"</code></pre>
 
     <!-- Step 4 -->
     <h3 class="category-header mt-5">
         <span class="data-en">4. Compile and Install</span>
         <span class="data-ru">4. Компиляция и установка</span>
     </h3>
-    <p>
-        <span class="data-en">Run <code>ninja</code> to start building with all CPU threads, then install:</span>
-        <span class="data-ru">Запустите <code>ninja</code> для многопоточной компиляции, а затем установите:</span>
+    <p class="mb-1">
+        <span class="data-en">1. Compile Qt using all available CPU threads (this takes ~25–40 minutes depending on your CPU):</span>
+        <span class="data-ru">1. Скомпилируйте Qt на всех доступных потоках процессора (занимает ~25–40 минут в зависимости от CPU):</span>
     </p>
-    <pre><code class="language-bash">ninja
-ninja install</code></pre>
-    <div class="alert alert-info">
+    <pre><code class="language-bash">ninja</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">2. Install the compiled static Qt libraries, headers, and tools into <code>C:\Qt\6.12.1_static_clang</code>:</span>
+        <span class="data-ru">2. Установите скомпилированные статические библиотеки, заголовочные файлы и утилиты Qt в папку <code>C:\Qt\6.12.1_static_clang</code>:</span>
+    </p>
+    <pre><code class="language-bash">ninja install</code></pre>
+
+    <div class="alert alert-info mt-3">
         <span class="data-en">After <code>ninja install</code> completes, you can safely delete <code>C:\QtBuild</code> and <code>C:\QtSource</code> to free up SSD space.</span>
         <span class="data-ru">После завершения <code>ninja install</code> вы можете безопасно удалить папки <code>C:\QtBuild</code> и <code>C:\QtSource</code> для освобождения места на диске.</span>
     </div>
