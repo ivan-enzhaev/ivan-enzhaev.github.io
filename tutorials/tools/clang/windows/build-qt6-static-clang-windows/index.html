@@ -316,8 +316,8 @@
     <pre><code class="language-bash">powershell -NoProfile -Command "$p='C:\QtSource\qtbase\src\corelib\thread\qthread_win.cpp'; $c=Get-Content $p; if (-not ($c -match 'qspan\.h')) { $i=($c | Select-String '^#include' | Select-Object -First 1).LineNumber; ($c[0..($i-1)] + '#include &lt;qspan.h&gt;' + $c[$i..($c.Length-1)]) | Set-Content $p }"</code></pre>
 
     <p class="mt-4 mb-1">
-        <span class="data-en">2. Create a dedicated empty folder for temporary build files (so they do not clutter your user folder):</span>
-        <span class="data-ru">2. Создайте отдельную пустую папку для временных файлов сборки (чтобы они не попали в вашу домашнюю папку):</span>
+        <span class="data-en">2. Create a dedicated empty folder for temporary build files:</span>
+        <span class="data-ru">2. Создайте отдельную пустую папку для временных файлов сборки:</span>
     </p>
     <pre><code class="language-bash">mkdir C:\QtBuild</code></pre>
 
