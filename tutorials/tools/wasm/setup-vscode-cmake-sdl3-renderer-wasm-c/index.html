@@ -416,10 +416,24 @@ void SDL_AppQuit(void *appstate, SDL_AppResult result)
         #canvas {
             display: block;
         }
+        .repo-link {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            margin: 0;
+            font-family: sans-serif;
+            z-index: 10;
+        }
+        .repo-link a {
+            color: #fff;
+        }
     &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
     &lt;canvas id="canvas" oncontextmenu="event.preventDefault()"&gt;&lt;/canvas&gt;
+    &lt;p class="repo-link"&gt;
+        &lt;a href="https://github.com/ivan-enzhaev/sdl3-renderer-wasm-c" target="_blank" rel="noopener noreferrer"&gt;GitHub repository&lt;/a&gt;
+    &lt;/p&gt;
     &lt;script async src="js/app.js"&gt;&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
