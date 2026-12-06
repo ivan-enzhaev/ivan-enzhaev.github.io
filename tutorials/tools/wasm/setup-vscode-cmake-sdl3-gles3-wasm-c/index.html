@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    VS Code with CMake, Emscripten, clangd, and SDL3 (OpenGL ES 3.0 / WebGL 2.0, C, WebAssembly)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container py-4">
+    <h1 class="mb-3">
+        <span class="data-en">VS Code with CMake, Emscripten, clangd, and SDL3 (OpenGL ES 3.0 / WebGL 2.0, C, WebAssembly)</span>
+        <span class="data-ru">VS Code с CMake, Emscripten, clangd и SDL3 (OpenGL ES 3.0 / WebGL 2.0, C, WebAssembly)</span>
+    </h1>
+
+    <p class="lead">
+        <span class="data-en">
+            This beginner guide shows how to create a minimal SDL3 <strong>OpenGL ES 3.0 (WebGL 2.0)</strong> project in <strong>C</strong> for <strong>WebAssembly</strong> on Windows in VS Code using
+            <strong>CMake Presets</strong>, <strong>Emscripten</strong>, and <strong>clangd</strong>, draw a simple triangle using a Vertex Buffer Object (VBO) and Vertex Array Object (VAO), switch
+            between Debug and Release builds (<code>dist/wasm</code>), copy <code>app.js</code> and <code>app.wasm</code> to <code>public/js/</code>, and run it in your browser.
+        </span>
+        <span class="data-ru">
+            В этом руководстве для начинающих показано, как создать минимальный проект SDL3 с <strong>OpenGL ES 3.0 (WebGL 2.0)</strong> на языке <strong>C</strong> для <strong>WebAssembly</strong> в Windows в VS Code с помощью
+            <strong>CMake Presets</strong>, <strong>Emscripten</strong> и <strong>clangd</strong>, нарисовать простой треугольник с помощью буфера вершин (VBO) и объекта массива вершин (VAO), переключаться между сборками Debug и Release (<code>dist/wasm</code>), копировать <code>app.js</code> и <code>app.wasm</code> в папку <code>public/js/</code> и запускать приложение в браузере.
+        </span>
+    </p>
+
+    <div class="alert alert-info">
+        <strong><span class="data-en">Prerequisites:</span><span class="data-ru">Предварительные требования:</span></strong>
+        <ul class="mb-0 mt-2">
+            <li>
+                <a href="/tutorials/tools/wasm/wasm-env" class="lang-link-dynamic">
+                    <span class="data-en">Emscripten (WebAssembly) Environment Setup for Windows (Emsdk, CMake, Ninja &amp; Node.js)</span>
+                    <span class="data-ru">Настройка окружения Emscripten (WebAssembly) для Windows (Emsdk, CMake, Ninja и Node.js)</span>
+                </a>
+            </li>
+            <li>
+                <a href="/tutorials/tools/wasm/build-sdl3-static-wasm" class="lang-link-dynamic">
+                    <span class="data-en">Building SDL3 Static Library for WebAssembly (Emscripten &amp; CMake)</span>
+                    <span class="data-ru">Сборка статической библиотеки SDL3 для WebAssembly (Emscripten и CMake)</span>
+                </a>
+            </li>
+            <li>
+                <span class="data-en"><a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer">Visual Studio Code</a> installed on Windows.</span>
+                <span class="data-ru">Установленный <a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer">Visual Studio Code</a> в Windows.</span>
+            </li>
+        </ul>
+    </div>
+
+    <h2 class="mt-4">
+        <span class="data-en">1. Install VS Code Extensions</span>
+        <span class="data-ru">1. Установка расширений VS Code</span>
+    </h2>
+    <p>
+        <span class="data-en">Open the Extensions panel in VS Code (<code>Ctrl+Shift+X</code>) and install these two extensions:</span>
+        <span class="data-ru">Откройте панель расширений в VS Code (<code>Ctrl+Shift+X</code>) и установите два расширения:</span>
+    </p>
+    <ul>
+        <li><strong>clangd</strong> (<code>llvm-vs-code-extensions.vscode-clangd</code>) — <span class="data-en">code completion, go-to-definition, and diagnostics powered by <code>compile_commands.json</code></span><span class="data-ru">автодополнение, переход к определению и диагностика на основе <code>compile_commands.json</code></span></li>
+        <li><strong>CMake Tools</strong> (<code>ms-vscode.cmake-tools</code>) — <span class="data-en">configure and build CMake projects using Presets</span><span class="data-ru">конфигурация и сборка проектов CMake с помощью пресетов</span></li>
+    </ul>
+
+    <div class="alert alert-warning">
+        <span class="data-en">
+            <strong>Note:</strong> Do not use Microsoft's <em>C/C++</em> extension alongside <code>clangd</code> (or disable its IntelliSense engine in <code>.vscode/settings.json</code> below) so the two language servers do not conflict.
+        </span>
+        <span class="data-ru">
+            <strong>Примечание:</strong> Не используйте стандартное расширение Microsoft <em>C/C++</em> одновременно с <code>clangd</code> (или отключите его движок IntelliSense в <code>.vscode/settings.json</code> ниже), чтобы два языковых сервера не конфликтовали.
+        </span>
+    </div>
+
+    <h2 class="mt-4">
+        <span class="data-en">2. Create the Project Files</span>
+        <span class="data-ru">2. Создание файлов проекта</span>
+    </h2>
+    <p>
+        <span class="data-en">Create a new folder named <code>sdl3-gles3-wasm-c</code>, open it in VS Code (<strong>File → Open Folder...</strong>), and create the following structure:</span>
+        <span class="data-ru">Создайте новую папку <code>sdl3-gles3-wasm-c</code>, откройте её в VS Code (<strong>File → Open Folder...</strong>) и создайте следующую структуру:</span>
+    </p>
+
+    <pre class="bg-dark text-light p-3 rounded"><code>sdl3-gles3-wasm-c/
+├── .vscode/
+│   └── settings.json
+├── public/
+│   ├── index.html
+│   └── js/           (app.js and app.wasm will be copied here)
+├── src/
+│   └── main.c
+├── CMakeLists.txt
+└── CMakePresets.json</code></pre>
+
+    <h3 class="h5 mt-3"><code>src/main.c</code></h3>
+    <p>
+        <span class="data-en">
+            This uses SDL3's modern callback entry points (<code>SDL_MAIN_USE_CALLBACKS</code>), which integrate cleanly with the browser's <code>requestAnimationFrame</code> loop in WebAssembly, creates an OpenGL ES 3.0 (WebGL 2.0) context, uploads three vertex positions to a VBO configured with a VAO, and draws a simple triangle.
+        </span>
+        <span class="data-ru">
+            Этот код использует современные функции обратного вызова SDL3 (<code>SDL_MAIN_USE_CALLBACKS</code>), которые автоматически интегрируются с циклом <code>requestAnimationFrame</code> браузера в WebAssembly, создаёт контекст OpenGL ES 3.0 (WebGL 2.0), загружает координаты трёх вершин в VBO с настройкой через VAO и рисует простой треугольник.
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-c">#define SDL_MAIN_USE_CALLBACKS 1
+#include &lt;SDL3/SDL.h&gt;
+#include &lt;SDL3/SDL_main.h&gt;
+#include &lt;GLES3/gl3.h&gt;
+
+typedef struct AppState
+{
+    SDL_Window *window;
+    SDL_GLContext gl_context;
+    GLuint program;
+    GLuint vao;
+    GLuint vbo;
+} AppState;
+
+static GLuint compile_shader(GLenum type, const char *source)
+{
+    GLuint shader = glCreateShader(type);
+    glShaderSource(shader, 1, &amp;source, NULL);
+    glCompileShader(shader);
+
+    GLint ok = 0;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &amp;ok);
+    if (!ok)
+    {
+        char log[512];
+        glGetShaderInfoLog(shader, sizeof(log), NULL, log);
+        SDL_Log("Shader compilation failed: %s", log);
+        glDeleteShader(shader);
+        return 0;
+    }
+
+    return shader;
+}
+
+static GLuint create_program(const char *vs_src, const char *fs_src)
+{
+    GLuint vs = compile_shader(GL_VERTEX_SHADER, vs_src);
+    GLuint fs = compile_shader(GL_FRAGMENT_SHADER, fs_src);
+    if (!vs || !fs)
+    {
+        if (vs) glDeleteShader(vs);
+        if (fs) glDeleteShader(fs);
+        return 0;
+    }
+
+    GLuint program = glCreateProgram();
+    glAttachShader(program, vs);
+    glAttachShader(program, fs);
+    glLinkProgram(program);
+
+    glDeleteShader(vs);
+    glDeleteShader(fs);
+
+    GLint ok = 0;
+    glGetProgramiv(program, GL_LINK_STATUS, &amp;ok);
+    if (!ok)
+    {
+        char log[512];
+        glGetProgramInfoLog(program, sizeof(log), NULL, log);
+        SDL_Log("Program linking failed: %s", log);
+        glDeleteProgram(program);
+        return 0;
+    }
+
+    return program;
+}
+
+SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
+{
+    (void)argc;
+    (void)argv;
+
+    if (!SDL_Init(SDL_INIT_VIDEO))
+    {
+        SDL_Log("SDL initialization failed: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    // Request an OpenGL ES 3.0 context (maps to WebGL 2.0 in browsers)
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+
+    AppState *state = (AppState *)SDL_calloc(1, sizeof(AppState));
+    if (!state)
+    {
+        return SDL_APP_FAILURE;
+    }
+    *appstate = state;
+
+    state-&gt;window = SDL_CreateWindow("SDL3 OpenGL ES 3.0 WebAssembly (C)", 800, 600, SDL_WINDOW_OPENGL);
+    if (!state-&gt;window)
+    {
+        SDL_Log("Failed to create window: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    state-&gt;gl_context = SDL_GL_CreateContext(state-&gt;window);
+    if (!state-&gt;gl_context)
+    {
+        SDL_Log("Failed to create OpenGL ES 3.0 context: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    SDL_GL_MakeCurrent(state-&gt;window, state-&gt;gl_context);
+    SDL_GL_SetSwapInterval(1);
+
+    const char *vertex_shader_src =
+        "#version 300 es\n"
+        "layout(location = 0) in vec3 aPos;\n"
+        "void main()\n"
+        "{\n"
+        "    gl_Position = vec4(aPos, 1.0);\n"
+        "}\n";
+
+    const char *fragment_shader_src =
+        "#version 300 es\n"
+        "precision mediump float;\n"
+        "out vec4 FragColor;\n"
+        "void main()\n"
+        "{\n"
+        "    FragColor = vec4(0.95, 0.45, 0.20, 1.0);\n"
+        "}\n";
+
+    state-&gt;program = create_program(vertex_shader_src, fragment_shader_src);
+    if (!state-&gt;program)
+    {
+        return SDL_APP_FAILURE;
+    }
+
+    // Triangle vertex positions in normalized device coordinates (-1 to +1)
+    const float vertices[] = {
+         0.0f,  0.5f, 0.0f, // top
+        -0.5f, -0.5f, 0.0f, // bottom left
+         0.5f, -0.5f, 0.0f  // bottom right
+    };
+
+    // Create and bind VAO and VBO
+    glGenVertexArrays(1, &amp;state-&gt;vao);
+    glGenBuffers(1, &amp;state-&gt;vbo);
+
+    glBindVertexArray(state-&gt;vao);
+
+    glBindBuffer(GL_ARRAY_BUFFER, state-&gt;vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0);
+    glEnableVertexAttribArray(0);
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+
+    glViewport(0, 0, 800, 600);
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
+{
+    (void)appstate;
+
+    if (event-&gt;type == SDL_EVENT_QUIT)
+    {
+        return SDL_APP_SUCCESS;
+    }
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppIterate(void *appstate)
+{
+    AppState *state = (AppState *)appstate;
+
+    // Clear background (dark slate)
+    glClearColor(0.118f, 0.133f, 0.165f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    // Draw the triangle using the VAO
+    glUseProgram(state-&gt;program);
+    glBindVertexArray(state-&gt;vao);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glBindVertexArray(0);
+
+    SDL_GL_SwapWindow(state-&gt;window);
+
+    return SDL_APP_CONTINUE;
+}
+
+void SDL_AppQuit(void *appstate, SDL_AppResult result)
+{
+    (void)result;
+
+    if (appstate)
+    {
+        AppState *state = (AppState *)appstate;
+        if (state-&gt;vao)
+        {
+            glDeleteVertexArrays(1, &amp;state-&gt;vao);
+        }
+        if (state-&gt;vbo)
+        {
+            glDeleteBuffers(1, &amp;state-&gt;vbo);
+        }
+        if (state-&gt;program)
+        {
+            glDeleteProgram(state-&gt;program);
+        }
+        if (state-&gt;gl_context)
+        {
+            SDL_GL_DestroyContext(state-&gt;gl_context);
+        }
+        if (state-&gt;window)
+        {
+            SDL_DestroyWindow(state-&gt;window);
+        }
+        SDL_free(state);
+    }
+}</code></pre>
+
+    <h3 class="h5 mt-3"><code>public/index.html</code></h3>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-markup">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;SDL3 OpenGL ES 3.0 WebAssembly (C)&lt;/title&gt;
+    &lt;style&gt;
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #1a1a1a;
+        }
+        #canvas {
+            display: block;
+        }
+        .repo-link {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            margin: 0;
+            font-family: sans-serif;
+            z-index: 10;
+        }
+        .repo-link a {
+            color: #fff;
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;canvas id="canvas" oncontextmenu="event.preventDefault()"&gt;&lt;/canvas&gt;
+    &lt;p class="repo-link"&gt;
+        &lt;a href="https://github.com/ivan-enzhaev/sdl3-gles3-wasm-c" target="_blank" rel="noopener noreferrer"&gt;GitHub repository&lt;/a&gt;
+    &lt;/p&gt;
+    &lt;script async src="js/app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+    <h3 class="h5 mt-3"><code>CMakeLists.txt</code></h3>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-cmake">cmake_minimum_required(VERSION 3.21)
+
+# Use Debug mode if no build type is specified
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Debug")
+endif()
+
+project(sdl3-gles3-wasm-c LANGUAGES C)
+
+# Use C17
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+# Path to your SDL3 WebAssembly folder
+set(SDL3_PATH "C:/libs/sdl3-3.4.22-wasm")
+
+# Create the executable from src/main.c (outputs app.js and app.wasm)
+add_executable(app src/main.c)
+set_target_properties(app PROPERTIES SUFFIX ".js")
+
+# Find SDL3 inside the specified folder
+find_package(SDL3 REQUIRED CONFIG
+    PATHS "${SDL3_PATH}/lib/cmake/SDL3"
+    NO_DEFAULT_PATH
+    NO_CMAKE_FIND_ROOT_PATH
+)
+
+# Link SDL3 static library
+target_link_libraries(app PRIVATE SDL3::SDL3-static)
+
+# Enable WebGL 2.0 (OpenGL ES 3.0) in Emscripten
+target_link_options(app PRIVATE -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2)
+
+# Optimize size in Release mode
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_compile_options(app PRIVATE -Os)
+    target_link_options(app PRIVATE -Os)
+endif()
+
+# Copy app.js and app.wasm to the public/js folder after each build
+add_custom_command(TARGET app POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/public/js"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$&lt;TARGET_FILE_DIR:app&gt;/app.js"
+        "$&lt;TARGET_FILE_DIR:app&gt;/app.wasm"
+        "${CMAKE_CURRENT_SOURCE_DIR}/public/js/"
+)</code></pre>
+
+    <p class="mt-2">
+        <span class="data-en">
+            <code>NO_CMAKE_FIND_ROOT_PATH</code> lets CMake locate your prebuilt SDL3 installation outside Emscripten's internal sysroot. The linker flags <code>-sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2</code> enable WebGL 2.0 (required for OpenGL ES 3.0 features such as VAOs and <code>#version 300 es</code> shaders). After building, the <code>POST_BUILD</code> command automatically copies <code>app.js</code> and <code>app.wasm</code> into <code>public/js/</code>.
+        </span>
+        <span class="data-ru">
+            Флаг <code>NO_CMAKE_FIND_ROOT_PATH</code> позволяет CMake найти вашу предварительно собранную библиотеку SDL3 вне системного sysroot Emscripten. Флаги линковщика <code>-sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2</code> включают WebGL 2.0 (необходимый для возможностей OpenGL ES 3.0, таких как VAO и шейдеры <code>#version 300 es</code>). После сборки команда <code>POST_BUILD</code> автоматически копирует <code>app.js</code> и <code>app.wasm</code> в папку <code>public/js/</code>.
+        </span>
+    </p>
+
+    <h3 class="h5 mt-3"><code>CMakePresets.json</code></h3>
+    <p>
+        <span class="data-en">
+            Each preset points CMake to Emscripten's toolchain file (adjust <code>C:/emsdk</code> if you installed it elsewhere) and uses its own build directory (<code>dist/wasm/debug</code> and <code>dist/wasm/release</code>) so Debug and Release caches never overwrite each other.
+        </span>
+        <span class="data-ru">
+            Каждый пресет указывает CMake на toolchain-файл Emscripten (измените <code>C:/emsdk</code>, если SDK установлен в другую папку) и использует свою папку сборки (<code>dist/wasm/debug</code> и <code>dist/wasm/release</code>), чтобы кэши Debug и Release не перезаписывали друг друга.
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-json">{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name": "wasm-base",
+            "hidden": true,
+            "generator": "Ninja",
+            "toolchainFile": "C:/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
+            "cacheVariables": {
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+            }
+        },
+        {
+            "name": "wasm-debug",
+            "displayName": "WebAssembly Emscripten Debug",
+            "inherits": "wasm-base",
+            "binaryDir": "${sourceDir}/dist/wasm/debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "wasm-release",
+            "displayName": "WebAssembly Emscripten Release",
+            "inherits": "wasm-base",
+            "binaryDir": "${sourceDir}/dist/wasm/release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        }
+    ]
+}</code></pre>
+
+    <h3 class="h5 mt-3"><code>.vscode/settings.json</code></h3>
+    <p>
+        <span class="data-en">
+            This forces CMake Tools to always use <code>CMakePresets.json</code> instead of Kits, copies <code>compile_commands.json</code> from the active build directory to the project root automatically, and lets <code>clangd</code> inspect Emscripten's <code>emcc</code> compiler for standard C headers.
+        </span>
+        <span class="data-ru">
+            Эти настройки заставляют CMake Tools всегда использовать <code>CMakePresets.json</code> вместо Kits, автоматически копируют <code>compile_commands.json</code> из активной папки сборки в корень проекта и разрешают <code>clangd</code> запрашивать пути стандартных заголовков C у компилятора <code>emcc</code>.
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-json">{
+    "cmake.useCMakePresets": "always",
+    "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json",
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "clangd.arguments": [
+        "--background-index",
+        "--clang-tidy",
+        "--header-insertion=never",
+        "--query-driver=**/*emcc*"
+    ]
+}</code></pre>
+
+    <h2 class="mt-4">
+        <span class="data-en">3. Build in VS Code (<code>dist/wasm</code> → <code>public/js/</code>)</span>
+        <span class="data-ru">3. Сборка в VS Code (<code>dist/wasm</code> → <code>public/js/</code>)</span>
+    </h2>
+    <ol>
+        <li>
+            <span class="data-en">
+                Click the <strong>CMake</strong> icon (the triangle-with-ruler icon at the bottom of the far-left vertical Activity Bar).
+                In <strong>Project Status → Configure</strong>, click <strong>[No Configure Preset Selected]</strong> (or hover over the active preset name and click the <strong>pencil</strong> icon) and pick
+                <strong>WebAssembly Emscripten Debug</strong> or <strong>WebAssembly Emscripten Release</strong>.
+                You can also press <code>Ctrl+Shift+P</code> and run <strong>CMake: Select Configure Preset</strong>.
+            </span>
+            <span class="data-ru">
+                Нажмите значок <strong>CMake</strong> (треугольник с линейкой внизу самой левой вертикальной панели Activity Bar).
+                В разделе <strong>Project Status → Configure</strong> нажмите <strong>[No Configure Preset Selected]</strong> (или наведите курсор на текущий пресет и нажмите значок <strong>карандаша</strong>) и выберите
+                <strong>WebAssembly Emscripten Debug</strong> или <strong>WebAssembly Emscripten Release</strong>.
+                Также можно нажать <code>Ctrl+Shift+P</code> и выполнить <strong>CMake: Select Configure Preset</strong>.
+            </span>
+        </li>
+        <li>
+            <span class="data-en">
+                If asked for a Build Preset, select <strong>[Default]</strong> so it always builds whichever Configure preset is active.
+            </span>
+            <span class="data-ru">
+                Если появится запрос на выбор Build Preset, выберите <strong>[Default]</strong>, чтобы всегда собирался активный Configure-пресет.
+            </span>
+        </li>
+        <li>
+            <span class="data-en">
+                Click <strong>⚙ Build</strong> on the bottom status bar (or press <code>F7</code>).
+            </span>
+            <span class="data-ru">
+                Нажмите кнопку <strong>⚙ Build</strong> на нижней панели состояния (или клавишу <code>F7</code>).
+            </span>
+        </li>
+        <li>
+            <span class="data-en">
+                CMake compiles the project inside <code>dist/wasm/debug</code> (or <code>dist/wasm/release</code>), copies <code>app.js</code> and <code>app.wasm</code> into <code>public/js/</code>, and copies <code>compile_commands.json</code> to the project root for <code>clangd</code>.
+            </span>
+            <span class="data-ru">
+                CMake соберёт проект в <code>dist/wasm/debug</code> (или <code>dist/wasm/release</code>), скопирует <code>app.js</code> и <code>app.wasm</code> в папку <code>public/js/</code> и обновит <code>compile_commands.json</code> в корне проекта для работы <code>clangd</code>.
+            </span>
+        </li>
+    </ol>
+
+    <div class="alert alert-warning">
+        <span class="data-en">
+            <strong>If CMake says <code>emcc</code> or <code>ninja</code> was not found in <code>PATH</code>:</strong>
+            Close <strong>all</strong> VS Code windows completely and reopen VS Code normally (not as Administrator) so it picks up your User <code>Path</code> and <code>emsdk</code> environment variables.
+        </span>
+        <span class="data-ru">
+            <strong>Если CMake пишет, что <code>emcc</code> или <code>ninja</code> не найдены в <code>PATH</code>:</strong>
+            Полностью закройте <strong>все</strong> окна VS Code и откройте его заново в обычном режиме (не от имени администратора), чтобы подхватились пользовательский <code>Path</code> и переменные окружения <code>emsdk</code>.
+        </span>
+    </div>
+
+    <div class="alert alert-info">
+        <span class="data-en">
+            <strong>Tips:</strong>
+            After selecting <strong>WebAssembly Emscripten Debug</strong> (or <strong>Release</strong>) and running CMake Configure, <code>compile_commands.json</code> updates automatically; if <code>clangd</code> still shows red underlines in <code>src/main.c</code> (or if VS Code still asks for a Kit / shows old preset names after editing <code>CMakePresets.json</code>), run <code>Ctrl+Shift+P</code> → <strong>Developer: Reload Window</strong> (or <strong>clangd: Restart language server</strong>).
+        </span>
+        <span class="data-ru">
+            <strong>Советы:</strong>
+            После выбора <strong>WebAssembly Emscripten Debug</strong> (или <strong>Release</strong>) и конфигурации CMake файл <code>compile_commands.json</code> обновляется автоматически; если <code>clangd</code> всё ещё подчёркивает код красным в <code>src/main.c</code> (или VS Code всё ещё просит выбрать Kit / показывает старые названия пресетов после редактирования <code>CMakePresets.json</code>), выполните <code>Ctrl+Shift+P</code> → <strong>Developer: Reload Window</strong> (или <strong>clangd: Restart language server</strong>).
+        </span>
+    </div>
+
+    <h2 class="mt-4">
+        <span class="data-en">4. Run in the Browser</span>
+        <span class="data-ru">4. Запуск в браузере</span>
+    </h2>
+    <p>
+        <span class="data-en">
+            Open the integrated terminal in VS Code (<code>Ctrl+`</code>) and start <code>http-server</code> for the <code>public</code> folder (<code>-c-1</code> disables caching so browser refreshes always load your newest build):
+        </span>
+        <span class="data-ru">
+            Откройте встроенный терминал в VS Code (<code>Ctrl+`</code>) и запустите <code>http-server</code> для папки <code>public</code> (флаг <code>-c-1</code> отключает кэширование, чтобы при обновлении страницы всегда загружалась свежая сборка):
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">http-server public -c-1</code></pre>
+
+    <p class="mt-2">
+        <span class="data-en">
+            Check the <code>http-server</code> output in the terminal and open the address it prints (usually <code>http://localhost:8080</code> or <code>http://127.0.0.1:8080</code>, or port <code>8081</code> if <code>8080</code> is already used by another app). You can also specify a port explicitly with <code>http-server public -p 8081 -c-1</code>. You will see an 800×600 canvas displaying a centered orange triangle on a dark slate background.
+        </span>
+        <span class="data-ru">
+            Посмотрите вывод <code>http-server</code> в терминале и откройте указанный адрес в браузере (обычно это <code>http://localhost:8080</code> или <code>http://127.0.0.1:8080</code>, либо порт <code>8081</code>, если <code>8080</code> уже занят другим приложением). При желании порт можно задать явно: <code>http-server public -p 8081 -c-1</code>. Вы увидите холст размером 800×600 с оранжевым треугольником по центру на тёмно-сланцевом фоне.
+        </span>
+    </p>
+
+    <div class="alert alert-info mt-3">
+        <span class="data-en">
+            <strong>Browser Console Tip:</strong> Once an SDL3 WebAssembly app is running, it captures keyboard events, so shortcuts like <code>F12</code> may not open DevTools. Open Developer Tools with <code>F12</code> in an empty tab <strong>before</strong> opening the URL (or click the browser address bar first / open DevTools from the browser menu) to view <code>SDL_Log</code> messages in the Console tab.
+        </span>
+        <span class="data-ru">
+            <strong>Совет по консоли браузера:</strong> После запуска приложения SDL3 на WebAssembly оно перехватывает нажатия клавиш, поэтому горячие клавиши вроде <code>F12</code> могут не срабатывать. Откройте инструменты разработчика клавишей <code>F12</code> на пустой вкладке <strong>до</strong> перехода по адресу (или сначала нажмите на строку адреса / откройте DevTools через меню браузера), чтобы видеть сообщения <code>SDL_Log</code> на вкладке Console.
+        </span>
+    </div>
+
+    <p class="mt-2">
+        <span class="data-en">
+            Switch to <strong>WebAssembly Emscripten Release</strong> when building final files, as Release passes <code>-Os</code> to shrink the generated <code>app.wasm</code> and <code>app.js</code>.
+        </span>
+        <span class="data-ru">
+            При сборке финальной версии переключитесь на <strong>WebAssembly Emscripten Release</strong>, так как в режиме Release используется флаг <code>-Os</code> для уменьшения размера файлов <code>app.wasm</code> и <code>app.js</code>.
+        </span>
+    </p>
+
+    <h2 class="mt-4">
+        <span class="data-en">5. Optional: <code>.gitignore</code></span>
+        <span class="data-ru">5. Дополнительно: <code>.gitignore</code></span>
+    </h2>
+    <pre class="bg-dark text-light p-3 rounded"><code>.cache/
+dist/
+compile_commands.json
+public/js/</code></pre>
+
+    <!-- GitHub Repository Link -->
+    <section class="mt-5 pt-3 border-top text-center">
+        <p class="lead">
+            <span class="data-en">Complete source code for this project is available on GitHub:</span>
+            <span class="data-ru">Полный исходный код проекта доступен на GitHub:</span>
+        </p>
+        <a href="https://github.com/ivan-enzhaev/sdl3-gles3-wasm-c" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg">
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Смотреть на GitHub</span>
+        </a>
+    </section>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-c.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-json.min.js"></script>
+        </block>
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-markup.min.js"></script>
+        </block>
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
