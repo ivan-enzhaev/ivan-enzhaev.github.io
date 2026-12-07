@@ -328,8 +328,8 @@
     <pre><code class="language-bash">cd C:\QtBuild</code></pre>
 
     <p class="mt-3 mb-1">
-        <span class="data-en">4. Run the existing <code>configure.bat</code> script (it is already inside <code>C:\QtSource\qtbase\</code> from <code>git clone</code> — do not create it manually). Passing <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> ensures <code>.rc</code> resources compile as 64-bit even if another 32-bit <code>windres.exe</code> or <code>rc.exe</code> exists in your system <code>PATH</code> (adjust the path if you extracted WinLibs elsewhere):</span>
-        <span class="data-ru">4. Запустите готовый скрипт <code>configure.bat</code> (он уже находится в папке <code>C:\QtSource\qtbase\</code> после <code>git clone</code> — создавать его вручную не нужно). Флаг <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> гарантирует 64-битную компиляцию ресурсов <code>.rc</code>, даже если в системной <code>PATH</code> есть другой 32-битный <code>windres.exe</code> или <code>rc.exe</code> (поправьте путь, если вы распаковали WinLibs в другую папку):</span>
+        <span class="data-en">4. Run the existing <code>configure.bat</code> script (it is already inside <code>C:\QtSource\qtbase\</code> from <code>git clone</code> — do not create it manually). Passing <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> ensures <code>.rc</code> resources compile as 64-bit even if another 32-bit <code>windres.exe</code> or <code>rc.exe</code> exists in your system <code>PATH</code> (adjust the path if you extracted WinLibs elsewhere), and <code>-static -static-libgcc -static-libstdc++</code> in <code>CMAKE_EXE_LINKER_FLAGS</code> statically links the C++ runtime into Qt's build tools (<code>syncqt.exe</code>, <code>moc.exe</code>, etc.) so they cannot accidentally load an older <code>libstdc++-6.dll</code> from another program:</span>
+        <span class="data-ru">4. Запустите готовый скрипт <code>configure.bat</code> (он уже находится в папке <code>C:\QtSource\qtbase\</code> после <code>git clone</code> — создавать его вручную не нужно). Флаг <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> гарантирует 64-битную компиляцию ресурсов <code>.rc</code>, даже если в системной <code>PATH</code> есть другой 32-битный <code>windres.exe</code> или <code>rc.exe</code> (поправьте путь, если вы распаковали WinLibs в другую папку), а флаги <code>-static -static-libgcc -static-libstdc++</code> в <code>CMAKE_EXE_LINKER_FLAGS</code> статически вшивают рантайм C++ в утилиты сборки Qt (<code>syncqt.exe</code>, <code>moc.exe</code> и т. д.), чтобы они случайно не подхватили старую <code>libstdc++-6.dll</code> от другой программы:</span>
     </p>
     <pre><code class="language-bash">C:\QtSource\qtbase\configure.bat ^
   -static ^
@@ -340,7 +340,7 @@
   -opengl desktop ^
   -nomake examples ^
   -nomake tests ^
-  -- -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld"</code></pre>
+  -- -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld -static -static-libgcc -static-libstdc++"</code></pre>
 
     <!-- Step 4 -->
     <h3 class="category-header mt-5">
@@ -371,7 +371,11 @@
     </h3>
     <p>
         <span class="data-en">Open Qt Creator and navigate to <strong>Edit &gt; Preferences &gt; Kits</strong>:</span>
-        <span class="data-ru">Откройте Qt Creator и перейдите в <strong>Edit &gt; Preferences &gt; Kits</strong>:</span>
+        <span class="data-ru">
+            Если Qt Creator открылся на русском языке, переключите интерфейс на английский, чтобы названия всех пунктов совпадали с дальнейшими шагами: в верхнем меню выберите <strong>Правка &gt; Параметры...</strong> (<code>Edit &gt; Preferences</code>), в левом списке откройте <strong>Среда</strong>, перейдите на вкладку <strong>Интерфейс</strong>, в пункте <strong>Язык</strong> выберите <strong>English</strong>, нажмите <strong>ОК</strong> и перезапустите Qt Creator.
+            <br><br>
+            Откройте Qt Creator и перейдите в <strong>Edit &gt; Preferences &gt; Kits</strong>:
+        </span>
     </p>
     <ol>
         <li>
