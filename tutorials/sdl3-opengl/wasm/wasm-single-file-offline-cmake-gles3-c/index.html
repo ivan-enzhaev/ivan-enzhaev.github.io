@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    Run Emscripten WebAssembly Offline via index.html (OpenGL ES 3.0, C, CMake &amp; -sSINGLE_FILE=1)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container py-4">
+    <h1 class="mb-3">
+        <span class="data-en">Run Emscripten WebAssembly Offline via <code>index.html</code> (OpenGL ES 3.0, C, CMake &amp; <code>-sSINGLE_FILE=1</code>)</span>
+        <span class="data-ru">Запуск WebAssembly (Emscripten) офлайн через <code>index.html</code> (OpenGL ES 3.0, C, CMake и <code>-sSINGLE_FILE=1</code>)</span>
+    </h1>
+
+    <p class="lead">
+        <span class="data-en">
+            Normally, double-clicking <code>public/index.html</code> fails because browsers block loading <code>app.wasm</code> over <code>file://</code>.
+            This guide shows how to add a toggle in <code>CMakeLists.txt</code> using Emscripten's <code>-sSINGLE_FILE=1</code> flag so your SDL3 OpenGL ES 3.0 (WebGL 2.0) C project runs offline with a simple double-click—no Python or Node.js required.
+        </span>
+        <span class="data-ru">
+            Обычно двойной клик по <code>public/index.html</code> не работает, так как браузеры блокируют загрузку <code>app.wasm</code> по протоколу <code>file://</code>.
+            В этом руководстве показано, как добавить переключатель в <code>CMakeLists.txt</code> с флагом Emscripten <code>-sSINGLE_FILE=1</code>, чтобы ваш проект SDL3 OpenGL ES 3.0 (WebGL 2.0) на языке C запускался офлайн двойным кликом—без Python и Node.js.
+        </span>
+    </p>
+
+    <div class="alert alert-info">
+        <strong><span class="data-en">Prerequisite:</span><span class="data-ru">Предварительное требование:</span></strong>
+        <ul class="mb-0 mt-2">
+            <li>
+                <a href="/tutorials/tools/wasm/setup-vscode-cmake-sdl3-gles3-wasm-c" class="lang-link-dynamic">
+                    <span class="data-en">VS Code with CMake, Emscripten, clangd, and SDL3 (OpenGL ES 3.0 / WebGL 2.0, C, WebAssembly)</span>
+                    <span class="data-ru">VS Code с CMake, Emscripten, clangd и SDL3 (OpenGL ES 3.0 / WebGL 2.0, C, WebAssembly)</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <h2 class="mt-4">
+        <span class="data-en">1. Why Double-Clicking <code>index.html</code> Normally Fails</span>
+        <span class="data-ru">1. Почему двойной клик по <code>index.html</code> обычно не работает</span>
+    </h2>
+    <p>
+        <span class="data-en">
+            When you open a page directly from disk (<code>file:///.../public/index.html</code>), browsers block <code>fetch("js/app.wasm")</code> due to CORS security rules.
+            That is why normal WebAssembly builds require a local HTTP server (such as <code>http-server</code> or Python's <code>http.server</code>)—especially on Windows, where most users do not have Python or Node.js installed.
+        </span>
+        <span class="data-ru">
+            Когда вы открываете страницу напрямую с диска (<code>file:///.../public/index.html</code>), браузеры блокируют <code>fetch("js/app.wasm")</code> из-за политики безопасности CORS.
+            Поэтому обычным сборкам WebAssembly нужен локальный HTTP-сервер (например, <code>http-server</code> или <code>http.server</code> из Python)—что неудобно в Windows, где у большинства пользователей нет ни Python, ни Node.js.
+        </span>
+    </p>
+    <p>
+        <span class="data-en">
+            Linking with <code>-sSINGLE_FILE=1</code> solves this: Emscripten embeds the compiled WebAssembly binary directly inside <code>app.js</code> as base64. Because no separate <code>.wasm</code> file needs to be fetched, <code>index.html</code> opens and runs straight from disk on Windows, macOS, and Linux.
+        </span>
+        <span class="data-ru">
+            Флаг линковки <code>-sSINGLE_FILE=1</code> решает эту проблему: Emscripten встраивает скомпилированный WebAssembly-модуль прямо внутрь <code>app.js</code> в формате base64. Поскольку отдельный файл <code>.wasm</code> больше не нужно загружать через <code>fetch</code>, <code>index.html</code> запускается прямо с диска в Windows, macOS и Linux.
+        </span>
+    </p>
+
+    <h2 class="mt-4">
+        <span class="data-en">2. Get the Example or Update <code>CMakeLists.txt</code></span>
+        <span class="data-ru">2. Скачайте пример или обновите <code>CMakeLists.txt</code></span>
+    </h2>
+    <p>
+        <span class="data-en">
+            You can download or clone the ready-to-run project from the GitHub link at the bottom of this page (or download a prebuilt archive from GitHub Releases and double-click <code>index.html</code> immediately).
+            If you already have the project from the prerequisite guide, all other files (<code>src/main.c</code>, <code>public/index.html</code>, <code>CMakePresets.json</code>, and <code>.vscode/settings.json</code>) stay completely unchanged—just update <code>CMakeLists.txt</code>:
+        </span>
+        <span class="data-ru">
+            Вы можете скачать или клонировать готовый к запуску проект по ссылке на GitHub внизу этой страницы (или скачать готовый архив из раздела GitHub Releases и сразу открыть <code>index.html</code> двойным кликом).
+            Если у вас уже есть проект из предыдущего руководства, все остальные файлы (<code>src/main.c</code>, <code>public/index.html</code>, <code>CMakePresets.json</code> и <code>.vscode/settings.json</code>) остаются без изменений—достаточно обновить только <code>CMakeLists.txt</code>:
+        </span>
+    </p>
+
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-cmake">cmake_minimum_required(VERSION 3.21)
+
+# Use Debug mode if no build type is specified
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Debug")
+endif()
+
+project(sdl3-gles3-wasm-c LANGUAGES C)
+
+# Use C17
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+# Path to your SDL3 WebAssembly folder
+set(SDL3_PATH "C:/libs/sdl3-3.4.22-wasm")
+
+# OFF = normal mode (app.js + app.wasm for web hosting)
+# ON  = single-file mode (app.js only, works offline via file:// double-click)
+set(WASM_SINGLE_FILE ON)
+
+# Create the executable from src/main.c
+add_executable(app src/main.c)
+set_target_properties(app PROPERTIES SUFFIX ".js")
+
+# Find SDL3 inside the specified folder
+find_package(SDL3 REQUIRED CONFIG
+    PATHS "${SDL3_PATH}/lib/cmake/SDL3"
+    NO_DEFAULT_PATH
+    NO_CMAKE_FIND_ROOT_PATH
+)
+
+# Link SDL3 static library
+target_link_libraries(app PRIVATE SDL3::SDL3-static)
+
+# Enable WebGL 2.0 (OpenGL ES 3.0) in Emscripten
+target_link_options(app PRIVATE -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2)
+
+# Optimize size in Release mode
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_compile_options(app PRIVATE -Os)
+    target_link_options(app PRIVATE -Os)
+endif()
+
+# Copy build output to public/js/
+if(WASM_SINGLE_FILE)
+    target_link_options(app PRIVATE -sSINGLE_FILE=1)
+
+    add_custom_command(TARGET app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/public/js"
+        COMMAND ${CMAKE_COMMAND} -E rm -f "${CMAKE_CURRENT_SOURCE_DIR}/public/js/app.wasm"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$&lt;TARGET_FILE_DIR:app&gt;/app.js"
+            "${CMAKE_CURRENT_SOURCE_DIR}/public/js/"
+    )
+else()
+    add_custom_command(TARGET app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/public/js"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$&lt;TARGET_FILE_DIR:app&gt;/app.js"
+            "$&lt;TARGET_FILE_DIR:app&gt;/app.wasm"
+            "${CMAKE_CURRENT_SOURCE_DIR}/public/js/"
+    )
+endif()</code></pre>
+
+    <h2 class="mt-4">
+        <span class="data-en">3. How It Works</span>
+        <span class="data-ru">3. Как это работает</span>
+    </h2>
+    <ul>
+        <li>
+            <code>set(WASM_SINGLE_FILE ON)</code> —
+            <span class="data-en">Acts as a single switch in <code>CMakeLists.txt</code>. Because it uses <code>set(...)</code> rather than a cached <code>option(...)</code>, changing <code>ON</code> to <code>OFF</code> takes effect on the very next build without clearing the CMake cache.</span>
+            <span class="data-ru">Работает как единый переключатель в <code>CMakeLists.txt</code>. Поскольку используется <code>set(...)</code>, а не кэшируемый <code>option(...)</code>, смена <code>ON</code> на <code>OFF</code> применяется сразу при следующей сборке без очистки кэша CMake.</span>
+        </li>
+        <li>
+            <code>target_link_options(app PRIVATE -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2)</code> —
+            <span class="data-en">Enables WebGL 2.0 in Emscripten so OpenGL ES 3.0 features such as VAOs and <code>#version 300 es</code> shaders work properly in the browser.</span>
+            <span class="data-ru">Включает WebGL 2.0 в Emscripten, чтобы возможности OpenGL ES 3.0, такие как VAO и шейдеры <code>#version 300 es</code>, корректно работали в браузере.</span>
+        </li>
+        <li>
+            <code>target_link_options(app PRIVATE -sSINGLE_FILE=1)</code> —
+            <span class="data-en">Tells Emscripten's linker to embed <code>app.wasm</code> (and any preloaded assets, if added later) directly inside <code>app.js</code> instead of creating a separate <code>app.wasm</code> file.</span>
+            <span class="data-ru">Указывает линковщику Emscripten встроить <code>app.wasm</code> (а также предзагруженные ресурсы, если они появятся позже) непосредственно внутрь <code>app.js</code> вместо создания отдельного файла <code>app.wasm</code>.</span>
+        </li>
+        <li>
+            <code>${CMAKE_COMMAND} -E rm -f ".../public/js/app.wasm"</code> —
+            <span class="data-en">Removes any leftover <code>app.wasm</code> from an earlier normal build in <code>public/js/</code>. In single-file mode, Emscripten does not produce <code>app.wasm</code>, so the <code>POST_BUILD</code> step only copies <code>app.js</code>.</span>
+            <span class="data-ru">Удаляет старый файл <code>app.wasm</code> в <code>public/js/</code>, если он остался от предыдущей сборки в обычном режиме. В однофайловом режиме Emscripten не создаёт <code>app.wasm</code>, поэтому команда <code>POST_BUILD</code> копирует только <code>app.js</code>.</span>
+        </li>
+    </ul>
+
+    <h2 class="mt-4">
+        <span class="data-en">4. Build and Double-Click <code>public/index.html</code></span>
+        <span class="data-ru">4. Сборка и запуск двойным кликом по <code>public/index.html</code></span>
+    </h2>
+    <ol>
+        <li>
+            <span class="data-en">In VS Code, select the <strong>WebAssembly Emscripten Release</strong> (or <strong>Debug</strong>) preset and build with <strong>⚙ Build</strong> (<code>F7</code>).</span>
+            <span class="data-ru">В VS Code выберите пресет <strong>WebAssembly Emscripten Release</strong> (или <strong>Debug</strong>) и выполните сборку кнопкой <strong>⚙ Build</strong> (<code>F7</code>).</span>
+        </li>
+        <li>
+            <span class="data-en">Open the <code>public</code> folder in Windows Explorer and double-click <code>index.html</code>. It opens in your default browser and renders the triangle immediately without any local server.</span>
+            <span class="data-ru">Откройте папку <code>public</code> в Проводнике Windows и дважды кликните по <code>index.html</code>. Страница откроется в браузере и сразу отрисует треугольник без локального сервера.</span>
+        </li>
+    </ol>
+
+    <h2 class="mt-4">
+        <span class="data-en">5. Normal Mode vs. Single-File Mode</span>
+        <span class="data-ru">5. Обычный режим vs. Однофайловый режим</span>
+    </h2>
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead>
+                <tr>
+                    <th><span class="data-en">Setting</span><span class="data-ru">Режим</span></th>
+                    <th><span class="data-en">Generated Files</span><span class="data-ru">Файлы в <code>public/js/</code></span></th>
+                    <th><span class="data-en">Best Used For</span><span class="data-ru">Когда использовать</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>WASM_SINGLE_FILE OFF</code></td>
+                    <td><code>app.js</code> + <code>app.wasm</code></td>
+                    <td>
+                        <span class="data-en">Web hosting (Vercel, GitHub Pages, itch.io) — smaller total size, browser caching, and streaming Wasm compilation.</span>
+                        <span class="data-ru">Веб-хостинг (Vercel, GitHub Pages, itch.io) — меньший размер, кэширование браузером и потоковая компиляция Wasm.</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>WASM_SINGLE_FILE ON</code></td>
+                    <td><code>app.js</code></td>
+                    <td>
+                        <span class="data-en">Offline <code>.zip</code> distribution — works by double-clicking <code>index.html</code> over <code>file://</code> without Python or Node.js (~33% larger due to base64; single-threaded only).</span>
+                        <span class="data-ru">Офлайн-раздача в <code>.zip</code> — запускается двойным кликом по <code>index.html</code> через <code>file://</code> без Python и Node.js (примерно на 33% больше из-за base64; только однопоточный режим).</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- GitHub Repository Link -->
+    <section class="mt-5 pt-3 border-top text-center">
+        <p class="lead">
+            <span class="data-en">Ready-to-run project and offline release archive are available on GitHub:</span>
+            <span class="data-ru">Готовый к запуску проект и офлайн-архив доступны на GitHub:</span>
+        </p>
+        <a href="https://github.com/ivan-enzhaev/sdl3-gles3-wasm-single-file-c" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg">
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Смотреть на GitHub</span>
+        </a>
+    </section>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
