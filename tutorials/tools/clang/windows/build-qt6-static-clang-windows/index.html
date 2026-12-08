@@ -271,17 +271,10 @@
     </ul>
 
     <p class="mt-3 mb-1">
-        <span class="data-en">Open <strong>Command Prompt (<code>cmd.exe</code>)</strong>, temporarily put <code>C:\winlibs_clang\bin</code> at the front of <code>PATH</code> for this session (so older MinGW, LLVM, GtkSharp, Android SDK, or other software in system <code>PATH</code> cannot override WinLibs DLLs like <code>libstdc++-6.dll</code>), and verify that all required tools and runtime DLLs resolve to <code>C:\winlibs_clang\bin</code> first (keep using this same <code>cmd.exe</code> window for steps 2–4):</span>
-        <span class="data-ru">Откройте обычную <strong>командную строку (<code>cmd.exe</code>)</strong>, временно поставьте <code>C:\winlibs_clang\bin</code> в начало <code>PATH</code> для этой сессии (чтобы более старые DLL вроде <code>libstdc++-6.dll</code> от других программ в системной <code>PATH</code> не перекрывали WinLibs) и проверьте, что все нужные инструменты и DLL находятся именно в <code>C:\winlibs_clang\bin</code> первыми (все команды в шагах 2–4 выполняйте в этом же окне <code>cmd.exe</code>):</span>
+        <span class="data-en">Open <strong>Command Prompt (<code>cmd.exe</code>)</strong> and check that all required CLI tools are available in <code>PATH</code> and resolve to the expected 64-bit WinLibs paths (keep using this same <code>cmd.exe</code> window for steps 2–4):</span>
+        <span class="data-ru">Откройте обычную <strong>командную строку (<code>cmd.exe</code>)</strong> и проверьте, что все нужные инструменты доступны в <code>PATH</code> и ведут на правильные 64-битные пути WinLibs (все команды в шагах 2–4 выполняйте в этом же окне <code>cmd.exe</code>):</span>
     </p>
-    <pre><code class="language-bash">set PATH=C:\winlibs_clang\bin;%PATH%
-where.exe git clang++ ld.lld windres ninja cmake libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll
-dir C:\Windows\System32\libstdc*.dll</code></pre>
-
-    <div class="alert alert-info mt-3">
-        <span class="data-en"><strong>Verify the output:</strong> Make sure <code>C:\winlibs_clang\bin\...</code> is the <strong>first</strong> path printed for <code>clang++</code>, <code>ld.lld</code>, <code>windres</code>, <code>ninja</code>, <code>libstdc++-6.dll</code>, <code>libgcc_s_seh-1.dll</code>, and <code>libwinpthread-1.dll</code>, and that <code>dir C:\Windows\System32\libstdc*.dll</code> reports <code>File Not Found</code> (no stray DLL in <code>System32</code>).</span>
-        <span class="data-ru"><strong>Проверьте вывод:</strong> Убедитесь, что путь <code>C:\winlibs_clang\bin\...</code> указан <strong>первым</strong> для <code>clang++</code>, <code>ld.lld</code>, <code>windres</code>, <code>ninja</code>, <code>libstdc++-6.dll</code>, <code>libgcc_s_seh-1.dll</code> и <code>libwinpthread-1.dll</code>, а команда <code>dir C:\Windows\System32\libstdc*.dll</code> выводит <code>File Not Found</code> (файл не найден — в <code>System32</code> нет посторонней DLL).</span>
-    </div>
+    <pre><code class="language-bash">where.exe git clang++ ld.lld windres ninja cmake</code></pre>
 
     <!-- Step 2 -->
     <h3 class="category-header mt-5">
@@ -335,8 +328,14 @@ dir C:\Windows\System32\libstdc*.dll</code></pre>
     <pre><code class="language-bash">cd C:\QtBuild</code></pre>
 
     <p class="mt-3 mb-1">
-        <span class="data-en">4. Run the existing <code>configure.bat</code> script (it is already inside <code>C:\QtSource\qtbase\</code> from <code>git clone</code> — do not create it manually). Passing <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> ensures <code>.rc</code> resources compile as 64-bit even if another 32-bit <code>windres.exe</code> or <code>rc.exe</code> exists in your system <code>PATH</code> (adjust the path if you extracted WinLibs elsewhere):</span>
-        <span class="data-ru">4. Запустите готовый скрипт <code>configure.bat</code> (он уже находится в папке <code>C:\QtSource\qtbase\</code> после <code>git clone</code> — создавать его вручную не нужно). Флаг <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> гарантирует 64-битную компиляцию ресурсов <code>.rc</code>, даже если в системной <code>PATH</code> есть другой 32-битный <code>windres.exe</code> или <code>rc.exe</code> (поправьте путь, если вы распаковали WinLibs в другую папку):</span>
+        <span class="data-en">4. Put <code>C:\winlibs_clang\bin</code> at the front of <code>PATH</code> for this <code>cmd.exe</code> session so internal Qt build tools (such as <code>syncqt.exe</code>) cannot accidentally load an older <code>libstdc++-6.dll</code> from another program in system <code>PATH</code>:</span>
+        <span class="data-ru">4. Поставьте <code>C:\winlibs_clang\bin</code> в начало <code>PATH</code> для этой сессии <code>cmd.exe</code>, чтобы внутренние утилиты сборки Qt (например, <code>syncqt.exe</code>) случайно не подхватили старую <code>libstdc++-6.dll</code> от других программ из системной <code>PATH</code>:</span>
+    </p>
+    <pre><code class="language-bash">set PATH=C:\winlibs_clang\bin;%PATH%</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">5. Run the existing <code>configure.bat</code> script (it is already inside <code>C:\QtSource\qtbase\</code> from <code>git clone</code> — do not create it manually). Passing <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> ensures <code>.rc</code> resources compile as 64-bit even if another 32-bit <code>windres.exe</code> or <code>rc.exe</code> exists in your system <code>PATH</code> (adjust the paths if you extracted WinLibs elsewhere):</span>
+        <span class="data-ru">5. Запустите готовый скрипт <code>configure.bat</code> (он уже находится в папке <code>C:\QtSource\qtbase\</code> после <code>git clone</code> — создавать его вручную не нужно). Флаг <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> гарантирует 64-битную компиляцию ресурсов <code>.rc</code>, даже если в системной <code>PATH</code> есть другой 32-битный <code>windres.exe</code> или <code>rc.exe</code> (поправьте пути, если вы распаковали WinLibs в другую папку):</span>
     </p>
     <pre><code class="language-bash">C:\QtSource\qtbase\configure.bat ^
   -static ^
@@ -360,8 +359,8 @@ dir C:\Windows\System32\libstdc*.dll</code></pre>
         <span class="data-ru">4. Компиляция и установка</span>
     </h3>
     <p class="mb-1">
-        <span class="data-en">1. Compile Qt using all available CPU threads (this takes ~25–40 minutes depending on your CPU):</span>
-        <span class="data-ru">1. Скомпилируйте Qt на всех доступных потоках процессора (занимает ~25–40 минут в зависимости от CPU):</span>
+        <span class="data-en">1. Compile Qt using all available CPU threads in the same <code>cmd.exe</code> window (this takes ~25–40 minutes depending on your CPU):</span>
+        <span class="data-ru">1. Скомпилируйте Qt на всех доступных потоках процессора в этом же окне <code>cmd.exe</code> (занимает ~25–40 минут в зависимости от CPU):</span>
     </p>
     <pre><code class="language-bash">ninja</code></pre>
 
@@ -774,14 +773,29 @@ MainWindow::~MainWindow()
         <pre><code class="language-bash">@echo off
 .\dist\win\app.exe</code></pre>
 
-        <p class="mt-3">
-            <span class="data-en">Run the scripts sequentially in Command Prompt (<code>cmd.exe</code>):</span>
-            <span class="data-ru">Последовательно запустите скрипты в командной строке (<code>cmd.exe</code>):</span>
+        <p class="mt-3 mb-1">
+            <span class="data-en">1. Put <code>C:\winlibs_clang\bin</code> at the front of <code>PATH</code> for this Command Prompt (<code>cmd.exe</code>) session:</span>
+            <span class="data-ru">1. Поставьте <code>C:\winlibs_clang\bin</code> в начало <code>PATH</code> для текущей сессии командной строки (<code>cmd.exe</code>):</span>
         </p>
-        <pre><code class="language-bash">set PATH=C:\winlibs_clang\bin;%PATH%
-config-win.bat
-build-win.bat
-run-win.bat</code></pre>
+        <pre><code class="language-bash">set PATH=C:\winlibs_clang\bin;%PATH%</code></pre>
+
+        <p class="mt-3 mb-1">
+            <span class="data-en">2. Configure the project:</span>
+            <span class="data-ru">2. Сконфигурируйте проект:</span>
+        </p>
+        <pre><code class="language-bash">config-win.bat</code></pre>
+
+        <p class="mt-3 mb-1">
+            <span class="data-en">3. Build the executable:</span>
+            <span class="data-ru">3. Соберите исполняемый файл:</span>
+        </p>
+        <pre><code class="language-bash">build-win.bat</code></pre>
+
+        <p class="mt-3 mb-1">
+            <span class="data-en">4. Run the application:</span>
+            <span class="data-ru">4. Запустите приложение:</span>
+        </p>
+        <pre><code class="language-bash">run-win.bat</code></pre>
     </section>
 
     <!-- License Note -->
