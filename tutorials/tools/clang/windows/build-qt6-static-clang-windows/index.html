@@ -271,10 +271,17 @@
     </ul>
 
     <p class="mt-3 mb-1">
-        <span class="data-en">Open <strong>Command Prompt (<code>cmd.exe</code>)</strong> and check that all required CLI tools are available in <code>PATH</code> and resolve to the expected 64-bit WinLibs paths (keep using this same <code>cmd.exe</code> window for steps 2–4):</span>
-        <span class="data-ru">Откройте обычную <strong>командную строку (<code>cmd.exe</code>)</strong> и проверьте, что все нужные инструменты доступны в <code>PATH</code> и ведут на правильные 64-битные пути WinLibs (все команды в шагах 2–4 выполняйте в этом же окне <code>cmd.exe</code>):</span>
+        <span class="data-en">Open <strong>Command Prompt (<code>cmd.exe</code>)</strong>, temporarily put <code>C:\winlibs_clang\bin</code> at the front of <code>PATH</code> for this session (so older MinGW, LLVM, GtkSharp, Android SDK, or other software in system <code>PATH</code> cannot override WinLibs DLLs like <code>libstdc++-6.dll</code>), and verify that all required tools and runtime DLLs resolve to <code>C:\winlibs_clang\bin</code> first (keep using this same <code>cmd.exe</code> window for steps 2–4):</span>
+        <span class="data-ru">Откройте обычную <strong>командную строку (<code>cmd.exe</code>)</strong>, временно поставьте <code>C:\winlibs_clang\bin</code> в начало <code>PATH</code> для этой сессии (чтобы более старые DLL вроде <code>libstdc++-6.dll</code> от других программ в системной <code>PATH</code> не перекрывали WinLibs) и проверьте, что все нужные инструменты и DLL находятся именно в <code>C:\winlibs_clang\bin</code> первыми (все команды в шагах 2–4 выполняйте в этом же окне <code>cmd.exe</code>):</span>
     </p>
-    <pre><code class="language-bash">where.exe git clang++ ld.lld windres ninja cmake</code></pre>
+    <pre><code class="language-bash">set PATH=C:\winlibs_clang\bin;%PATH%
+where.exe git clang++ ld.lld windres ninja cmake libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll
+dir C:\Windows\System32\libstdc*.dll</code></pre>
+
+    <div class="alert alert-info mt-3">
+        <span class="data-en"><strong>Verify the output:</strong> Make sure <code>C:\winlibs_clang\bin\...</code> is the <strong>first</strong> path printed for <code>clang++</code>, <code>ld.lld</code>, <code>windres</code>, <code>ninja</code>, <code>libstdc++-6.dll</code>, <code>libgcc_s_seh-1.dll</code>, and <code>libwinpthread-1.dll</code>, and that <code>dir C:\Windows\System32\libstdc*.dll</code> reports <code>File Not Found</code> (no stray DLL in <code>System32</code>).</span>
+        <span class="data-ru"><strong>Проверьте вывод:</strong> Убедитесь, что путь <code>C:\winlibs_clang\bin\...</code> указан <strong>первым</strong> для <code>clang++</code>, <code>ld.lld</code>, <code>windres</code>, <code>ninja</code>, <code>libstdc++-6.dll</code>, <code>libgcc_s_seh-1.dll</code> и <code>libwinpthread-1.dll</code>, а команда <code>dir C:\Windows\System32\libstdc*.dll</code> выводит <code>File Not Found</code> (файл не найден — в <code>System32</code> нет посторонней DLL).</span>
+    </div>
 
     <!-- Step 2 -->
     <h3 class="category-header mt-5">
@@ -328,8 +335,8 @@
     <pre><code class="language-bash">cd C:\QtBuild</code></pre>
 
     <p class="mt-3 mb-1">
-        <span class="data-en">4. Run the existing <code>configure.bat</code> script (it is already inside <code>C:\QtSource\qtbase\</code> from <code>git clone</code> — do not create it manually). Passing <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> ensures <code>.rc</code> resources compile as 64-bit even if another 32-bit <code>windres.exe</code> or <code>rc.exe</code> exists in your system <code>PATH</code> (adjust the path if you extracted WinLibs elsewhere), and <code>-static -static-libgcc -static-libstdc++</code> in <code>CMAKE_EXE_LINKER_FLAGS</code> statically links the C++ runtime into Qt's build tools (<code>syncqt.exe</code>, <code>moc.exe</code>, etc.) so they cannot accidentally load an older <code>libstdc++-6.dll</code> from another program:</span>
-        <span class="data-ru">4. Запустите готовый скрипт <code>configure.bat</code> (он уже находится в папке <code>C:\QtSource\qtbase\</code> после <code>git clone</code> — создавать его вручную не нужно). Флаг <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> гарантирует 64-битную компиляцию ресурсов <code>.rc</code>, даже если в системной <code>PATH</code> есть другой 32-битный <code>windres.exe</code> или <code>rc.exe</code> (поправьте путь, если вы распаковали WinLibs в другую папку), а флаги <code>-static -static-libgcc -static-libstdc++</code> в <code>CMAKE_EXE_LINKER_FLAGS</code> статически вшивают рантайм C++ в утилиты сборки Qt (<code>syncqt.exe</code>, <code>moc.exe</code> и т. д.), чтобы они случайно не подхватили старую <code>libstdc++-6.dll</code> от другой программы:</span>
+        <span class="data-en">4. Run the existing <code>configure.bat</code> script (it is already inside <code>C:\QtSource\qtbase\</code> from <code>git clone</code> — do not create it manually). Passing <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> ensures <code>.rc</code> resources compile as 64-bit even if another 32-bit <code>windres.exe</code> or <code>rc.exe</code> exists in your system <code>PATH</code> (adjust the path if you extracted WinLibs elsewhere):</span>
+        <span class="data-ru">4. Запустите готовый скрипт <code>configure.bat</code> (он уже находится в папке <code>C:\QtSource\qtbase\</code> после <code>git clone</code> — создавать его вручную не нужно). Флаг <code>-DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe</code> гарантирует 64-битную компиляцию ресурсов <code>.rc</code>, даже если в системной <code>PATH</code> есть другой 32-битный <code>windres.exe</code> или <code>rc.exe</code> (поправьте путь, если вы распаковали WinLibs в другую папку):</span>
     </p>
     <pre><code class="language-bash">C:\QtSource\qtbase\configure.bat ^
   -static ^
@@ -340,7 +347,12 @@
   -opengl desktop ^
   -nomake examples ^
   -nomake tests ^
-  -- -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld -static -static-libgcc -static-libstdc++"</code></pre>
+  -- -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_RC_COMPILER=C:/winlibs_clang/bin/windres.exe -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld"</code></pre>
+
+    <div class="alert alert-warning mt-3">
+        <span class="data-en"><strong>Troubleshooting:</strong> If <code>configure.bat</code> ever fails, always clear the broken build cache before retrying: <code>cd C:\ &amp;&amp; rmdir /s /q C:\QtBuild &amp;&amp; mkdir C:\QtBuild &amp;&amp; cd C:\QtBuild</code>.</span>
+        <span class="data-ru"><strong>Устранение проблем:</strong> Если <code>configure.bat</code> завершился с ошибкой, обязательно очистите повреждённый кэш перед повторной попыткой: <code>cd C:\ &amp;&amp; rmdir /s /q C:\QtBuild &amp;&amp; mkdir C:\QtBuild &amp;&amp; cd C:\QtBuild</code>.</span>
+    </div>
 
     <!-- Step 4 -->
     <h3 class="category-header mt-5">
@@ -383,12 +395,12 @@
             <span class="data-ru"><strong>Qt Versions:</strong> Нажмите <strong>Add</strong> и укажите <code>C:\Qt\6.12.1_static_clang\bin\qmake.exe</code></span>
         </li>
         <li>
-            <span class="data-en"><strong>Compilers:</strong> Verify <code>Clang (x86 64bit at "C:\winlibs_clang\bin\clang.exe")</code> (Language: <code>C/C++</code>) is listed under <strong>Automatically Managed</strong>.</span>
-            <span class="data-ru"><strong>Compilers:</strong> Убедитесь, что компилятор <code>Clang (x86 64bit at "C:\winlibs_clang\bin\clang.exe")</code> (Language: <code>C/C++</code>) присутствует в разделе <strong>Automatically Managed</strong>.</span>
+            <span class="data-en"><strong>Compilers:</strong> Verify <code>Clang (x86 64bit at "C:\winlibs_clang\bin\clang.exe")</code> (Language: <code>C/C++</code>) is listed under <strong>Automatically Managed</strong> (if <code>C:\winlibs_clang\bin</code> is not in global <code>PATH</code>, click <strong>Add &gt; Clang &gt; C</strong> / <strong>C++</strong> and select <code>clang.exe</code> / <code>clang++.exe</code> manually).</span>
+            <span class="data-ru"><strong>Compilers:</strong> Убедитесь, что компилятор <code>Clang (x86 64bit at "C:\winlibs_clang\bin\clang.exe")</code> (Language: <code>C/C++</code>) присутствует в разделе <strong>Automatically Managed</strong> (если папка <code>C:\winlibs_clang\bin</code> не добавлена в глобальный <code>PATH</code>, добавьте <code>clang.exe</code> / <code>clang++.exe</code> вручную через <strong>Add &gt; Clang &gt; C</strong> / <strong>C++</strong>).</span>
         </li>
         <li>
-            <span class="data-en"><strong>Debuggers:</strong> Verify <code>System LLDB at C:\winlibs_clang\bin\lldb.exe</code> is listed under <strong>Automatically Managed</strong>.</span>
-            <span class="data-ru"><strong>Debuggers:</strong> Убедитесь, что отладчик <code>System LLDB at C:\winlibs_clang\bin\lldb.exe</code> присутствует в разделе <strong>Automatically Managed</strong>.</span>
+            <span class="data-en"><strong>Debuggers:</strong> Verify <code>System LLDB at C:\winlibs_clang\bin\lldb.exe</code> is listed under <strong>Automatically Managed</strong> (or add <code>C:\winlibs_clang\bin\lldb.exe</code> manually).</span>
+            <span class="data-ru"><strong>Debuggers:</strong> Убедитесь, что отладчик <code>System LLDB at C:\winlibs_clang\bin\lldb.exe</code> присутствует в разделе <strong>Automatically Managed</strong> (либо добавьте <code>C:\winlibs_clang\bin\lldb.exe</code> вручную).</span>
         </li>
         <li>
             <span class="data-en"><strong>Kits:</strong> Click <strong>Add</strong>:
@@ -398,6 +410,7 @@
                     <li><strong>Debugger:</strong> <code>System LLDB at C:\winlibs_clang\bin\lldb.exe</code></li>
                     <li><strong>Qt version:</strong> The static version registered in step 1</li>
                     <li><strong>CMake Generator:</strong> <code>Ninja</code></li>
+                    <li><strong>Environment (recommended if other MinGW/LLVM/GtkSharp tools exist in system <code>PATH</code>):</strong> Click <strong>Change...</strong> and add <code>PATH=C:\winlibs_clang\bin;${PATH}</code></li>
                 </ul>
                 Click <strong>Make Default</strong> and press <strong>Apply</strong>.
             </span>
@@ -408,6 +421,7 @@
                     <li><strong>Debugger:</strong> <code>System LLDB at C:\winlibs_clang\bin\lldb.exe</code></li>
                     <li><strong>Qt version:</strong> Добавленная статическая версия из шага 1</li>
                     <li><strong>CMake Generator:</strong> <code>Ninja</code></li>
+                    <li><strong>Environment (рекомендуется, если в системной <code>PATH</code> есть другие MinGW/LLVM/GtkSharp):</strong> Нажмите <strong>Change...</strong> и добавьте <code>PATH=C:\winlibs_clang\bin;${PATH}</code></li>
                 </ul>
                 Нажмите <strong>Make Default</strong> и затем <strong>Apply</strong>.
             </span>
@@ -761,10 +775,11 @@ MainWindow::~MainWindow()
 .\dist\win\app.exe</code></pre>
 
         <p class="mt-3">
-            <span class="data-en">Run the scripts sequentially in Command Prompt or PowerShell:</span>
-            <span class="data-ru">Последовательно запустите скрипты в командной строке или PowerShell:</span>
+            <span class="data-en">Run the scripts sequentially in Command Prompt (<code>cmd.exe</code>):</span>
+            <span class="data-ru">Последовательно запустите скрипты в командной строке (<code>cmd.exe</code>):</span>
         </p>
-        <pre><code class="language-bash">config-win.bat
+        <pre><code class="language-bash">set PATH=C:\winlibs_clang\bin;%PATH%
+config-win.bat
 build-win.bat
 run-win.bat</code></pre>
     </section>

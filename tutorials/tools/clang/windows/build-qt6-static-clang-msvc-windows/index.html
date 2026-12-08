@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    Building Static Qt 6 for Desktop OpenGL with Clang (MSVC) &amp; CMake
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container bg-white p-5 shadow-sm rounded mb-5">
+    <header class="mb-5 border-bottom pb-3">
+        <h1 class="fw-bold text-dark">
+            <span class="data-en">Building Static Qt 6 for Desktop OpenGL with Clang (MSVC)</span>
+            <span class="data-ru">Статическая сборка Qt 6 для Desktop OpenGL с Clang (MSVC)</span>
+        </h1>
+    </header>
+
+    <div class="alert alert-info mb-4">
+        <span class="data-en">
+            <strong>Before you begin:</strong> Make sure you have LLVM (<code>clang-cl</code>, <code>lld-link</code>), minimal MSVC Build Tools, Ninja, and CMake installed:
+            <a href="/tutorials/tools/clang/windows/setup-clang-msvc-windows" class="fw-bold">C/C++ Development Environment Setup for Windows (Clang MSVC &amp; CMake)</a>.
+        </span>
+        <span class="data-ru">
+            <strong>Перед началом:</strong> Убедитесь, что у вас установлены LLVM (<code>clang-cl</code>, <code>lld-link</code>), минимальные MSVC Build Tools, Ninja и CMake:
+            <a href="/tutorials/tools/clang/windows/setup-clang-msvc-windows" class="fw-bold">Настройка среды разработки C/C++ для Windows (Clang MSVC и CMake)</a>.
+        </span>
+    </div>
+
+    <div class="alert alert-secondary mb-4">
+        <span class="data-en">
+            <strong>Key Results:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Installation folder: <code>C:\Qt\6.12.1_static_clang_msvc</code> — only <strong>356 MB</strong></li>
+                <li>Clone time: ~2 minutes (shallow clone of <code>qtbase</code> only — ~66 MB download, ~345 MB on disk)</li>
+                <li>Build time: ~14 minutes on an Intel Core i7-7700 with SSD (using <code>-no-pch</code>)</li>
+                <li>Release output: single standalone <code>.exe</code> with <strong>zero external DLL dependencies</strong> (static <code>/MT</code> runtime and fast linking via <code>lld-link</code>)!</li>
+            </ul>
+        </span>
+        <span class="data-ru">
+            <strong>Ключевые результаты:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Папка установки: <code>C:\Qt\6.12.1_static_clang_msvc</code> — всего <strong>356 МБ</strong></li>
+                <li>Время клонирования: ~2 минуты (только <code>qtbase</code> — ~66 МБ загрузка, ~345 МБ на диске)</li>
+                <li>Время сборки: ~14 минут на процессоре Intel Core i7-7700 с SSD (с флагом <code>-no-pch</code>)</li>
+                <li>Релизный бинарник: единый автономный <code>.exe</code> <strong>без каких-либо внешних DLL</strong> (статический рантайм <code>/MT</code> и быстрая линковка через <code>lld-link</code>)!</li>
+            </ul>
+        </span>
+    </div>
+
+    <!-- Prerequisites -->
+    <h3 class="category-header">
+        <span class="data-en">1. Prerequisites</span>
+        <span class="data-ru">1. Необходимые инструменты</span>
+    </h3>
+    <ul>
+        <li>
+            <span class="data-en"><strong>Clang (<code>clang-cl</code>, <code>lld-link</code>, <code>lldb</code>), MSVC Build Tools, Ninja &amp; CMake:</strong> Installed via <a href="/tutorials/tools/clang/windows/setup-clang-msvc-windows">C/C++ Development Environment Setup for Windows (Clang MSVC &amp; CMake)</a>.</span>
+            <span class="data-ru"><strong>Clang (<code>clang-cl</code>, <code>lld-link</code>, <code>lldb</code>), MSVC Build Tools, Ninja и CMake:</strong> Установлены по руководству <a href="/tutorials/tools/clang/windows/setup-clang-msvc-windows">Настройка среды разработки C/C++ для Windows (Clang MSVC и CMake)</a>.</span>
+        </li>
+        <li>
+            <span class="data-en"><strong>Git:</strong> Download and install <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener noreferrer">Git for Windows</a> (default installation options automatically add <code>git</code> to <code>PATH</code>).</span>
+            <span class="data-ru"><strong>Git:</strong> Скачайте и установите <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener noreferrer">Git for Windows</a> (при настройках по умолчанию команда <code>git</code> автоматически добавляется в <code>PATH</code>).</span>
+        </li>
+        <li>
+            <span class="data-en"><strong>Qt Creator (IDE — used later in Steps 5–6):</strong> Open <a href="https://github.com/qt-creator/qt-creator/releases" target="_blank" rel="noopener noreferrer">Qt Creator GitHub Releases</a>, <strong>scroll down to the Assets section</strong> (do not click the <code>download.qt.io</code> link at the top of the release notes), download <code>qtcreator-windows-x64-msvc-*.msi</code> (or the <code>.7z</code> archive for a portable version), and <strong>run the installer</strong>. <em>(Optional if you prefer VS Code, CLion, or CLI scripts.)</em></span>
+            <span class="data-ru"><strong>Qt Creator (среда разработки IDE — понадобится на шагах 5–6):</strong> Откройте страницу <a href="https://github.com/qt-creator/qt-creator/releases" target="_blank" rel="noopener noreferrer">GitHub релизов Qt Creator</a>, <strong>прокрутите вниз до раздела Assets</strong> (не переходите по ссылке <code>download.qt.io</code> в верхней части описания), скачайте <code>qtcreator-windows-x64-msvc-*.msi</code> (либо архив <code>.7z</code> для портативной версии) и <strong>запустите установщик</strong>. <em>(Установка необязательна, если вы используете VS Code, CLion или только консоль.)</em></span>
+        </li>
+    </ul>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">Open <strong>x64 Native Tools Command Prompt for VS</strong> from the Start Menu (<strong>not</strong> the plain "Developer Command Prompt for VS", which defaults to 32-bit <code>x86</code>). Verify that the banner says <code>Environment initialized for: 'x64'</code> and check that all required tools resolve (including <code>...\x64\rc.exe</code>). Keep using this same window for steps 2–4:</span>
+        <span class="data-ru">Откройте <strong>x64 Native Tools Command Prompt for VS</strong> из меню «Пуск» (<strong>не</strong> обычный «Developer Command Prompt for VS», который по умолчанию включает 32-битный режим <code>x86</code>). Убедитесь, что вверху написано <code>Environment initialized for: 'x64'</code>, и проверьте доступность всех инструментов (включая <code>...\x64\rc.exe</code>). Все команды в шагах 2–4 выполняйте в этом же окне:</span>
+    </p>
+    <pre><code class="language-bash">where.exe git clang-cl lld-link rc ninja cmake</code></pre>
+
+    <!-- Step 2 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">2. Clone Only qtbase</span>
+        <span class="data-ru">2. Клонирование только модуля qtbase</span>
+    </h3>
+    <p>
+        <span class="data-en">Because you only need <strong>Desktop OpenGL</strong>, <strong>QWindow</strong>, and <strong>QtWidgets</strong>, you do not need the full umbrella Qt repository or Perl. Everything you need is inside <code>qtbase</code>:</span>
+        <span class="data-ru">Так как для работы нужны только <strong>Desktop OpenGL</strong>, <strong>QWindow</strong> и <strong>QtWidgets</strong>, вам не требуется клонировать весь репозиторий Qt или устанавливать Perl. Всё необходимое уже находится внутри <code>qtbase</code>:</span>
+    </p>
+
+    <p class="mb-1">
+        <span class="data-en">1. Create an empty folder for the Qt source code:</span>
+        <span class="data-ru">1. Создайте пустую папку для исходного кода Qt:</span>
+    </p>
+    <pre><code class="language-bash">mkdir C:\QtSource</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">2. Switch into the new source folder:</span>
+        <span class="data-ru">2. Перейдите в созданную папку:</span>
+    </p>
+    <pre><code class="language-bash">cd C:\QtSource</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">3. Download only the <code>qtbase</code> repository for Qt 6.12.1 without full git history (~66 MB download, ~345 MB on disk):</span>
+        <span class="data-ru">3. Скачайте только репозиторий <code>qtbase</code> версии Qt 6.12.1 без полной истории коммитов (~66 МБ загрузка, ~345 МБ на диске):</span>
+    </p>
+    <pre><code class="language-bash">git clone --depth 1 -b v6.12.1 https://code.qt.io/qt/qtbase.git</code></pre>
+
+    <!-- Step 3 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">3. Patch Missing Header for -no-pch &amp; Configure</span>
+        <span class="data-ru">3. Исправление заголовка для -no-pch и конфигурация</span>
+    </h3>
+    <p class="mb-1">
+        <span class="data-en">1. Passing <code>-no-pch</code> avoids precompiled-header overhead, and in Qt 6.12.1 <code>qthread_win.cpp</code> is missing an explicit <code>#include &lt;qspan.h&gt;</code> when PCH is disabled. Patch that file from the same terminal first:</span>
+        <span class="data-ru">1. Использование флага <code>-no-pch</code> избавляет от лишних проблем с предкомпилированными заголовками, однако в Qt 6.12.1 при отключённом PCH в файле <code>qthread_win.cpp</code> не хватает явного <code>#include &lt;qspan.h&gt;</code>. Сначала исправьте этот файл прямо из текущего окна терминала:</span>
+    </p>
+    <pre><code class="language-bash">powershell -NoProfile -Command "$p='C:\QtSource\qtbase\src\corelib\thread\qthread_win.cpp'; $c=Get-Content $p; if (-not ($c -match 'qspan\.h')) { $i=($c | Select-String '^#include' | Select-Object -First 1).LineNumber; ($c[0..($i-1)] + '#include &lt;qspan.h&gt;' + $c[$i..($c.Length-1)]) | Set-Content $p }"</code></pre>
+
+    <p class="mt-4 mb-1">
+        <span class="data-en">2. Create a dedicated empty folder for temporary build files and switch into it (make sure your terminal prompt shows <code>C:\QtBuild&gt;</code>):</span>
+        <span class="data-ru">2. Создайте отдельную пустую папку для временных файлов сборки и перейдите в неё (убедитесь, что строка приглашения показывает <code>C:\QtBuild&gt;</code>):</span>
+    </p>
+    <pre><code class="language-bash">mkdir C:\QtBuild
+cd C:\QtBuild</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">3. Run the existing <code>configure.bat</code> script (it is already inside <code>C:\QtSource\qtbase\</code> from <code>git clone</code>). The <code>-static -static-runtime</code> flags link both Qt and the C/C++ runtime (<code>/MT</code>) statically into your final <code>.exe</code>, while <code>-platform win32-clang-msvc</code> and <code>-DCMAKE_LINKER_TYPE=LLD</code> select <code>clang-cl</code> and <code>lld-link</code>:</span>
+        <span class="data-ru">3. Запустите готовый скрипт <code>configure.bat</code> (он уже находится в папке <code>C:\QtSource\qtbase\</code> после <code>git clone</code>). Флаги <code>-static -static-runtime</code> статически вшивают и Qt, и рантайм C/C++ (<code>/MT</code>) в итоговый <code>.exe</code>, а <code>-platform win32-clang-msvc</code> и <code>-DCMAKE_LINKER_TYPE=LLD</code> выбирают <code>clang-cl</code> и <code>lld-link</code>:</span>
+    </p>
+    <pre><code class="language-bash">C:\QtSource\qtbase\configure.bat ^
+  -static ^
+  -static-runtime ^
+  -release ^
+  -no-pch ^
+  -prefix C:\Qt\6.12.1_static_clang_msvc ^
+  -platform win32-clang-msvc ^
+  -opengl desktop ^
+  -nomake examples ^
+  -nomake tests ^
+  -- -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl -DCMAKE_LINKER_TYPE=LLD</code></pre>
+
+    <div class="alert alert-warning mt-3">
+        <span class="data-en"><strong>Troubleshooting:</strong> If <code>configure.bat</code> ever fails (for example, if you ran it in the wrong terminal without <code>x64</code> MSVC initialized), always delete the failed cache before retrying: <code>cd C:\ &amp;&amp; rmdir /s /q C:\QtBuild &amp;&amp; mkdir C:\QtBuild &amp;&amp; cd C:\QtBuild</code>.</span>
+        <span class="data-ru"><strong>Устранение проблем:</strong> Если <code>configure.bat</code> завершился с ошибкой (например, если вы запустили его не в <code>x64 Native Tools Command Prompt</code>), обязательно удалите повреждённый кэш перед повторной попыткой: <code>cd C:\ &amp;&amp; rmdir /s /q C:\QtBuild &amp;&amp; mkdir C:\QtBuild &amp;&amp; cd C:\QtBuild</code>.</span>
+    </div>
+
+    <!-- Step 4 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">4. Compile and Install</span>
+        <span class="data-ru">4. Компиляция и установка</span>
+    </h3>
+    <p class="mb-1">
+        <span class="data-en">1. Compile Qt using all available CPU threads (takes ~14 minutes on an Intel Core i7-7700 with SSD):</span>
+        <span class="data-ru">1. Скомпилируйте Qt на всех доступных потоках процессора (занимает ~14 минут на Intel Core i7-7700 с SSD):</span>
+    </p>
+    <pre><code class="language-bash">ninja</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">2. Install the compiled static Qt libraries, headers, and tools into <code>C:\Qt\6.12.1_static_clang_msvc</code>:</span>
+        <span class="data-ru">2. Установите скомпилированные статические библиотеки, заголовочные файлы и утилиты Qt в папку <code>C:\Qt\6.12.1_static_clang_msvc</code>:</span>
+    </p>
+    <pre><code class="language-bash">ninja install</code></pre>
+
+    <div class="alert alert-info mt-3">
+        <span class="data-en">After <code>ninja install</code> completes, you can safely delete <code>C:\QtBuild</code> and <code>C:\QtSource</code> to free up SSD space.</span>
+        <span class="data-ru">После завершения <code>ninja install</code> вы можете безопасно удалить папки <code>C:\QtBuild</code> и <code>C:\QtSource</code> для освобождения места на диске.</span>
+    </div>
+
+    <!-- Step 5 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">5. Register Kit in Qt Creator</span>
+        <span class="data-ru">5. Настройка Kit в Qt Creator</span>
+    </h3>
+    <p>
+        <span class="data-en">Open Qt Creator and navigate to <strong>Edit &gt; Preferences &gt; Kits</strong>:</span>
+        <span class="data-ru">Откройте Qt Creator и перейдите в <strong>Edit &gt; Preferences &gt; Kits</strong>:</span>
+    </p>
+    <ol>
+        <li>
+            <span class="data-en"><strong>Qt Versions:</strong> Click <strong>Add</strong> and select <code>C:\Qt\6.12.1_static_clang_msvc\bin\qmake.exe</code>.</span>
+            <span class="data-ru"><strong>Qt Versions:</strong> Нажмите <strong>Add</strong> и укажите <code>C:\Qt\6.12.1_static_clang_msvc\bin\qmake.exe</code>.</span>
+        </li>
+        <li>
+            <span class="data-en"><strong>Compilers:</strong> Verify <code>Default LLVM 64 bit based on MSVC2026</code> (Language: <code>C/C++</code>) is listed under <strong>Automatically Managed</strong> (click <strong>Re-detect</strong> if you installed Build Tools while Qt Creator was open).</span>
+            <span class="data-ru"><strong>Compilers:</strong> Убедитесь, что компилятор <code>Default LLVM 64 bit based on MSVC2026</code> (Language: <code>C/C++</code>) присутствует в разделе <strong>Automatically Managed</strong> (нажмите <strong>Re-detect</strong>, если вы ставили Build Tools при открытом Qt Creator).</span>
+        </li>
+        <li>
+            <span class="data-en"><strong>Debuggers:</strong> Verify <code>System LLDB at C:\Program Files\LLVM\bin\lldb.exe</code> is listed under <strong>Automatically Managed</strong>.</span>
+            <span class="data-ru"><strong>Debuggers:</strong> Убедитесь, что отладчик <code>System LLDB at C:\Program Files\LLVM\bin\lldb.exe</code> присутствует в разделе <strong>Automatically Managed</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en"><strong>Kits:</strong> Click <strong>Add</strong>:
+                <ul>
+                    <li><strong>Name:</strong> <code>Qt 6.12.1 Static (Clang-CL MSVC)</code></li>
+                    <li><strong>Compiler C/C++:</strong> <code>Default LLVM 64 bit based on MSVC2026</code></li>
+                    <li><strong>Debugger:</strong> <code>System LLDB at C:\Program Files\LLVM\bin\lldb.exe</code></li>
+                    <li><strong>Sysroot:</strong> Leave empty</li>
+                    <li><strong>Qt version:</strong> The static version registered in step 1 (<code>Qt 6.12.1 (6.12.1_static_clang_msvc)</code>)</li>
+                    <li><strong>CMake Generator:</strong> <code>Ninja</code></li>
+                </ul>
+                Click <strong>Make Default</strong> and press <strong>Apply</strong>.
+            </span>
+            <span class="data-ru"><strong>Kits:</strong> Нажмите <strong>Add</strong>:
+                <ul>
+                    <li><strong>Name:</strong> <code>Qt 6.12.1 Static (Clang-CL MSVC)</code></li>
+                    <li><strong>Compiler C/C++:</strong> <code>Default LLVM 64 bit based on MSVC2026</code></li>
+                    <li><strong>Debugger:</strong> <code>System LLDB at C:\Program Files\LLVM\bin\lldb.exe</code></li>
+                    <li><strong>Sysroot:</strong> Оставьте пустым</li>
+                    <li><strong>Qt version:</strong> Добавленная статическая версия из шага 1 (<code>Qt 6.12.1 (6.12.1_static_clang_msvc)</code>)</li>
+                    <li><strong>CMake Generator:</strong> <code>Ninja</code></li>
+                </ul>
+                Нажмите <strong>Make Default</strong> и затем <strong>Apply</strong>.
+            </span>
+        </li>
+    </ol>
+
+    <div class="alert alert-info mt-3">
+        <span class="data-en"><strong>Note:</strong> A yellow warning icon on the Kit saying <em>"The ABI of the selected debugger does not match the toolchain ABI"</em> is harmless—LLVM's <code>lldb.exe</code> reports an <code>msys</code> ABI tag to Qt Creator, while building and running work normally.</span>
+        <span class="data-ru"><strong>Примечание:</strong> Жёлтый значок предупреждения у Kit с текстом <em>«The ABI of the selected debugger does not match the toolchain ABI»</em> безвреден — <code>lldb.exe</code> из LLVM сообщает Qt Creator метаданные с тегом <code>msys</code>, но сборка и запуск работают штатно.</span>
+    </div>
+
+    <!-- Step 6: Project Configuration & Testing -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">6. Project Setup &amp; Testing in Qt Creator</span>
+        <span class="data-ru">6. Создание и запуск проекта в Qt Creator</span>
+    </h3>
+
+    <h4 class="mt-4 fw-bold text-secondary">
+        <span class="data-en">Option A: Open the Ready-to-Run GitHub Project</span>
+        <span class="data-ru">Вариант А: Открыть готовый проект с GitHub</span>
+    </h4>
+    <p>
+        <span class="data-en">
+            Clone the repository from GitHub:
+            <a href="https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-msvc-windows" target="_blank" rel="noopener noreferrer" class="fw-bold">github.com/ivan-enzhaev/opengl-triangle-qt6-clang-msvc-windows</a>
+        </span>
+        <span class="data-ru">
+            Клонируйте репозиторий с GitHub:
+            <a href="https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-msvc-windows" target="_blank" rel="noopener noreferrer" class="fw-bold">github.com/ivan-enzhaev/opengl-triangle-qt6-clang-msvc-windows</a>
+        </span>
+    </p>
+    <pre><code class="language-bash">git clone https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-msvc-windows.git</code></pre>
+    <p>
+        <span class="data-en">In Qt Creator, click <strong>File &gt; Open File or Project...</strong> (<code>Ctrl+O</code>) and select <code>CMakeLists.txt</code>. In <strong>Configure Project</strong>, select <strong><code>Qt 6.12.1 Static (Clang-CL MSVC)</code></strong>, <strong>uncheck <code>Debug</code></strong>, check <strong><code>Release</code></strong> (and optionally check <strong><code>RelWithDebInfo</code></strong> if you want debugger breakpoints), and click <strong>Configure Project</strong>.</span>
+        <span class="data-ru">В Qt Creator нажмите <strong>File &gt; Open File or Project...</strong> (<code>Ctrl+O</code>) и выберите <code>CMakeLists.txt</code>. На экране <strong>Configure Project</strong> выберите <strong><code>Qt 6.12.1 Static (Clang-CL MSVC)</code></strong>, <strong>снимите галочку с <code>Debug</code></strong>, отметьте <strong><code>Release</code></strong> (и при желании <strong><code>RelWithDebInfo</code></strong> для отладки с точками останова) и нажмите <strong>Configure Project</strong>.</span>
+    </p>
+
+    <h4 class="mt-4 fw-bold text-secondary">
+        <span class="data-en">Option B: Create a New Project from Scratch</span>
+        <span class="data-ru">Вариант Б: Создать новый проект с нуля</span>
+    </h4>
+    <ol>
+        <li>
+            <span class="data-en">In Qt Creator, go to <strong>File &gt; New Project...</strong>, choose <strong>Application (Qt) &gt; Qt Widgets Application</strong>, and click <strong>Choose...</strong>.</span>
+            <span class="data-ru">В Qt Creator выберите <strong>File &gt; New Project...</strong>, затем <strong>Application (Qt) &gt; Qt Widgets Application</strong> и нажмите <strong>Choose...</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">Name the project <code>opengl-triangle-qt6-clang-msvc-windows</code> and click <strong>Next</strong>.</span>
+            <span class="data-ru">Назовите проект <code>opengl-triangle-qt6-clang-msvc-windows</code> и нажмите <strong>Next</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">Select <strong>CMake</strong> as the Build System and click <strong>Next</strong>.</span>
+            <span class="data-ru">Выберите <strong>CMake</strong> в качестве системы сборки и нажмите <strong>Next</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">Uncheck <strong>Generate form</strong> (or delete <code>mainwindow.ui</code> after creation if generated) and click <strong>Next</strong>.</span>
+            <span class="data-ru">Снимите галочку с <strong>Generate form</strong> (или удалите <code>mainwindow.ui</code> после создания, если файл был создан) и нажмите <strong>Next</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">On the <strong>Translation</strong> step, leave <strong>Language</strong> set to <code>&lt;none&gt;</code> and click <strong>Next</strong>.</span>
+            <span class="data-ru">На шаге <strong>Translation</strong> оставьте <strong>Language</strong> в значении <code>&lt;none&gt;</code> и нажмите <strong>Next</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">
+                In <strong>Kit Selection</strong>, select <strong><code>Qt 6.12.1 Static (Clang-CL MSVC)</code></strong>.
+                <br>
+                <strong>Important:</strong> Only <code>Debug</code> is checked by default, which will fail to link against a <code>-release</code>-only MSVC Qt build (<code>_ITERATOR_DEBUG_LEVEL</code> mismatch). Click <strong>Details</strong>, <strong>uncheck <code>Debug</code></strong>, check <strong><code>Release</code></strong> (and optionally <strong><code>RelWithDebInfo</code></strong> if you want debugger breakpoints), then click <strong>Next &gt; Finish</strong>.
+            </span>
+            <span class="data-ru">
+                На шаге <strong>Kit Selection</strong> выберите <strong><code>Qt 6.12.1 Static (Clang-CL MSVC)</code></strong>.
+                <br>
+                <strong>Важно:</strong> По умолчанию отмечен только <code>Debug</code> — он не слинкуется с Qt, собранным только с флагом <code>-release</code> (конфликт <code>_ITERATOR_DEBUG_LEVEL</code>). Нажмите <strong>Details</strong>, <strong>снимите галочку с <code>Debug</code></strong>, отметьте <strong><code>Release</code></strong> (и при желании <strong><code>RelWithDebInfo</code></strong> для отладки с точками останова), затем нажмите <strong>Next &gt; Finish</strong>.
+            </span>
+        </li>
+        <li>
+            <span class="data-en">
+                Open the project folder in File Explorer, create a <code>src</code> subfolder, and move <code>main.cpp</code>, <code>mainwindow.h</code>, and <code>mainwindow.cpp</code> into <code>src/</code> <strong>before</strong> editing <code>CMakeLists.txt</code>. Then replace the contents of <code>CMakeLists.txt</code>, <code>src/main.cpp</code>, <code>src/mainwindow.h</code>, and <code>src/mainwindow.cpp</code> with the code below (if CMake ran before you moved the files, click <strong>Build &gt; Run CMake</strong>).
+            </span>
+            <span class="data-ru">
+                Откройте папку проекта в Проводнике, создайте подпапку <code>src</code> и переместите <code>main.cpp</code>, <code>mainwindow.h</code> и <code>mainwindow.cpp</code> в <code>src/</code> <strong>до</strong> редактирования <code>CMakeLists.txt</code>. Затем замените содержимое <code>CMakeLists.txt</code>, <code>src/main.cpp</code>, <code>src/mainwindow.h</code> и <code>src/mainwindow.cpp</code> на код ниже (если CMake запустился раньше перемещения файлов, нажмите <strong>Build &gt; Run CMake</strong>).
+            </span>
+        </li>
+        <li>
+            <span class="data-en">Make sure the active build configuration is set to <strong>Release</strong> (bottom-left monitor icon or <code>Ctrl+T</code>) and press <strong>Ctrl+R</strong> to build and run!</span>
+            <span class="data-ru">Убедитесь, что выбрана конфигурация сборки <strong>Release</strong> (значок монитора в левом нижнем углу или <code>Ctrl+T</code>), и нажмите <strong>Ctrl+R</strong> для сборки и запуска!</span>
+        </li>
+    </ol>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>CMakeLists.txt</code></h5>
+    <pre><code class="language-cmake">cmake_minimum_required(VERSION 3.29)
+
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Release") # "Release" or "RelWithDebInfo"
+endif()
+
+project(opengl-triangle-qt6-clang-msvc-windows LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$&lt;$&lt;CONFIG:Debug&gt;:Debug&gt;")
+
+set(QT_PATH "C:/Qt/6.12.1_static_clang_msvc")
+list(APPEND CMAKE_PREFIX_PATH "${QT_PATH}")
+
+find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets)
+
+set(APP_TARGET app)
+
+set(PROJECT_SOURCES
+    src/main.cpp
+    src/mainwindow.h
+    src/mainwindow.cpp
+)
+
+qt_add_executable(${APP_TARGET} ${PROJECT_SOURCES})
+
+set_target_properties(${APP_TARGET} PROPERTIES
+    AUTOMOC ON
+    LINKER_TYPE LLD
+    WIN32_EXECUTABLE $&lt;CONFIG:Release&gt;
+)
+
+target_include_directories(${APP_TARGET} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_link_libraries(${APP_TARGET} PRIVATE
+    Qt6::Widgets
+    Qt6::OpenGLWidgets
+    opengl32
+)</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>src/main.cpp</code></h5>
+    <pre><code class="language-cpp">#include "mainwindow.h"
+
+#include &lt;QApplication&gt;
+#include &lt;QSurfaceFormat&gt;
+
+int main(int argc, char *argv[])
+{
+    QSurfaceFormat format;
+    format.setVersion(3, 3);
+    format.setProfile(QSurfaceFormat::CoreProfile);
+    format.setDepthBufferSize(24);
+    QSurfaceFormat::setDefaultFormat(format);
+
+    QApplication a(argc, argv);
+    MainWindow w;
+    w.show();
+    return a.exec();
+}</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>src/mainwindow.h</code></h5>
+    <pre><code class="language-cpp">#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
+#include &lt;QMainWindow&gt;
+#include &lt;QOpenGLFunctions_3_3_Core&gt;
+#include &lt;QOpenGLWidget&gt;
+
+class GLWidget : public QOpenGLWidget, protected QOpenGLFunctions_3_3_Core
+{
+    Q_OBJECT
+public:
+    explicit GLWidget(QWidget *parent = nullptr);
+    ~GLWidget() override;
+
+protected:
+    void initializeGL() override;
+    void resizeGL(int w, int h) override;
+    void paintGL() override;
+
+private:
+    GLuint m_shaderProgram = 0;
+    GLuint m_vao = 0;
+    GLuint m_vbo = 0;
+};
+
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT
+
+public:
+    MainWindow(QWidget *parent = nullptr);
+    ~MainWindow();
+
+private:
+    GLWidget *m_glWidget = nullptr;
+};
+
+#endif // MAINWINDOW_H</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>src/mainwindow.cpp</code></h5>
+    <pre><code class="language-cpp">#include "mainwindow.h"
+
+static const char *vertexShaderSource = R"(#version 330 core
+layout (location = 0) in vec3 aPos;
+layout (location = 1) in vec3 aColor;
+
+out vec3 ourColor;
+
+void main()
+{
+    gl_Position = vec4(aPos, 1.0);
+    ourColor = aColor;
+}
+)";
+
+static const char *fragmentShaderSource = R"(#version 330 core
+in vec3 ourColor;
+out vec4 FragColor;
+
+void main()
+{
+    FragColor = vec4(ourColor, 1.0);
+}
+)";
+
+GLWidget::GLWidget(QWidget *parent)
+    : QOpenGLWidget(parent)
+{
+}
+
+GLWidget::~GLWidget()
+{
+    makeCurrent();
+    if (m_vao)
+        glDeleteVertexArrays(1, &amp;m_vao);
+    if (m_vbo)
+        glDeleteBuffers(1, &amp;m_vbo);
+    if (m_shaderProgram)
+        glDeleteProgram(m_shaderProgram);
+    doneCurrent();
+}
+
+void GLWidget::initializeGL()
+{
+    initializeOpenGLFunctions();
+
+    GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+    glShaderSource(vertexShader, 1, &amp;vertexShaderSource, nullptr);
+    glCompileShader(vertexShader);
+
+    GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+    glShaderSource(fragmentShader, 1, &amp;fragmentShaderSource, nullptr);
+    glCompileShader(fragmentShader);
+
+    m_shaderProgram = glCreateProgram();
+    glAttachShader(m_shaderProgram, vertexShader);
+    glAttachShader(m_shaderProgram, fragmentShader);
+    glLinkProgram(m_shaderProgram);
+
+    glDeleteShader(vertexShader);
+    glDeleteShader(fragmentShader);
+
+    float vertices[] = {
+        0.0f, 0.5f, 0.0f, 1.0f, 0.0f, 0.0f,
+        -0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
+        0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f
+    };
+
+    glGenVertexArrays(1, &amp;m_vao);
+    glGenBuffers(1, &amp;m_vbo);
+
+    glBindVertexArray(m_vao);
+
+    glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)0);
+    glEnableVertexAttribArray(0);
+
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+
+    glEnable(GL_DEPTH_TEST);
+}
+
+void GLWidget::resizeGL(int w, int h)
+{
+    glViewport(0, 0, w, h);
+}
+
+void GLWidget::paintGL()
+{
+    glClearColor(0.12f, 0.12f, 0.14f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    glUseProgram(m_shaderProgram);
+    glBindVertexArray(m_vao);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glBindVertexArray(0);
+}
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent)
+{
+    setWindowTitle("Qt 6.12 Static - OpenGL 3.3 Core");
+    resize(400, 300);
+
+    m_glWidget = new GLWidget(this);
+    setCentralWidget(m_glWidget);
+}
+
+MainWindow::~MainWindow()
+{
+}</code></pre>
+
+    <!-- Step 7: Batch Scripts -->
+    <section class="mt-5 mb-4">
+        <h3 class="category-header">
+            <span class="data-en">7. Create Build &amp; Execution Scripts (Optional CLI)</span>
+            <span class="data-ru">7. Создание скриптов сборки и запуска (CLI)</span>
+        </h3>
+
+        <h4 class="h6 fw-bold mt-3 text-primary">Windows (Clang MSVC / Batch Scripts)</h4>
+        <p class="fw-bold mb-1">config-win.bat</p>
+        <pre><code class="language-bash">cmake -G Ninja -S . -B dist/win -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl -DCMAKE_LINKER_TYPE=LLD</code></pre>
+
+        <p class="fw-bold mb-1">build-win.bat</p>
+        <pre><code class="language-bash">cmake --build dist/win</code></pre>
+
+        <p class="fw-bold mb-1">run-win.bat</p>
+        <pre><code class="language-bash">@echo off
+.\dist\win\app.exe</code></pre>
+
+        <p class="mt-3">
+            <span class="data-en">Run the scripts sequentially inside <strong>x64 Native Tools Command Prompt for VS</strong>:</span>
+            <span class="data-ru">Последовательно запустите скрипты в окне <strong>x64 Native Tools Command Prompt for VS</strong>:</span>
+        </p>
+        <pre><code class="language-bash">config-win.bat
+build-win.bat
+run-win.bat</code></pre>
+    </section>
+
+    <!-- License Note -->
+    <div class="alert alert-warning mt-5">
+        <h5 class="fw-bold">
+            <span class="data-en">Important Note on LGPLv3 &amp; Static Linking</span>
+            <span class="data-ru">Важное примечание о лицензии LGPLv3 и статической линковке</span>
+        </h5>
+        <span class="data-en">
+            Don't forget about this: If you distribute a statically built Qt <code>.exe</code> under the free LGPLv3 license, you must choose one of two options:
+            <ol class="mb-0 mt-2">
+                <li><strong>Make your project open source</strong> and share your full source code.</li>
+                <li><strong>Keep your source code private</strong>, but provide your compiled <code>.obj</code> files so users can relink the application with their own Qt library.</li>
+            </ol>
+        </span>
+        <span class="data-ru">
+            Не забывайте об этом: если вы распространяете статически собранный исполняемый файл Qt <code>.exe</code> под бесплатной лицензией LGPLv3, вам необходимо выбрать один из двух вариантов:
+            <ol class="mb-0 mt-2">
+                <li><strong>Сделать проект открытым (Open Source)</strong> и опубликовать весь исходный код.</li>
+                <li><strong>Оставить исходный код закрытым</strong>, но предоставить скомпилированные объектные файлы (<code>.obj</code>), чтобы пользователи могли перелинковать приложение со своей версией Qt.</li>
+            </ol>
+        </span>
+    </div>
+
+    <section class="mt-5 pt-4 border-top text-center">
+        <p class="lead mb-3">
+            <span class="data-en">Complete unified source code and scripts are available on GitHub:</span>
+            <span class="data-ru">Полный единый исходный код и скрипты сборки доступны на GitHub:</span>
+        </p>
+        <a href="https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-msvc-windows" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg px-4 shadow-sm">
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Смотреть на GitHub</span>
+        </a>
+    </section>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-c.min.js"></script>
+            <script src="/libs/prism/1.30.0/components/prism-cpp.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
