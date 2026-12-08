@@ -370,6 +370,24 @@
     </p>
     <pre><code class="language-bash">ninja install</code></pre>
 
+    <p class="mt-3 mb-1">
+        <span class="data-en">3. Copy the WinLibs runtime DLLs into <code>C:\Qt\6.12.1_static_clang\bin\</code> so Qt Creator and tools like <code>qmake.exe</code> and <code>moc.exe</code> never load conflicting DLLs from other software in system <code>PATH</code> (first copy <code>libstdc++-6.dll</code> — keep the quotes because of <code>++</code>):</span>
+        <span class="data-ru">3. Скопируйте рантайм-DLL от WinLibs в папку <code>C:\Qt\6.12.1_static_clang\bin\</code>, чтобы Qt Creator и утилиты вроде <code>qmake.exe</code> и <code>moc.exe</code> не подхватывали чужие DLL от других программ из системной <code>PATH</code> (сначала скопируйте <code>libstdc++-6.dll</code> — кавычки обязательны из-за символов <code>++</code>):</span>
+    </p>
+    <pre><code class="language-bash">copy /Y "C:\winlibs_clang\bin\libstdc++-6.dll" "C:\Qt\6.12.1_static_clang\bin\"</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">4. Copy <code>libgcc_s_seh-1.dll</code>:</span>
+        <span class="data-ru">4. Скопируйте <code>libgcc_s_seh-1.dll</code>:</span>
+    </p>
+    <pre><code class="language-bash">copy /Y "C:\winlibs_clang\bin\libgcc_s_seh-1.dll" "C:\Qt\6.12.1_static_clang\bin\"</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en">5. Copy <code>libwinpthread-1.dll</code>:</span>
+        <span class="data-ru">5. Скопируйте <code>libwinpthread-1.dll</code>:</span>
+    </p>
+    <pre><code class="language-bash">copy /Y "C:\winlibs_clang\bin\libwinpthread-1.dll" "C:\Qt\6.12.1_static_clang\bin\"</code></pre>
+
     <div class="alert alert-info mt-3">
         <span class="data-en">After <code>ninja install</code> completes, you can safely delete <code>C:\QtBuild</code> and <code>C:\QtSource</code> to free up SSD space.</span>
         <span class="data-ru">После завершения <code>ninja install</code> вы можете безопасно удалить папки <code>C:\QtBuild</code> и <code>C:\QtSource</code> для освобождения места на диске.</span>
@@ -394,8 +412,8 @@
             <span class="data-ru"><strong>Qt Versions:</strong> Нажмите <strong>Add</strong> и укажите <code>C:\Qt\6.12.1_static_clang\bin\qmake.exe</code></span>
         </li>
         <li>
-            <span class="data-en"><strong>Compilers:</strong> Verify <code>Clang (x86 64bit at "C:\winlibs_clang\bin\clang.exe")</code> (Language: <code>C/C++</code>) is listed under <strong>Automatically Managed</strong> (if <code>C:\winlibs_clang\bin</code> is not in global <code>PATH</code>, click <strong>Add &gt; Clang &gt; C</strong> / <strong>C++</strong> and select <code>clang.exe</code> / <code>clang++.exe</code> manually).</span>
-            <span class="data-ru"><strong>Compilers:</strong> Убедитесь, что компилятор <code>Clang (x86 64bit at "C:\winlibs_clang\bin\clang.exe")</code> (Language: <code>C/C++</code>) присутствует в разделе <strong>Automatically Managed</strong> (если папка <code>C:\winlibs_clang\bin</code> не добавлена в глобальный <code>PATH</code>, добавьте <code>clang.exe</code> / <code>clang++.exe</code> вручную через <strong>Add &gt; Clang &gt; C</strong> / <strong>C++</strong>).</span>
+            <span class="data-en"><strong>Compilers:</strong> Verify <code>Clang (x86 64bit at "C:\winlibs_clang\bin\clang.exe")</code> (Language: <code>C/C++</code>) is listed under <strong>Automatically Managed</strong> (if <code>C:\winlibs_clang\bin</code> is not in global <code>PATH</code>, click <strong>Add &gt; Clang &gt; C</strong> / <strong>C++</strong> and select <code>clang.exe</code> / <code>clang++.exe</code> manually with ABI <code>x86-windows-msys-pe-64bit</code>).</span>
+            <span class="data-ru"><strong>Compilers:</strong> Убедитесь, что компилятор <code>Clang (x86 64bit at "C:\winlibs_clang\bin\clang.exe")</code> (Language: <code>C/C++</code>) присутствует в разделе <strong>Automatically Managed</strong> (если папка <code>C:\winlibs_clang\bin</code> не добавлена в глобальный <code>PATH</code>, добавьте <code>clang.exe</code> / <code>clang++.exe</code> вручную через <strong>Add &gt; Clang &gt; C</strong> / <strong>C++</strong> с ABI <code>x86-windows-msys-pe-64bit</code>).</span>
         </li>
         <li>
             <span class="data-en"><strong>Debuggers:</strong> Verify <code>System LLDB at C:\winlibs_clang\bin\lldb.exe</code> is listed under <strong>Automatically Managed</strong> (or add <code>C:\winlibs_clang\bin\lldb.exe</code> manually).</span>
