@@ -265,8 +265,8 @@
             <span class="data-ru"><strong>Git:</strong> Скачайте и установите <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener noreferrer">Git for Windows</a> (при настройках по умолчанию команда <code>git</code> автоматически добавляется в <code>PATH</code>).</span>
         </li>
         <li>
-            <span class="data-en"><strong>Qt Creator (IDE — used later in Steps 5–6):</strong> Open <a href="https://github.com/qt-creator/qt-creator/releases" target="_blank" rel="noopener noreferrer">Qt Creator GitHub Releases</a>, <strong>scroll down to the Assets section</strong> (do not click the <code>download.qt.io</code> link at the top of the release notes), download <code>qtcreator-windows-x64-msvc-*.msi</code> (for example, <code>qtcreator-windows-x64-msvc-21.0.0.msi</code>, or the <code>.7z</code> archive for a portable version), and <strong>run the installer</strong>. <em>(Note: <code>msvc</code> in the filename only means how the IDE itself was compiled—it works fine with your Clang/WinLibs toolchain. Optional if you prefer VS Code, CLion, or CLI scripts.)</em></span>
-            <span class="data-ru"><strong>Qt Creator (среда разработки IDE — понадобится на шагах 5–6):</strong> Откройте страницу <a href="https://github.com/qt-creator/qt-creator/releases" target="_blank" rel="noopener noreferrer">GitHub релизов Qt Creator</a>, <strong>прокрутите вниз до раздела Assets</strong> (не переходите по ссылке <code>download.qt.io</code> в верхней части описания), скачайте <code>qtcreator-windows-x64-msvc-*.msi</code> (например, <code>qtcreator-windows-x64-msvc-21.0.0.msi</code>, либо архив <code>.7z</code> для портативной версии) и <strong>запустите установщик</strong>. <em>(Примечание: слово <code>msvc</code> в имени файла означает лишь то, чем собрана сама IDE — она без проблем работает с вашим компилятором Clang/WinLibs. Установка необязательна, если вы используете VS Code, CLion или только консоль.)</em></span>
+            <span class="data-en"><strong>Qt Creator (IDE — used later in Steps 5–6):</strong> Open <a href="https://github.com/qt-creator/qt-creator/releases" target="_blank" rel="noopener noreferrer">Qt Creator GitHub Releases</a>, <strong>scroll down to the Assets section</strong> (do not click the <code>download.qt.io</code> link at the top of the release notes), download <code>qtcreator-windows-x64-msvc-*.msi</code> (for example, <code>qtcreator-windows-x64-msvc-21.0.0.msi</code>, or the <code>.7z</code> archive for a portable version), and <strong>run the installer</strong>. <em>(Note: <code>msvc</code> in the filename only means how the IDE itself was compiled—it works fine with your Clang/WinLibs toolchain.)</em></span>
+            <span class="data-ru"><strong>Qt Creator (среда разработки IDE — понадобится на шагах 5–6):</strong> Откройте страницу <a href="https://github.com/qt-creator/qt-creator/releases" target="_blank" rel="noopener noreferrer">GitHub релизов Qt Creator</a>, <strong>прокрутите вниз до раздела Assets</strong> (не переходите по ссылке <code>download.qt.io</code> в верхней части описания), скачайте <code>qtcreator-windows-x64-msvc-*.msi</code> (например, <code>qtcreator-windows-x64-msvc-21.0.0.msi</code>, либо архив <code>.7z</code> для портативной версии) и <strong>запустите установщик</strong>. <em>(Примечание: слово <code>msvc</code> в имени файла означает лишь то, чем собрана сама IDE — она без проблем работает с вашим компилятором Clang/WinLibs.)</em></span>
         </li>
     </ul>
 
@@ -457,19 +457,33 @@
     </h4>
     <p>
         <span class="data-en">
-            Clone the repository from GitHub:
-            <a href="https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-desktop" target="_blank" rel="noopener noreferrer" class="fw-bold">github.com/ivan-enzhaev/opengl-triangle-qt6-clang-desktop</a>
+            1. Clone the repository from GitHub:
+            <a href="https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-winlibs-windows" target="_blank" rel="noopener noreferrer" class="fw-bold">github.com/ivan-enzhaev/opengl-triangle-qt6-clang-winlibs-windows</a>
         </span>
         <span class="data-ru">
-            Клонируйте репозиторий с GitHub:
-            <a href="https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-desktop" target="_blank" rel="noopener noreferrer" class="fw-bold">github.com/ivan-enzhaev/opengl-triangle-qt6-clang-desktop</a>
+            1. Клонируйте репозиторий с GitHub:
+            <a href="https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-winlibs-windows" target="_blank" rel="noopener noreferrer" class="fw-bold">github.com/ivan-enzhaev/opengl-triangle-qt6-clang-winlibs-windows</a>
         </span>
     </p>
-    <pre><code class="language-bash">git clone https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-desktop.git</code></pre>
-    <p>
-        <span class="data-en">In Qt Creator, click <strong>File &gt; Open File or Project...</strong> (<code>Ctrl+O</code>) and select <code>CMakeLists.txt</code>. In <strong>Configure Project</strong>, select <strong><code>Qt 6.12.1 Static (Clang WinLibs)</code></strong>, check both <code>Debug</code> and <strong><code>Release</code></strong>, and click <strong>Configure Project</strong>.</span>
-        <span class="data-ru">В Qt Creator нажмите <strong>File &gt; Open File or Project...</strong> (<code>Ctrl+O</code>) и выберите <code>CMakeLists.txt</code>. На экране <strong>Configure Project</strong> выберите <strong><code>Qt 6.12.1 Static (Clang WinLibs)</code></strong>, отметьте <code>Debug</code> и <strong><code>Release</code></strong> и нажмите <strong>Configure Project</strong>.</span>
-    </p>
+    <pre><code class="language-bash">git clone https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-winlibs-windows.git</code></pre>
+    <ol start="2">
+        <li>
+            <span class="data-en">In Qt Creator, click <strong>File &gt; Open File or Project...</strong> (<code>Ctrl+O</code>) and select <code>CMakeLists.txt</code> inside the cloned folder.</span>
+            <span class="data-ru">В Qt Creator нажмите <strong>File &gt; Open File or Project...</strong> (<code>Ctrl+O</code>) и выберите файл <code>CMakeLists.txt</code> внутри скачанной папки.</span>
+        </li>
+        <li>
+            <span class="data-en">On the <strong>Configure Project</strong> screen, select <strong><code>Qt 6.12.1 Static (Clang WinLibs)</code></strong>, check both <code>Debug</code> and <strong><code>Release</code></strong>, and click <strong>Configure Project</strong>.</span>
+            <span class="data-ru">На экране <strong>Configure Project</strong> выберите <strong><code>Qt 6.12.1 Static (Clang WinLibs)</code></strong>, отметьте <code>Debug</code> и <strong><code>Release</code></strong> и нажмите <strong>Configure Project</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">In the bottom-left sidebar of Qt Creator, click the <strong>computer monitor icon</strong> (Kit / Build selector right above the green Play button, or press <code>Ctrl+T</code>) and select <strong>Release</strong>.</span>
+            <span class="data-ru">На левой панели Qt Creator в самом низу нажмите на <strong>значок компьютерного монитора</strong> (переключатель Kit и режима сборки прямо над зелёной кнопкой запуска, либо нажмите <code>Ctrl+T</code>) и выберите <strong>Release</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">Click the green <strong>Play (Run) triangle button</strong> in the bottom-left corner (or press <code>Ctrl+R</code>) to compile and launch the OpenGL window. Once built, your standalone <code>app.exe</code> (~23 MB) is saved inside the Release subfolder under <code>build\</code> in your project folder — it runs on any Windows PC without external DLLs.</span>
+            <span class="data-ru">Нажмите на зелёную кнопку с треугольником <strong>Run</strong> в левом нижнем углу (или нажмите <code>Ctrl+R</code>), чтобы скомпилировать и запустить окно OpenGL. Готовый автономный файл <code>app.exe</code> (~23 МБ) появится в подпапке Release внутри <code>build\</code> в папке проекта — его можно запускать на любом ПК с Windows без каких-либо внешних DLL.</span>
+        </li>
+    </ol>
 
     <h4 class="mt-4 fw-bold text-secondary">
         <span class="data-en">Option B: Create a New Project from Scratch</span>
@@ -481,8 +495,8 @@
             <span class="data-ru">В Qt Creator выберите <strong>File &gt; New Project...</strong>, затем <strong>Application (Qt) &gt; Qt Widgets Application</strong> и нажмите <strong>Choose...</strong>.</span>
         </li>
         <li>
-            <span class="data-en">Name the project <code>opengl-triangle-qt6-clang-desktop</code> and click <strong>Next</strong>.</span>
-            <span class="data-ru">Назовите проект <code>opengl-triangle-qt6-clang-desktop</code> и нажмите <strong>Next</strong>.</span>
+            <span class="data-en">Name the project <code>opengl-triangle-qt6-clang-winlibs-windows</code> and click <strong>Next</strong>.</span>
+            <span class="data-ru">Назовите проект <code>opengl-triangle-qt6-clang-winlibs-windows</code> и нажмите <strong>Next</strong>.</span>
         </li>
         <li>
             <span class="data-en">Select <strong>CMake</strong> as the Build System and click <strong>Next</strong>.</span>
@@ -513,35 +527,20 @@
             </span>
         </li>
         <li>
-            <span class="data-en">Switch the active build configuration to <strong>Release</strong> (bottom-left monitor icon or <code>Ctrl+T</code>) and press <strong>Ctrl+R</strong> to build and run!</span>
-            <span class="data-ru">Переключите конфигурацию сборки на <strong>Release</strong> (значок монитора в левом нижнем углу или <code>Ctrl+T</code>) и нажмите <strong>Ctrl+R</strong> для сборки и запуска!</span>
+            <span class="data-en">Click the <strong>computer monitor icon</strong> in the bottom-left corner of Qt Creator (or press <code>Ctrl+T</code>) and switch the build mode to <strong>Release</strong>. Then click the green <strong>Play (Run) triangle button</strong> below it (or press <code>Ctrl+R</code>) to build and run! Your standalone <code>app.exe</code> (~23 MB) will be created in the Release subfolder inside <code>build\</code>.</span>
+            <span class="data-ru">Нажмите на <strong>значок компьютерного монитора</strong> в левом нижнем углу Qt Creator (или <code>Ctrl+T</code>) и переключите режим сборки на <strong>Release</strong>. Затем нажмите на зелёный треугольник <strong>Run</strong> под ним (или <code>Ctrl+R</code>) для сборки и запуска! Готовый автономный <code>app.exe</code> (~23 МБ) появится в подпапке Release внутри <code>build\</code>.</span>
         </li>
     </ol>
 
     <h5 class="mt-4 fw-bold text-dark"><code>CMakeLists.txt</code></h5>
     <pre><code class="language-cmake">cmake_minimum_required(VERSION 3.21)
 
-if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE "Debug") # "Debug" or "Release"
-endif()
-
-project(opengl-triangle-qt6-clang-desktop LANGUAGES CXX)
+project(opengl-triangle-qt6-clang-winlibs-windows LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-if(WIN32)
-    set(QT_PATH "C:/Qt/6.12.1_static_clang")
-else()
-    set(QT_PATH "$ENV{HOME}/libs/qt-6.12.1-static-clang")
-endif()
-
-list(APPEND CMAKE_PREFIX_PATH "${QT_PATH}")
-
 find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets)
-if(UNIX AND NOT APPLE)
-    find_package(Qt6 QUIET COMPONENTS WaylandClient)
-endif()
 
 set(APP_TARGET app)
 
@@ -564,34 +563,21 @@ target_include_directories(${APP_TARGET} PRIVATE
 target_link_libraries(${APP_TARGET} PRIVATE
     Qt6::Widgets
     Qt6::OpenGLWidgets
+    opengl32
 )
 
-if(UNIX AND NOT APPLE)
-    if(TARGET Qt6::WaylandClient)
-        target_link_libraries(${APP_TARGET} PRIVATE Qt6::WaylandClient)
-    endif()
-    if(TARGET Qt6::QWaylandIntegrationPlugin)
-        qt_import_plugins(${APP_TARGET} INCLUDE Qt6::QWaylandIntegrationPlugin)
-    endif()
-endif()
+target_link_options(${APP_TARGET} PRIVATE
+    -fuse-ld=lld
+    -static
+    -static-libgcc
+    -static-libstdc++
+)
 
-if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    target_link_options(${APP_TARGET} PRIVATE -fuse-ld=lld)
-endif()
-
-if(WIN32)
-    target_link_libraries(${APP_TARGET} PRIVATE opengl32)
-    target_link_options(${APP_TARGET} PRIVATE -static -static-libgcc -static-libstdc++)
-    if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-        target_link_options(${APP_TARGET} PRIVATE -mconsole)
-    else()
-        target_link_options(${APP_TARGET} PRIVATE -mwindows)
-    endif()
-endif()
-
-if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_link_options(${APP_TARGET} PRIVATE -mconsole)
+else()
     target_compile_options(${APP_TARGET} PRIVATE -Os)
-    target_link_options(${APP_TARGET} PRIVATE -s)
+    target_link_options(${APP_TARGET} PRIVATE -mwindows -s)
 endif()</code></pre>
 
     <h5 class="mt-4 fw-bold text-dark"><code>src/main.cpp</code></h5>
@@ -773,49 +759,6 @@ MainWindow::~MainWindow()
 {
 }</code></pre>
 
-    <!-- Step 7: Batch Scripts -->
-    <section class="mt-5 mb-4">
-        <h3 class="category-header">
-            <span class="data-en">7. Create Build &amp; Execution Scripts (Optional CLI)</span>
-            <span class="data-ru">7. Создание скриптов сборки и запуска (CLI)</span>
-        </h3>
-
-        <h4 class="h6 fw-bold mt-3 text-primary">Windows (Clang WinLibs / Batch Scripts)</h4>
-        <p class="fw-bold mb-1">config-win.bat</p>
-        <pre><code class="language-bash">cmake -G Ninja -S . -B dist/win -DCMAKE_CXX_COMPILER=clang++</code></pre>
-
-        <p class="fw-bold mb-1">build-win.bat</p>
-        <pre><code class="language-bash">cmake --build dist/win</code></pre>
-
-        <p class="fw-bold mb-1">run-win.bat</p>
-        <pre><code class="language-bash">@echo off
-.\dist\win\app.exe</code></pre>
-
-        <p class="mt-3 mb-1">
-            <span class="data-en">1. Put <code>C:\winlibs_clang\bin</code> at the front of <code>PATH</code> for this Command Prompt (<code>cmd.exe</code>) session:</span>
-            <span class="data-ru">1. Поставьте <code>C:\winlibs_clang\bin</code> в начало <code>PATH</code> для текущей сессии командной строки (<code>cmd.exe</code>):</span>
-        </p>
-        <pre><code class="language-bash">set PATH=C:\winlibs_clang\bin;%PATH%</code></pre>
-
-        <p class="mt-3 mb-1">
-            <span class="data-en">2. Configure the project:</span>
-            <span class="data-ru">2. Сконфигурируйте проект:</span>
-        </p>
-        <pre><code class="language-bash">config-win.bat</code></pre>
-
-        <p class="mt-3 mb-1">
-            <span class="data-en">3. Build the executable:</span>
-            <span class="data-ru">3. Соберите исполняемый файл:</span>
-        </p>
-        <pre><code class="language-bash">build-win.bat</code></pre>
-
-        <p class="mt-3 mb-1">
-            <span class="data-en">4. Run the application:</span>
-            <span class="data-ru">4. Запустите приложение:</span>
-        </p>
-        <pre><code class="language-bash">run-win.bat</code></pre>
-    </section>
-
     <!-- License Note -->
     <div class="alert alert-warning mt-5">
         <h5 class="fw-bold">
@@ -840,10 +783,10 @@ MainWindow::~MainWindow()
 
     <section class="mt-5 pt-4 border-top text-center">
         <p class="lead mb-3">
-            <span class="data-en">Complete unified source code and scripts are available on GitHub:</span>
-            <span class="data-ru">Полный единый исходный код и скрипты сборки доступны на GitHub:</span>
+            <span class="data-en">Complete source code is available on GitHub:</span>
+            <span class="data-ru">Полный исходный код доступен на GitHub:</span>
         </p>
-        <a href="https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-desktop" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg px-4 shadow-sm">
+        <a href="https://github.com/ivan-enzhaev/opengl-triangle-qt6-clang-winlibs-windows" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg px-4 shadow-sm">
             <span class="data-en">View on GitHub</span>
             <span class="data-ru">Смотреть на GitHub</span>
         </a>
