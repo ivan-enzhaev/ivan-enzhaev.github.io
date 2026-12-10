@@ -338,10 +338,10 @@ endif()</code></pre>
   <h3 class="h5 mt-3"><code>CMakePresets.json</code></h3>
   <p>
     <span class="data-en">
-      Each preset writes to its own build directory (<code>dist/win/debug</code> and <code>dist/win/release</code>) so Debug and Release caches never overwrite each other.
+      Each preset writes to its own build directory (<code>dist/win/debug</code> and <code>dist/win/release</code>) so Debug and Release caches never overwrite each other. It also prepends <code>C:\winlibs_clang\bin</code> to <code>PATH</code> so CMake always selects WinLibs Clang (MinGW-w64 ABI) even if official LLVM for MSVC is also installed.
     </span>
     <span class="data-ru">
-      Каждый пресет использует свою папку сборки (<code>dist/win/debug</code> и <code>dist/win/release</code>), чтобы кэши Debug и Release не перезаписывали друг друга.
+      Каждый пресет использует свою папку сборки (<code>dist/win/debug</code> и <code>dist/win/release</code>), чтобы кэши Debug и Release не перезаписывали друг друга. Также путь <code>C:\winlibs_clang\bin</code> добавляется в начало <code>PATH</code>, чтобы CMake всегда выбирал WinLibs Clang (ABI MinGW-w64), даже если в системе установлен официальный LLVM для MSVC.
     </span>
   </p>
   <pre class="bg-dark text-light p-3 rounded"><code class="language-json">{
@@ -351,6 +351,9 @@ endif()</code></pre>
       "name": "win-base",
       "hidden": true,
       "generator": "Ninja",
+      "environment": {
+        "PATH": "C:\\winlibs_clang\\bin;$penv{PATH}"
+      },
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang",
         "CMAKE_CXX_COMPILER": "clang++",
@@ -441,10 +444,18 @@ endif()</code></pre>
     </li>
     <li>
       <span class="data-en">
-        If asked for a Build Preset, select <strong>[Default]</strong> so it always builds whichever Configure preset is active.
+        If asked for a Build Preset, select <strong>[Default]</strong> so it always builds whichever Configure preset is active. Wait until the Output panel prints <code>Configuring done</code> and <code>compile_commands.json</code> appears in the Explorer.
       </span>
       <span class="data-ru">
-        Если появится запрос на выбор Build Preset, выберите <strong>[Default]</strong>, чтобы всегда собирался активный Configure-пресет.
+        Если появится запрос на выбор Build Preset, выберите <strong>[Default]</strong>, чтобы всегда собирался активный Configure-пресет. Дождитесь сообщений <code>Configuring done</code> в панели Output и появления <code>compile_commands.json</code> в проводнике.
+      </span>
+    </li>
+    <li>
+      <span class="data-en">
+        If open C++ files still show red underlines right after configuring, <code>clangd</code> indexed them before <code>compile_commands.json</code> was created. Press <code>Ctrl+Shift+P</code> and run <strong>clangd: Restart language server</strong> so <code>clangd</code> reloads the compiler flags and include paths.
+      </span>
+      <span class="data-ru">
+        Если сразу после конфигурации в открытых C++-файлах остаются красные подчёркивания, значит <code>clangd</code> проиндексировал их до создания <code>compile_commands.json</code>. Нажмите <code>Ctrl+Shift+P</code> и выполните <strong>clangd: Restart language server</strong>, чтобы <code>clangd</code> загрузил флаги компилятора и пути к заголовочным файлам.
       </span>
     </li>
     <li>
@@ -457,10 +468,10 @@ endif()</code></pre>
     </li>
     <li>
       <span class="data-en">
-        CMake builds <code>dist/win/debug/app.exe</code> or <code>dist/win/release/app.exe</code>, copies <code>compile_commands.json</code> to the project root, and prints <code>Hello from Clang and CMake!</code> in the terminal.
+        CMake builds <code>dist/win/debug/app.exe</code> or <code>dist/win/release/app.exe</code>, updates <code>compile_commands.json</code> in the project root, and prints <code>Hello from Clang and CMake!</code> in the terminal.
       </span>
       <span class="data-ru">
-        CMake соберёт <code>dist/win/debug/app.exe</code> или <code>dist/win/release/app.exe</code>, скопирует <code>compile_commands.json</code> в корень проекта и выведет <code>Hello from Clang and CMake!</code> в терминале.
+        CMake соберёт <code>dist/win/debug/app.exe</code> или <code>dist/win/release/app.exe</code>, обновит <code>compile_commands.json</code> в корне проекта и выведет <code>Hello from Clang and CMake!</code> в терминале.
       </span>
     </li>
   </ol>
@@ -479,12 +490,12 @@ endif()</code></pre>
   <div class="alert alert-info">
     <span class="data-en">
       <strong>Tips:</strong>
-      When you switch presets, <code>compile_commands.json</code> updates automatically; if <code>clangd</code> still shows old diagnostics, run <code>Ctrl+Shift+P</code> → <strong>clangd: Restart language server</strong>.
+      Right after the initial Configure—or when you switch presets—<code>compile_commands.json</code> is created or updated automatically; if <code>clangd</code> still shows red underlines or old diagnostics, run <code>Ctrl+Shift+P</code> → <strong>clangd: Restart language server</strong>.
       If you edit <code>CMakePresets.json</code> and the picker still lists old preset names, run <code>Ctrl+Shift+P</code> → <strong>Developer: Reload Window</strong>.
     </span>
     <span class="data-ru">
       <strong>Советы:</strong>
-      При смене пресета файл <code>compile_commands.json</code> обновляется автоматически; если <code>clangd</code> ещё показывает старые ошибки, выполните <code>Ctrl+Shift+P</code> → <strong>clangd: Restart language server</strong>.
+      Сразу после первой конфигурации или при смене пресета файл <code>compile_commands.json</code> создаётся или обновляется автоматически; если <code>clangd</code> ещё показывает красные подчёркивания или старые ошибки, выполните <code>Ctrl+Shift+P</code> → <strong>clangd: Restart language server</strong>.
       Если вы изменили <code>CMakePresets.json</code>, а список пресетов не обновился, выполните <code>Ctrl+Shift+P</code> → <strong>Developer: Reload Window</strong>.
     </span>
   </div>
