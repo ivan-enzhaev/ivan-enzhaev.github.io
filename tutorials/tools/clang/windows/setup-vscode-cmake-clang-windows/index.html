@@ -277,11 +277,11 @@
     <span class="data-ru">2. Создание файлов проекта</span>
   </h2>
   <p>
-    <span class="data-en">Create a new folder named <code>hello-clang</code>, open it in VS Code (<strong>File → Open Folder...</strong>), and create the following structure:</span>
-    <span class="data-ru">Создайте новую папку <code>hello-clang</code>, откройте её в VS Code (<strong>File → Open Folder...</strong>) и создайте следующую структуру:</span>
+    <span class="data-en">Create a new folder named <code>hello-cpp-clang-winlibs-vscode</code>, open it in VS Code (<strong>File → Open Folder...</strong>), and create the following structure:</span>
+    <span class="data-ru">Создайте новую папку <code>hello-cpp-clang-winlibs-vscode</code>, откройте её в VS Code (<strong>File → Open Folder...</strong>) и создайте следующую структуру:</span>
   </p>
 
-  <pre class="bg-dark text-light p-3 rounded"><code>hello-clang/
+  <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">hello-cpp-clang-winlibs-vscode/
 ├── .vscode/
 │   ├── launch.json
 │   └── settings.json
@@ -306,7 +306,7 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Debug")
 endif()
 
-project(hello-clang LANGUAGES C CXX)
+project(hello-cpp-clang-winlibs-vscode LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -543,8 +543,18 @@ endif()</code></pre>
     <span class="data-en">5. Optional: <code>.gitignore</code></span>
     <span class="data-ru">5. Дополнительно: <code>.gitignore</code></span>
   </h2>
-  <pre class="bg-dark text-light p-3 rounded"><code>dist/
-compile_commands.json</code></pre>
+  <p>
+    <span class="data-en">If you use Git, add generated build files and IDE/<code>clangd</code> caches to <code>.gitignore</code>:</span>
+    <span class="data-ru">Если вы используете Git, добавьте сгенерированные файлы сборки и кэши IDE/<code>clangd</code> в <code>.gitignore</code>:</span>
+  </p>
+  <pre class="bg-dark text-light p-3 rounded"><code class="language-bash"># Build Artifacts
+build/
+dist/
+compile_commands.json
+
+# IDE Metadata
+.cache/
+.qtcreator/</code></pre>
 
   <div class="alert alert-info mt-4">
     <span class="data-en">
@@ -554,6 +564,17 @@ compile_commands.json</code></pre>
       <strong>Следующий шаг (по желанию):</strong> Если позже захотите собирать и проверять этот же проект под Linux в Ubuntu WSL наряду с Windows, перейдите к руководству <a href="/tutorials/tools/clang/desktop/setup-vscode-cmake-clang-desktop">VS Code с CMake, Clang и clangd (Windows и Ubuntu WSL)</a>.
     </span>
   </div>
+
+  <section class="mt-5 pt-4 border-top text-center">
+    <p class="lead mb-3">
+      <span class="data-en">Complete source code is available on GitHub:</span>
+      <span class="data-ru">Полный исходный код доступен на GitHub:</span>
+    </p>
+    <a href="https://github.com/ivan-enzhaev/hello-cpp-clang-winlibs-vscode" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg px-4 shadow-sm">
+      <span class="data-en">View on GitHub</span>
+      <span class="data-ru">Смотреть на GitHub</span>
+    </a>
+  </section>
 </div>
 
         
@@ -572,6 +593,38 @@ compile_commands.json</code></pre>
 <block>
     <script src="/libs/prism/1.30.0/prism.min.js"></script>
 
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
     
     <block>
         
