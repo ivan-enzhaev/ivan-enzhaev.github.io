@@ -500,7 +500,7 @@ cmake --install . --config Debug</code></pre>
     </div>
     <pre><code class="language-cmake">cmake_minimum_required(VERSION 3.29)
 
-project(opengl-triangle-qt6-dynamic-clang-msvc-windows LANGUAGES CXX)
+project(opengl-triangle-qt6-dynamic-clang-msvc-windows LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -750,8 +750,8 @@ MainWindow::~MainWindow()
         <pre><code class="language-bash">C:\Qt\6.12.1_dynamic_clang_msvc\bin\windeployqt.exe --release --no-translations app.exe</code></pre>
 
         <div class="alert alert-info mt-3">
-            <span class="data-en"><strong>Note:</strong> If you switch from one option to another in the same folder, delete everything except <code>app.exe</code> before re-running <code>windeployqt.exe</code>, because it does not remove previously copied files.</span>
-            <span class="data-ru"><strong>Примечание:</strong> Если вы хотите попробовать другой вариант в той же папке, предварительно удалите из неё всё, кроме <code>app.exe</code>, так как <code>windeployqt.exe</code> не удаляет ранее скопированные файлы.</span>
+            <span class="data-en"><strong>Note:</strong> If you switch from one option to another in the same folder, delete everything except <code>app.exe</code> before re-running <code>windeployqt.exe</code>, because it does not remove previously copied files. Also note that <code>windeployqt.exe</code> copies <code>Qt6Network.dll</code>, <code>networkinformation/</code>, and <code>tls/</code> by default—if your application does not use networking or TLS, you can safely delete them to save ~1.6 MB.</span>
+            <span class="data-ru"><strong>Примечание:</strong> Если вы хотите попробовать другой вариант в той же папке, предварительно удалите из неё всё, кроме <code>app.exe</code>, так как <code>windeployqt.exe</code> не удаляет ранее скопированные файлы. Также обратите внимание, что <code>windeployqt.exe</code> по умолчанию копирует <code>Qt6Network.dll</code>, <code>networkinformation/</code> и <code>tls/</code> — если приложение не использует сеть и TLS, их можно смело удалить, чтобы сэкономить ~1,6 МБ.</span>
         </div>
 
         <ol start="4">
