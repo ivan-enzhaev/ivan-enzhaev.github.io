@@ -222,17 +222,6 @@
         </p>
     </header>
 
-    <div class="alert alert-secondary mb-4">
-        <span class="data-en">If you haven't installed <strong>CMake</strong> and <strong>Ninja</strong> yet, follow the Windows Clang toolchain guide first (we use Ninja with Emscripten, so MinGW is not required):</span>
-        <span class="data-ru">Если у вас еще не установлены <strong>CMake</strong> и <strong>Ninja</strong>, сначала выполните шаги из руководства по Clang для Windows (мы используем Ninja вместе с Emscripten, поэтому MinGW не требуется):</span>
-        <div class="mt-2">
-            <a href="/tutorials/tools/clang/windows/setup-clang-windows" class="fw-bold text-dark lang-link-dynamic" target="_blank" rel="noopener noreferrer">
-                <span class="data-en">C/C++ Development Environment Setup for Windows (Clang WinLibs &amp; CMake)</span>
-                <span class="data-ru">Настройка среды разработки C/C++ для Windows (Clang WinLibs и CMake)</span>
-            </a>
-        </div>
-    </div>
-
     <h3 class="category-header">
         <span class="data-en">1. Prerequisites: Git</span>
         <span class="data-ru">1. Подготовка: Git</span>
@@ -278,8 +267,8 @@
     <pre><code class="language-bash">emsdk activate latest --permanent</code></pre>
 
     <div class="alert alert-warning">
-        <span class="data-en"><strong>Important:</strong> Close this Command Prompt window now (and restart VS Code if it is open) and open a <strong>brand-new Command Prompt</strong> before continuing. On Windows, <code>emsdk activate --permanent</code> can drop System <code>Path</code> entries (such as <code>Node.js</code>) from the current console session until you open a fresh window. If you prefer not to modify environment variables permanently, omit <code>--permanent</code> and run <code>C:\emsdk\emsdk_env.bat</code> at the start of each terminal session instead.</span>
-        <span class="data-ru"><strong>Важно:</strong> Обязательно закройте это окно командной строки сейчас (и перезапустите VS Code, если он открыт) и откройте <strong>новое окно командной строки</strong>, прежде чем продолжить. В Windows команда <code>emsdk activate --permanent</code> может временно удалить пути из системного <code>Path</code> (например, <code>Node.js</code>) в текущей сессии консоли, пока вы не откроете новое окно. Если вы не хотите изменять переменные окружения на постоянной основе, опустите флаг <code>--permanent</code> и запускайте <code>C:\emsdk\emsdk_env.bat</code> в начале каждой сессии терминала.</span>
+        <span class="data-en"><strong>Important:</strong> Close this Command Prompt window now (and restart VSCodium or VS Code if it is open), then open a <strong>brand-new Command Prompt</strong> before continuing so the updated environment variables take effect.</span>
+        <span class="data-ru"><strong>Важно:</strong> Закройте это окно командной строки сейчас (и перезапустите VSCodium или VS Code, если редактор открыт), а затем откройте <strong>новое окно командной строки</strong>, чтобы обновленные переменные окружения вступили в силу.</span>
     </div>
 
     <p>
@@ -321,10 +310,15 @@
         <span class="data-ru">3. CMake, Ninja и Node.js (<code>http-server</code>)</span>
     </h3>
     <p>
-        <span class="data-en">In your fresh Command Prompt window, verify that CMake and Ninja are installed and available in your <code>Path</code>:</span>
-        <span class="data-ru">В новом окне командной строки убедитесь, что CMake и Ninja установлены и добавлены в переменную <code>Path</code>:</span>
+        <span class="data-en">Download and run the <strong>Windows x64 Installer</strong> (<code>.msi</code>) from the official <a href="https://cmake.org/download/" target="_blank" rel="noopener noreferrer">CMake website</a>. During installation, make sure to select <strong>Add CMake to the system PATH for all users</strong> (or for the current user). Open a <strong>new Command Prompt</strong> and verify CMake:</span>
+        <span class="data-ru">Скачайте и запустите <strong>Windows x64 Installer</strong> (<code>.msi</code>) с официального сайта <a href="https://cmake.org/download/" target="_blank" rel="noopener noreferrer">CMake</a>. Во время установки обязательно выберите пункт <strong>Add CMake to the system PATH for all users</strong> (или для текущего пользователя). Откройте <strong>новое окно командной строки</strong> и проверьте CMake:</span>
     </p>
     <pre><code class="language-bash">cmake --version</code></pre>
+
+    <p>
+        <span class="data-en">Download <code>ninja-win.zip</code> from the official Ninja <a href="https://github.com/ninja-build/ninja/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> page and extract <code>ninja.exe</code> into a permanent folder (for example, <code>C:\ninja</code>). Add <code>C:\ninja</code> to your Windows <code>Path</code>: open Start, search for <strong>Edit the system environment variables</strong> &rarr; click <strong>Environment Variables...</strong> &rarr; select <code>Path</code> under <em>User variables</em> &rarr; <strong>Edit</strong> &rarr; <strong>New</strong> &rarr; paste <code>C:\ninja</code> &rarr; click <strong>OK</strong>. Open a <strong>new Command Prompt</strong> and verify Ninja:</span>
+        <span class="data-ru">Скачайте архив <code>ninja-win.zip</code> с официальной страницы <a href="https://github.com/ninja-build/ninja/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> проекта Ninja и распакуйте <code>ninja.exe</code> в постоянную папку (например, <code>C:\ninja</code>). Добавьте <code>C:\ninja</code> в переменную <code>Path</code> Windows: откройте «Пуск», найдите <strong>Изменение системных переменных среды</strong> &rarr; нажмите <strong>Переменные среды...</strong> &rarr; выберите <code>Path</code> в разделе <em>Переменные среды пользователя</em> &rarr; <strong>Изменить</strong> &rarr; <strong>Создать</strong> &rarr; вставьте <code>C:\ninja</code> &rarr; нажмите <strong>ОК</strong>. Откройте <strong>новое окно командной строки</strong> и проверьте Ninja:</span>
+    </p>
     <pre><code class="language-bash">ninja --version</code></pre>
 
     <p>
@@ -344,8 +338,8 @@
         <span class="data-ru">4. Создание тестового проекта WebAssembly</span>
     </h3>
     <p>
-        <span class="data-en">Create a new folder named <code>hello-wasm-c</code> with the following structure:</span>
-        <span class="data-ru">Создайте новую папку <code>hello-wasm-c</code> со следующей структурой файлов:</span>
+        <span class="data-en">Create a new folder named <code>hello-wasm-c</code> (you can open it in VSCodium or VS Code) with the following structure:</span>
+        <span class="data-ru">Создайте новую папку <code>hello-wasm-c</code> (ее можно открыть в VSCodium или VS Code) со следующей структурой файлов:</span>
     </p>
     <pre><code>hello-wasm-c/
 ├── CMakeLists.txt
