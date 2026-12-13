@@ -1,0 +1,236 @@
+---
+layout: base.ejs
+title_en: "Run Emscripten WebAssembly Offline via index.html in VSCodium (OpenGL ES 3.0, C, CMake & -sSINGLE_FILE=1)"
+title_ru: "Запуск WebAssembly (Emscripten) офлайн через index.html в VSCodium (OpenGL ES 3.0, C, CMake и -sSINGLE_FILE=1)"
+category: "OpenGL ES 3.0 / WebGL 2.0 (WebAssembly)"
+tags: tutorial
+tech: "CMake, Emscripten, WebAssembly, SDL3, OpenGL ES 3.0, WebGL 2.0, C, VSCodium"
+badge_color: "primary"
+desc_en: "How to switch an Emscripten SDL3 OpenGL ES 3.0 (WebGL 2.0) CMake project in C using VSCodium between normal mode (app.js + app.wasm) and single-file offline mode (-sSINGLE_FILE=1) so users can double-click index.html without a web server."
+desc_ru: "Как переключать CMake-проект Emscripten на базе SDL3 и OpenGL ES 3.0 (WebGL 2.0) на языке C в VSCodium между обычным режимом (app.js + app.wasm) и однофайловым офлайн-режимом (-sSINGLE_FILE=1), чтобы запускать index.html двойным кликом без веб-сервера."
+languages:
+  - cmake
+  - bash
+hideLangSwitch: false
+showSupportLink: true
+---
+
+<div class="container py-4">
+    <h1 class="mb-3">
+        <span class="data-en">Run Emscripten WebAssembly Offline via <code>index.html</code> in VSCodium (OpenGL ES 3.0, C, CMake &amp; <code>-sSINGLE_FILE=1</code>)</span>
+        <span class="data-ru">Запуск WebAssembly (Emscripten) офлайн через <code>index.html</code> в VSCodium (OpenGL ES 3.0, C, CMake и <code>-sSINGLE_FILE=1</code>)</span>
+    </h1>
+
+    <p class="lead">
+        <span class="data-en">
+            Normally, double-clicking <code>public/index.html</code> fails because browsers block loading <code>app.wasm</code> over <code>file://</code>.
+            This guide shows how to add a toggle in <code>CMakeLists.txt</code> inside your VSCodium workflow using Emscripten's <code>-sSINGLE_FILE=1</code> flag so your SDL3 OpenGL ES 3.0 (WebGL 2.0) C project runs offline with a simple double-click—no Python or Node.js required.
+        </span>
+        <span class="data-ru">
+            Обычно двойной клик по <code>public/index.html</code> не работает, так как браузеры блокируют загрузку <code>app.wasm</code> по протоколу <code>file://</code>.
+            В этом руководстве показано, как добавить переключатель в <code>CMakeLists.txt</code> в рабочем процессе VSCodium с флагом Emscripten <code>-sSINGLE_FILE=1</code>, чтобы ваш проект SDL3 OpenGL ES 3.0 (WebGL 2.0) на языке C запускался офлайн двойным кликом—без Python и Node.js.
+        </span>
+    </p>
+
+    <div class="alert alert-info">
+        <strong><span class="data-en">Prerequisite:</span><span class="data-ru">Предварительное требование:</span></strong>
+        <ul class="mb-0 mt-2">
+            <li>
+                <a href="/tutorials/tools/wasm/setup-vscodium-cmake-sdl3-gles3-wasm-c" class="lang-link-dynamic">
+                    <span class="data-en">VSCodium with CMake, Emscripten, clangd, and SDL3 (OpenGL ES 3.0 / WebGL 2.0, C, WebAssembly)</span>
+                    <span class="data-ru">VSCodium с CMake, Emscripten, clangd и SDL3 (OpenGL ES 3.0 / WebGL 2.0, C, WebAssembly)</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <h2 class="mt-4">
+        <span class="data-en">1. Why Double-Clicking <code>index.html</code> Normally Fails</span>
+        <span class="data-ru">1. Почему двойной клик по <code>index.html</code> обычно не работает</span>
+    </h2>
+    <p>
+        <span class="data-en">
+            When you open a page directly from disk (<code>file:///.../public/index.html</code>), browsers block <code>fetch("js/app.wasm")</code> due to CORS security rules.
+            That is why normal WebAssembly builds require a local HTTP server (such as <code>http-server</code> or Python's <code>http.server</code>)—especially on Windows, where most users do not have Python or Node.js installed.
+        </span>
+        <span class="data-ru">
+            Когда вы открываете страницу напрямую с диска (<code>file:///.../public/index.html</code>), браузеры блокируют <code>fetch("js/app.wasm")</code> из-за политики безопасности CORS.
+            Поэтому обычным сборкам WebAssembly нужен локальный HTTP-сервер (например, <code>http-server</code> или <code>http.server</code> из Python)—что неудобно в Windows, где у большинства пользователей нет ни Python, ни Node.js.
+        </span>
+    </p>
+    <p>
+        <span class="data-en">
+            Linking with <code>-sSINGLE_FILE=1</code> solves this: Emscripten embeds the compiled WebAssembly binary directly inside <code>app.js</code> as base64. Because no separate <code>.wasm</code> file needs to be fetched, <code>index.html</code> opens and runs straight from disk on Windows, macOS, and Linux.
+        </span>
+        <span class="data-ru">
+            Флаг линковки <code>-sSINGLE_FILE=1</code> решает эту проблему: Emscripten встраивает скомпилированный WebAssembly-модуль прямо внутрь <code>app.js</code> в формате base64. Поскольку отдельный файл <code>.wasm</code> больше не нужно загружать через <code>fetch</code>, <code>index.html</code> запускается прямо с диска в Windows, macOS и Linux.
+        </span>
+    </p>
+
+    <h2 class="mt-4">
+        <span class="data-en">2. Get the Example or Update <code>CMakeLists.txt</code></span>
+        <span class="data-ru">2. Скачайте пример или обновите <code>CMakeLists.txt</code></span>
+    </h2>
+    <p>
+        <span class="data-en">
+            You can download or clone the ready-to-run project from the GitHub link at the bottom of this page (or download a prebuilt archive from GitHub Releases and double-click <code>index.html</code> immediately).
+            If you already have the project from the VSCodium prerequisite guide, all other files (<code>src/main.c</code>, <code>public/index.html</code>, <code>CMakePresets.json</code>, and <code>.vscode/settings.json</code>—which VSCodium uses for workspace settings) stay completely unchanged—just update <code>CMakeLists.txt</code>:
+        </span>
+        <span class="data-ru">
+            Вы можете скачать или клонировать готовый к запуску проект по ссылке на GitHub внизу этой страницы (или скачать готовый архив из раздела GitHub Releases и сразу открыть <code>index.html</code> двойным кликом).
+            Если у вас уже есть проект из предыдущего руководства по VSCodium, все остальные файлы (<code>src/main.c</code>, <code>public/index.html</code>, <code>CMakePresets.json</code> и <code>.vscode/settings.json</code>, который VSCodium использует для настроек рабочей области) остаются без изменений—достаточно обновить только <code>CMakeLists.txt</code>:
+        </span>
+    </p>
+
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-cmake">cmake_minimum_required(VERSION 3.21)
+
+# Use Debug mode if no build type is specified
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Debug")
+endif()
+
+project(sdl3-gles3-wasm-single-file-vscodium-c LANGUAGES C)
+
+# Use C17
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+# Path to your SDL3 WebAssembly folder
+set(SDL3_PATH "C:/libs/sdl3-3.4.22-wasm")
+
+# OFF = normal mode (app.js + app.wasm for web hosting)
+# ON  = single-file mode (app.js only, works offline via file:// double-click)
+set(WASM_SINGLE_FILE ON)
+
+# Create the executable from src/main.c
+add_executable(app src/main.c)
+set_target_properties(app PROPERTIES SUFFIX ".js")
+
+# Find SDL3 inside the specified folder
+find_package(SDL3 REQUIRED CONFIG
+    PATHS "${SDL3_PATH}/lib/cmake/SDL3"
+    NO_DEFAULT_PATH
+    NO_CMAKE_FIND_ROOT_PATH
+)
+
+# Link SDL3 static library
+target_link_libraries(app PRIVATE SDL3::SDL3-static)
+
+# Enable WebGL 2.0 (OpenGL ES 3.0) in Emscripten
+target_link_options(app PRIVATE -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2)
+
+# Optimize size in Release mode
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_compile_options(app PRIVATE -Os)
+    target_link_options(app PRIVATE -Os)
+endif()
+
+# Copy build output to public/js/
+if(WASM_SINGLE_FILE)
+    target_link_options(app PRIVATE -sSINGLE_FILE=1)
+
+    add_custom_command(TARGET app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/public/js"
+        COMMAND ${CMAKE_COMMAND} -E rm -f "${CMAKE_CURRENT_SOURCE_DIR}/public/js/app.wasm"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$&lt;TARGET_FILE_DIR:app&gt;/app.js"
+            "${CMAKE_CURRENT_SOURCE_DIR}/public/js/"
+    )
+else()
+    add_custom_command(TARGET app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/public/js"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$&lt;TARGET_FILE_DIR:app&gt;/app.js"
+            "$&lt;TARGET_FILE_DIR:app&gt;/app.wasm"
+            "${CMAKE_CURRENT_SOURCE_DIR}/public/js/"
+    )
+endif()</code></pre>
+
+    <h2 class="mt-4">
+        <span class="data-en">3. How It Works</span>
+        <span class="data-ru">3. Как это работает</span>
+    </h2>
+    <ul>
+        <li>
+            <code>set(WASM_SINGLE_FILE ON)</code> —
+            <span class="data-en">Acts as a single switch in <code>CMakeLists.txt</code>. Because it uses <code>set(...)</code> rather than a cached <code>option(...)</code>, changing <code>ON</code> to <code>OFF</code> takes effect on the very next VSCodium build without clearing the CMake cache or breaking <code>clangd</code> IntelliSense.</span>
+            <span class="data-ru">Работает как единый переключатель в <code>CMakeLists.txt</code>. Поскольку используется <code>set(...)</code>, а не кэшируемый <code>option(...)</code>, смена <code>ON</code> на <code>OFF</code> применяется сразу при следующей сборке в VSCodium без очистки кэша CMake и без сбоев в работе <code>clangd</code>.</span>
+        </li>
+        <li>
+            <code>target_link_options(app PRIVATE -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2)</code> —
+            <span class="data-en">Enables WebGL 2.0 in Emscripten so OpenGL ES 3.0 features such as VAOs and <code>#version 300 es</code> shaders work properly in the browser.</span>
+            <span class="data-ru">Включает WebGL 2.0 в Emscripten, чтобы возможности OpenGL ES 3.0, такие как VAO и шейдеры <code>#version 300 es</code>, корректно работали в браузере.</span>
+        </li>
+        <li>
+            <code>target_link_options(app PRIVATE -sSINGLE_FILE=1)</code> —
+            <span class="data-en">Tells Emscripten's linker to embed <code>app.wasm</code> (and any preloaded assets, if added later) directly inside <code>app.js</code> instead of creating a separate <code>app.wasm</code> file.</span>
+            <span class="data-ru">Указывает линковщику Emscripten встроить <code>app.wasm</code> (а также предзагруженные ресурсы, если они появятся позже) непосредственно внутрь <code>app.js</code> вместо создания отдельного файла <code>app.wasm</code>.</span>
+        </li>
+        <li>
+            <code>${CMAKE_COMMAND} -E rm -f ".../public/js/app.wasm"</code> —
+            <span class="data-en">Removes any leftover <code>app.wasm</code> from an earlier normal build in <code>public/js/</code>. In single-file mode, Emscripten does not produce <code>app.wasm</code>, so the <code>POST_BUILD</code> step only copies <code>app.js</code>.</span>
+            <span class="data-ru">Удаляет старый файл <code>app.wasm</code> в <code>public/js/</code>, если он остался от предыдущей сборки в обычном режиме. В однофайловом режиме Emscripten не создаёт <code>app.wasm</code>, поэтому команда <code>POST_BUILD</code> копирует только <code>app.js</code>.</span>
+        </li>
+    </ul>
+
+    <h2 class="mt-4">
+        <span class="data-en">4. Build in VSCodium and Double-Click <code>public/index.html</code></span>
+        <span class="data-ru">4. Сборка в VSCodium и запуск двойным кликом по <code>public/index.html</code></span>
+    </h2>
+    <ol>
+        <li>
+            <span class="data-en">Open the project folder in VSCodium, select the <strong>WebAssembly Emscripten Release</strong> (or <strong>Debug</strong>) preset from the CMake Tools status bar, and build using <strong>⚙ Build</strong> (<code>F7</code>).</span>
+            <span class="data-ru">Откройте папку проекта в VSCodium, выберите пресет <strong>WebAssembly Emscripten Release</strong> (или <strong>Debug</strong>) на нижней панели CMake Tools и запустите сборку кнопкой <strong>⚙ Build</strong> (<code>F7</code>).</span>
+        </li>
+        <li>
+            <span class="data-en">Open the <code>public</code> folder in your file manager (e.g., Windows Explorer) and double-click <code>index.html</code>. It opens in your default browser and renders the triangle immediately without any local server.</span>
+            <span class="data-ru">Откройте папку <code>public</code> в файловом менеджере (например, в Проводнике Windows) и дважды кликните по <code>index.html</code>. Страница откроется в браузере и сразу отрисует треугольник без локального сервера.</span>
+        </li>
+    </ol>
+
+    <h2 class="mt-4">
+        <span class="data-en">5. Normal Mode vs. Single-File Mode</span>
+        <span class="data-ru">5. Обычный режим vs. Однофайловый режим</span>
+    </h2>
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead>
+                <tr>
+                    <th><span class="data-en">Setting</span><span class="data-ru">Режим</span></th>
+                    <th><span class="data-en">Generated Files</span><span class="data-ru">Файлы в <code>public/js/</code></span></th>
+                    <th><span class="data-en">Best Used For</span><span class="data-ru">Когда использовать</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>WASM_SINGLE_FILE OFF</code></td>
+                    <td><code>app.js</code> + <code>app.wasm</code></td>
+                    <td>
+                        <span class="data-en">Web hosting (Vercel, GitHub Pages, itch.io) — smaller total size, browser caching, and streaming Wasm compilation.</span>
+                        <span class="data-ru">Веб-хостинг (Vercel, GitHub Pages, itch.io) — меньший размер, кэширование браузером и потоковая компиляция Wasm.</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>WASM_SINGLE_FILE ON</code></td>
+                    <td><code>app.js</code></td>
+                    <td>
+                        <span class="data-en">Offline <code>.zip</code> distribution — works by double-clicking <code>index.html</code> over <code>file://</code> without Python or Node.js (~33% larger due to base64; single-threaded only).</span>
+                        <span class="data-ru">Офлайн-раздача в <code>.zip</code> — запускается двойным кликом по <code>index.html</code> через <code>file://</code> без Python и Node.js (примерно на 33% больше из-за base64; только однопоточный режим).</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- GitHub Repository Link -->
+    <section class="mt-5 pt-3 border-top text-center">
+        <p class="lead">
+            <span class="data-en">Ready-to-run project and offline release archive are available on GitHub:</span>
+            <span class="data-ru">Готовый к запуску проект и офлайн-архив доступны на GitHub:</span>
+        </p>
+        <a href="https://github.com/ivan-enzhaev/sdl3-gles3-wasm-single-file-vscodium-c" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg">
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Смотреть на GitHub</span>
+        </a>
+    </section>
+</div>
