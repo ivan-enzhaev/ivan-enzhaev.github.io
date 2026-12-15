@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    ImPlot3D with Dynamic Qt 6 and OpenGL 3.3 Core in VSCodium (Clang MSVC, Windows)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container bg-white p-5 shadow-sm rounded mb-5">
+    <header class="mb-5 border-bottom pb-3">
+        <h1 class="fw-bold text-dark">
+            <span class="data-en">ImPlot3D with Dynamic Qt 6 and OpenGL 3.3 Core in VSCodium (Clang MSVC, Windows)</span>
+            <span class="data-ru">Настройка ImPlot3D на динамическом Qt 6 и OpenGL 3.3 Core в VSCodium (Clang MSVC, Windows)</span>
+        </h1>
+    </header>
+
+    <div class="alert alert-info mb-4">
+        <span class="data-en">
+            <strong>Before you begin:</strong> Complete these setup guides so Clang (<code>clang-cl</code>, <code>lld-link</code>), minimal MSVC Build Tools, Ninja, CMake, dynamic Qt 6.12.1, and Dear ImGui are ready on Windows:
+            <ul class="mb-0 mt-2">
+                <li><a href="/tutorials/tools/clang/windows/setup-clang-msvc-windows" class="fw-bold">C/C++ Development Environment Setup for Windows (Clang MSVC &amp; CMake)</a></li>
+                <li><a href="/tutorials/tools/clang/windows/build-qt6-dynamic-clang-msvc-windows" class="fw-bold">Building Dynamic Qt 6 for Desktop OpenGL with Clang (MSVC) &amp; CMake</a></li>
+                <li><a href="/tutorials/tools/windows/setup-imgui-windows" class="fw-bold">How to Download and Set Up Dear ImGui for CMake on Windows</a></li>
+            </ul>
+            Also install <a href="https://vscodium.com/" target="_blank" rel="noopener noreferrer" class="fw-bold">VSCodium</a> with three extensions: <strong>CMake Tools</strong> (<code>ms-vscode.cmake-tools</code>), <strong>clangd</strong> (<code>llvm-vs-code-extensions.vscode-clangd</code>), and <strong>CodeLLDB</strong> (<code>vadimcn.vscode-lldb</code>).
+        </span>
+        <span class="data-ru">
+            <strong>Перед началом:</strong> Пройдите эти руководства, чтобы подготовить Clang (<code>clang-cl</code>, <code>lld-link</code>), минимальные MSVC Build Tools, Ninja, CMake, динамический Qt 6.12.1 и Dear ImGui в Windows:
+            <ul class="mb-0 mt-2">
+                <li><a href="/tutorials/tools/clang/windows/setup-clang-msvc-windows" class="fw-bold">Настройка среды разработки C/C++ для Windows (Clang MSVC и CMake)</a></li>
+                <li><a href="/tutorials/tools/clang/windows/build-qt6-dynamic-clang-msvc-windows" class="fw-bold">Динамическая сборка Qt 6 для Desktop OpenGL с Clang (MSVC) и CMake</a></li>
+                <li><a href="/tutorials/tools/windows/setup-imgui-windows" class="fw-bold">Как скачать и подготовить Dear ImGui для CMake в Windows</a></li>
+            </ul>
+            Также установите <a href="https://vscodium.com/" target="_blank" rel="noopener noreferrer" class="fw-bold">VSCodium</a> с тремя расширениями: <strong>CMake Tools</strong> (<code>ms-vscode.cmake-tools</code>), <strong>clangd</strong> (<code>llvm-vs-code-extensions.vscode-clangd</code>) и <strong>CodeLLDB</strong> (<code>vadimcn.vscode-lldb</code>).
+        </span>
+    </div>
+
+    <div class="alert alert-secondary mb-4">
+        <span class="data-en">
+            <strong>What You Will Build:</strong>
+            <ul class="mb-0 mt-2">
+                <li>An interactive, animated 3D helix plot using <strong>ImPlot3D</strong> and <strong>Dear ImGui</strong> inside a Qt 6 <code>QOpenGLWidget</code> configured for <strong>OpenGL 3.3 Core</strong> (no external GLAD loader required)</li>
+                <li>Full mouse drag/orbit, scroll zoom, and keyboard forwarding from Qt into Dear ImGui / ImPlot3D</li>
+                <li>A clean VSCodium setup using <strong>CMake Presets</strong>, <strong><code>clang-cl</code></strong>, <strong><code>lld-link</code></strong>, <strong><code>clangd</code></strong>, and <strong>CodeLLDB</strong></li>
+                <li>Separate Debug &amp; Release build folders (<code>dist/win/debug</code> and <code>dist/win/release</code>) and a portable Windows Release package via <code>windeployqt.exe</code></li>
+            </ul>
+        </span>
+        <span class="data-ru">
+            <strong>Что вы создадите:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Интерактивный анимированный 3D-график спирали на <strong>ImPlot3D</strong> и <strong>Dear ImGui</strong> внутри виджета <code>QOpenGLWidget</code> с <strong>OpenGL 3.3 Core</strong> (без внешнего загрузчика GLAD)</li>
+                <li>Полноценную передачу мыши (вращение, масштабирование колесом) и клавиатуры из Qt в Dear ImGui / ImPlot3D</li>
+                <li>Чистую настройку проекта в VSCodium с <strong>CMake Presets</strong>, <strong><code>clang-cl</code></strong>, <strong><code>lld-link</code></strong>, <strong><code>clangd</code></strong> и <strong>CodeLLDB</strong></li>
+                <li>Раздельные папки сборки Debug и Release (<code>dist/win/debug</code> и <code>dist/win/release</code>) и переносимый Release-пакет через <code>windeployqt.exe</code></li>
+            </ul>
+        </span>
+    </div>
+
+    <!-- Step 1 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">1. Download ImPlot3D into <code>C:\libs</code></span>
+        <span class="data-ru">1. Загрузка ImPlot3D в <code>C:\libs</code></span>
+    </h3>
+    <ol>
+        <li>
+            <span class="data-en">Open <a href="https://github.com/brenocq/implot3d/releases" target="_blank" rel="noopener noreferrer" class="fw-bold">ImPlot3D Releases on GitHub</a> and download the <strong>Source code (zip)</strong> archive for the latest release (currently <strong>v0.5</strong>).</span>
+            <span class="data-ru">Откройте <a href="https://github.com/brenocq/implot3d/releases" target="_blank" rel="noopener noreferrer" class="fw-bold">страницу релизов ImPlot3D на GitHub</a> и скачайте архив <strong>Source code (zip)</strong> для последнего релиза (сейчас это <strong>v0.5</strong>).</span>
+        </li>
+        <li>
+            <span class="data-en">Extract it into <code>C:\libs\</code> so that <code>C:\libs\implot3d-0.5\implot3d.h</code> exists directly inside the folder (avoid double-nested folders).</span>
+            <span class="data-ru">Распакуйте архив в <code>C:\libs\</code> так, чтобы файл <code>C:\libs\implot3d-0.5\implot3d.h</code> находился непосредственно внутри папки (без лишнего уровня вложенности).</span>
+        </li>
+    </ol>
+
+    <!-- Step 2 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">2. Create the Project Folder and Open It in VSCodium</span>
+        <span class="data-ru">2. Создание папки проекта и открытие в VSCodium</span>
+    </h3>
+    <p>
+        <span class="data-en">
+            Keep your projects in a simple path without spaces (such as <code>C:\projects\</code>) on <strong>Windows</strong>.
+        </span>
+        <span class="data-ru">
+            Храните проекты в простом пути без пробелов (например, в <code>C:\projects\</code>) в <strong>Windows</strong>.
+        </span>
+    </p>
+    <ol>
+        <li>
+            <span class="data-en">Create a new folder named <code>C:\projects\implot3d-opengl-qt6-dynamic-clang-msvc-vscodium</code>.</span>
+            <span class="data-ru">Создайте новую папку <code>C:\projects\implot3d-opengl-qt6-dynamic-clang-msvc-vscodium</code>.</span>
+        </li>
+        <li>
+            <span class="data-en">Open this folder in VSCodium: launch VSCodium from the Windows Start menu and choose <strong>File → Open Folder...</strong> → <code>C:\projects\implot3d-opengl-qt6-dynamic-clang-msvc-vscodium</code>. CMake Tools will initialize the x64 MSVC environment automatically from <code>CMakePresets.json</code> during configure/build.</span>
+            <span class="data-ru">Откройте эту папку в VSCodium: запустите VSCodium через меню «Пуск» Windows и выберите <strong>File → Open Folder...</strong> → <code>C:\projects\implot3d-opengl-qt6-dynamic-clang-msvc-vscodium</code>. Расширение CMake Tools автоматически инициализирует x64-среду MSVC из <code>CMakePresets.json</code> при конфигурации и сборке.</span>
+        </li>
+        <li>
+            <span class="data-en">Inside VSCodium Explorer, create the following folders and empty files:</span>
+            <span class="data-ru">Внутри проводника VSCodium создайте следующую структуру папок и пустых файлов:</span>
+        </li>
+    </ol>
+    <pre><code class="language-bash">implot3d-opengl-qt6-dynamic-clang-msvc-vscodium/
+├── .vscode/
+│   ├── launch.json
+│   └── settings.json
+├── src/
+│   ├── main.cpp
+│   ├── mainwindow.h
+│   └── mainwindow.cpp
+├── CMakeLists.txt
+└── CMakePresets.json</code></pre>
+
+    <!-- Step 3 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">3. Configure CMake, Qt 6, Dear ImGui, ImPlot3D, and VSCodium</span>
+        <span class="data-ru">3. Настройка CMake, Qt 6, Dear ImGui, ImPlot3D и VSCodium</span>
+    </h3>
+    <p>
+        <span class="data-en">
+            These four configuration files locate Qt 6, Dear ImGui, and ImPlot3D, build <code>imgui</code> and <code>implot3d</code> as static helper libraries with <code>clang-cl</code> and <code>lld-link</code>, add Qt's <code>bin</code> folder to <code>PATH</code>, enable <code>clangd</code>, and connect CodeLLDB.
+        </span>
+        <span class="data-ru">
+            Эти четыре конфигурационных файла находят Qt 6, Dear ImGui и ImPlot3D, собирают <code>imgui</code> и <code>implot3d</code> как статические библиотеки с помощью <code>clang-cl</code> и <code>lld-link</code>, добавляют папку <code>bin</code> Qt в <code>PATH</code>, включают <code>clangd</code> и подключают CodeLLDB.
+        </span>
+    </p>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>CMakeLists.txt</code></h5>
+    <p>
+        <span class="data-en">
+            Requires CMake 3.29+ for native <code>LINKER_TYPE LLD</code> (<code>lld-link</code>). Compiles Dear ImGui (using its built-in OpenGL 3 loader so no GLAD is required) and ImPlot3D directly from <code>C:/libs</code>, links <code>Qt6::Widgets</code>, <code>Qt6::OpenGLWidgets</code>, and <code>opengl32</code>, and marks external include directories as <code>SYSTEM</code> so <code>clang-tidy</code> does not emit warnings inside third-party headers.
+        </span>
+        <span class="data-ru">
+            Требует CMake 3.29+ для встроенной поддержки <code>LINKER_TYPE LLD</code> (<code>lld-link</code>). Компилирует Dear ImGui (со встроенным загрузчиком OpenGL 3, без GLAD) и ImPlot3D напрямую из <code>C:/libs</code>, подключает <code>Qt6::Widgets</code>, <code>Qt6::OpenGLWidgets</code> и <code>opengl32</code>, а также помечает внешние директории заголовков как <code>SYSTEM</code>, чтобы <code>clang-tidy</code> не выдавал предупреждений в стороннем коде.
+        </span>
+    </p>
+    <pre><code class="language-cmake">cmake_minimum_required(VERSION 3.29)
+
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Debug")
+endif()
+
+project(implot3d-opengl-qt6-dynamic-clang-msvc-vscodium LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# =============================================================================
+# Paths (All library versions visible in one place)
+# =============================================================================
+set(LIBS_ROOT     "C:/libs")
+set(QT_PATH       "C:/Qt/6.12.1_dynamic_clang_msvc" CACHE PATH "Path to dynamic Qt 6 installation")
+set(IMGUI_PATH    "${LIBS_ROOT}/imgui-1.93.1"       CACHE PATH "Path to Dear ImGui")
+set(IMPLOT3D_PATH "${LIBS_ROOT}/implot3d-0.5"       CACHE PATH "Path to ImPlot3D")
+
+list(APPEND CMAKE_PREFIX_PATH "${QT_PATH}")
+
+# =============================================================================
+# Packages
+# =============================================================================
+find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets)
+
+# =============================================================================
+# Target
+# =============================================================================
+set(APP_TARGET app)
+
+set(PROJECT_SOURCES
+    src/main.cpp
+    src/mainwindow.h
+    src/mainwindow.cpp
+)
+
+qt_add_executable(${APP_TARGET} ${PROJECT_SOURCES})
+
+set_target_properties(${APP_TARGET} PROPERTIES
+    AUTOMOC ON
+    LINKER_TYPE LLD
+)
+
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set_target_properties(${APP_TARGET} PROPERTIES
+        WIN32_EXECUTABLE TRUE
+    )
+endif()
+
+target_include_directories(${APP_TARGET} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+# =============================================================================
+# Libraries
+# =============================================================================
+
+# --- Dear ImGui (OpenGL 3.3 backend with built-in loader) --------------------
+add_library(imgui STATIC
+    "${IMGUI_PATH}/imgui.cpp"
+    "${IMGUI_PATH}/imgui_demo.cpp"
+    "${IMGUI_PATH}/imgui_draw.cpp"
+    "${IMGUI_PATH}/imgui_tables.cpp"
+    "${IMGUI_PATH}/imgui_widgets.cpp"
+    "${IMGUI_PATH}/backends/imgui_impl_opengl3.cpp"
+)
+target_include_directories(imgui SYSTEM PUBLIC
+    "${IMGUI_PATH}"
+    "${IMGUI_PATH}/backends"
+)
+
+# --- ImPlot3D ----------------------------------------------------------------
+add_library(implot3d STATIC
+    "${IMPLOT3D_PATH}/implot3d.cpp"
+    "${IMPLOT3D_PATH}/implot3d_demo.cpp"
+    "${IMPLOT3D_PATH}/implot3d_items.cpp"
+    "${IMPLOT3D_PATH}/implot3d_meshes.cpp"
+)
+target_include_directories(implot3d SYSTEM PUBLIC
+    "${IMPLOT3D_PATH}"
+)
+target_link_libraries(implot3d PUBLIC
+    imgui
+)
+
+# =============================================================================
+# Link Libraries
+# =============================================================================
+target_link_libraries(${APP_TARGET} PRIVATE
+    implot3d
+    imgui
+    Qt6::Widgets
+    Qt6::OpenGLWidgets
+    opengl32
+)</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>CMakePresets.json</code></h5>
+    <p>
+        <span class="data-en">
+            Defines <strong>Windows Clang-CL Debug</strong> and <strong>Windows Clang-CL Release</strong> presets using Ninja, <code>clang-cl</code>, and <code>lld-link</code>, initializes the x64 MSVC and Windows SDK environment automatically, isolates <code>PATH</code> from conflicting toolchains, and enables <code>compile_commands.json</code> for <code>clangd</code>.
+        </span>
+        <span class="data-ru">
+            Задаёт пресеты <strong>Windows Clang-CL Debug</strong> и <strong>Windows Clang-CL Release</strong> для Ninja, <code>clang-cl</code> и <code>lld-link</code>, автоматически инициализирует x64-среду MSVC и Windows SDK, изолирует <code>PATH</code> от конфликтующих тулчейнов и включает генерацию <code>compile_commands.json</code> для <code>clangd</code>.
+        </span>
+    </p>
+    <pre><code class="language-json">{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "win-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
+      "toolset": {
+        "value": "host=x64",
+        "strategy": "external"
+      },
+      "environment": {
+        "PATH": "C:\\Program Files\\LLVM\\bin;C:\\Tools\\ninja;C:\\Qt\\6.12.1_dynamic_clang_msvc\\bin;$penv{PATH}"
+      },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl",
+        "CMAKE_LINKER_TYPE": "LLD",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "win-debug",
+      "displayName": "Windows Clang-CL Debug",
+      "inherits": "win-base",
+      "binaryDir": "${sourceDir}/dist/win/debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "win-release",
+      "displayName": "Windows Clang-CL Release",
+      "inherits": "win-base",
+      "binaryDir": "${sourceDir}/dist/win/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ]
+}</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>.vscode/settings.json</code></h5>
+    <p>
+        <span class="data-en">
+            Enforces <code>CMakePresets.json</code> via <code>"cmake.useCMakePresets": "always"</code>, copies <code>compile_commands.json</code> to the project root for <code>clangd</code>, adds Qt's <code>bin</code> directory to <code>PATH</code> for running and debugging, and keeps <code>"C_Cpp.intelliSenseEngine": "disabled"</code>.
+        </span>
+        <span class="data-ru">
+            Принудительно включает использование <code>CMakePresets.json</code> через <code>"cmake.useCMakePresets": "always"</code>, копирует <code>compile_commands.json</code> в корень проекта для <code>clangd</code>, добавляет папку <code>bin</code> Qt в <code>PATH</code> для запуска и отладки и сохраняет <code>"C_Cpp.intelliSenseEngine": "disabled"</code>.
+        </span>
+    </p>
+    <pre><code class="language-json">{
+  "cmake.useCMakePresets": "always",
+  "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json",
+  "cmake.environment": {
+    "PATH": "C:\\Qt\\6.12.1_dynamic_clang_msvc\\bin;${env:PATH}"
+  },
+  "cmake.debugConfig": {
+    "env": {
+      "PATH": "C:\\Qt\\6.12.1_dynamic_clang_msvc\\bin;${env:PATH}"
+    }
+  },
+  "terminal.integrated.env.windows": {
+    "PATH": "C:\\Qt\\6.12.1_dynamic_clang_msvc\\bin;${env:PATH}"
+  },
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.arguments": [
+    "--background-index",
+    "--clang-tidy",
+    "--header-insertion=never"
+  ]
+}</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>.vscode/launch.json</code></h5>
+    <p>
+        <span class="data-en">
+            Configures <strong>CodeLLDB</strong> so pressing <code>F5</code> launches and debugs the built target using <code>"terminal": "console"</code> with Qt's dynamic DLL folder in <code>Path</code>.
+        </span>
+        <span class="data-ru">
+            Настраивает <strong>CodeLLDB</strong> так, чтобы по нажатию <code>F5</code> запускалась отладка собранной цели через <code>"terminal": "console"</code> с добавлением папки динамических DLL Qt в <code>Path</code>.
+        </span>
+    </p>
+    <pre><code class="language-json">{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug (LLDB)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${command:cmake.launchTargetPath}",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "terminal": "console",
+      "env": {
+        "Path": "C:\\Qt\\6.12.1_dynamic_clang_msvc\\bin;${env:Path}"
+      }
+    }
+  ]
+}</code></pre>
+
+    <!-- Step 4 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">4. Write the ImPlot3D + <code>QOpenGLWidget</code> Code</span>
+        <span class="data-ru">4. Написание кода ImPlot3D и <code>QOpenGLWidget</code></span>
+    </h3>
+    <p>
+        <span class="data-en">
+            This program sets up an OpenGL 3.3 Core context with a 24-bit depth buffer, initializes Dear ImGui and ImPlot3D inside <code>QOpenGLWidget</code>, forwards mouse and keyboard events, and renders an animated 3D helix.
+        </span>
+        <span class="data-ru">
+            Эта программа настраивает контекст OpenGL 3.3 Core с 24-битным буфером глубины, инициализирует Dear ImGui и ImPlot3D внутри <code>QOpenGLWidget</code>, передаёт события мыши и клавиатуры и рисует анимированную 3D-спираль.
+        </span>
+    </p>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>src/main.cpp</code></h5>
+    <p>
+        <span class="data-en">
+            Requests <strong>OpenGL 3.3 Core Profile</strong> and a 24-bit depth buffer before creating <code>QApplication</code>, then shows <code>MainWindow</code>.
+        </span>
+        <span class="data-ru">
+            Запрашивает <strong>OpenGL 3.3 Core Profile</strong> и 24-битный буфер глубины до создания <code>QApplication</code>, а затем открывает <code>MainWindow</code>.
+        </span>
+    </p>
+    <pre><code class="language-cpp">#include "mainwindow.h"
+
+#include &lt;QApplication&gt;
+#include &lt;QSurfaceFormat&gt;
+
+int main(int argc, char *argv[])
+{
+    QSurfaceFormat format;
+    format.setVersion(3, 3);
+    format.setProfile(QSurfaceFormat::CoreProfile);
+    format.setDepthBufferSize(24);
+    QSurfaceFormat::setDefaultFormat(format);
+
+    QApplication app(argc, argv);
+    MainWindow window;
+    window.show();
+    return app.exec();
+}</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>src/mainwindow.h</code></h5>
+    <p>
+        <span class="data-en">
+            Declares <code>GLWidget</code> (inheriting from <code>QOpenGLWidget</code> and <code>QOpenGLFunctions_3_3_Core</code>) with OpenGL lifecycle methods, Qt input event overrides, and timers for frame delta time and ~60 FPS updates.
+        </span>
+        <span class="data-ru">
+            Объявляет класс <code>GLWidget</code> (наследуется от <code>QOpenGLWidget</code> и <code>QOpenGLFunctions_3_3_Core</code>) с методами жизненного цикла OpenGL, обработчиками ввода Qt и таймерами для расчёта времени кадра и обновления ~60 FPS.
+        </span>
+    </p>
+    <pre><code class="language-cpp">#pragma once
+
+#include &lt;QElapsedTimer&gt;
+#include &lt;QMainWindow&gt;
+#include &lt;QOpenGLFunctions_3_3_Core&gt;
+#include &lt;QOpenGLWidget&gt;
+#include &lt;QTimer&gt;
+
+class GLWidget : public QOpenGLWidget, protected QOpenGLFunctions_3_3_Core
+{
+    Q_OBJECT
+
+public:
+    explicit GLWidget(QWidget *parent = nullptr);
+    ~GLWidget() override;
+
+protected:
+    void initializeGL() override;
+    void resizeGL(int w, int h) override;
+    void paintGL() override;
+
+    // Input events forwarded to Dear ImGui / ImPlot3D
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+    void wheelEvent(QWheelEvent *event) override;
+    void keyPressEvent(QKeyEvent *event) override;
+    void keyReleaseEvent(QKeyEvent *event) override;
+
+private:
+    QElapsedTimer m_timer;
+    QTimer m_updateTimer;
+};
+
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT
+
+public:
+    explicit MainWindow(QWidget *parent = nullptr);
+    ~MainWindow() override = default;
+
+private:
+    GLWidget *m_glWidget = nullptr;
+};</code></pre>
+
+    <h5 class="mt-4 fw-bold text-dark"><code>src/mainwindow.cpp</code></h5>
+    <p>
+        <span class="data-en">
+            Creates the Dear ImGui and ImPlot3D contexts in <code>initializeGL()</code>, computes the dynamic 3D helix and draws it inside a full-window ImGui panel in <code>paintGL()</code>, forwards mouse/wheel/keyboard events so you can rotate and zoom the 3D plot freely, and cleans up contexts safely in <code>~GLWidget()</code>.
+        </span>
+        <span class="data-ru">
+            Создаёт контексты Dear ImGui и ImPlot3D в <code>initializeGL()</code>, рассчитывает и отображает динамическую 3D-спираль на весь размер окна в <code>paintGL()</code>, передаёт события мыши, колеса и клавиатуры для свободного вращения и масштабирования 3D-графика и корректно освобождает ресурсы в <code>~GLWidget()</code>.
+        </span>
+    </p>
+    <pre><code class="language-cpp">#include "mainwindow.h"
+
+#include &lt;imgui.h&gt;
+#include &lt;imgui_impl_opengl3.h&gt;
+#include &lt;implot3d.h&gt;
+
+#include &lt;QKeyEvent&gt;
+#include &lt;QMouseEvent&gt;
+#include &lt;QWheelEvent&gt;
+
+#include &lt;array&gt;
+#include &lt;cmath&gt;
+
+// Helper to translate Qt Key to ImGuiKey
+static ImGuiKey QtKeyToImGuiKey(int key)
+{
+    switch (key)
+    {
+    case Qt::Key_Tab:
+        return ImGuiKey_Tab;
+    case Qt::Key_Left:
+        return ImGuiKey_LeftArrow;
+    case Qt::Key_Right:
+        return ImGuiKey_RightArrow;
+    case Qt::Key_Up:
+        return ImGuiKey_UpArrow;
+    case Qt::Key_Down:
+        return ImGuiKey_DownArrow;
+    case Qt::Key_PageUp:
+        return ImGuiKey_PageUp;
+    case Qt::Key_PageDown:
+        return ImGuiKey_PageDown;
+    case Qt::Key_Home:
+        return ImGuiKey_Home;
+    case Qt::Key_End:
+        return ImGuiKey_End;
+    case Qt::Key_Insert:
+        return ImGuiKey_Insert;
+    case Qt::Key_Delete:
+        return ImGuiKey_Delete;
+    case Qt::Key_Backspace:
+        return ImGuiKey_Backspace;
+    case Qt::Key_Space:
+        return ImGuiKey_Space;
+    case Qt::Key_Enter:
+    case Qt::Key_Return:
+        return ImGuiKey_Enter;
+    case Qt::Key_Escape:
+        return ImGuiKey_Escape;
+    case Qt::Key_Control:
+        return ImGuiKey_LeftCtrl;
+    case Qt::Key_Shift:
+        return ImGuiKey_LeftShift;
+    case Qt::Key_Alt:
+        return ImGuiKey_LeftAlt;
+    default:
+        if (key &gt;= Qt::Key_A &amp;&amp; key &lt;= Qt::Key_Z)
+            return static_cast&lt;ImGuiKey&gt;(ImGuiKey_A + (key - Qt::Key_A));
+        if (key &gt;= Qt::Key_0 &amp;&amp; key &lt;= Qt::Key_9)
+            return static_cast&lt;ImGuiKey&gt;(ImGuiKey_0 + (key - Qt::Key_0));
+        return ImGuiKey_None;
+    }
+}
+
+GLWidget::GLWidget(QWidget *parent)
+    : QOpenGLWidget(parent)
+{
+    setMouseTracking(true);
+    setFocusPolicy(Qt::StrongFocus);
+
+    // Trigger ~60 FPS updates for dynamic 3D plotting
+    connect(&amp;m_updateTimer, &amp;QTimer::timeout, this, QOverload&lt;&gt;::of(&amp;GLWidget::update));
+    m_updateTimer.start(16);
+}
+
+GLWidget::~GLWidget()
+{
+    m_updateTimer.stop();
+    makeCurrent();
+    ImGui_ImplOpenGL3_Shutdown();
+    ImPlot3D::DestroyContext();
+    ImGui::DestroyContext();
+    doneCurrent();
+}
+
+void GLWidget::initializeGL()
+{
+    initializeOpenGLFunctions();
+
+    // Dear ImGui &amp; ImPlot3D setup
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImPlot3D::CreateContext();
+
+    ImGuiIO &amp;io = ImGui::GetIO();
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+
+    ImGui::StyleColorsDark();
+    ImGui_ImplOpenGL3_Init("#version 330");
+
+    m_timer.start();
+}
+
+void GLWidget::resizeGL(int w, int h)
+{
+    glViewport(0, 0, w, h);
+}
+
+void GLWidget::paintGL()
+{
+    glClearColor(0.12f, 0.12f, 0.14f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    ImGuiIO &amp;io = ImGui::GetIO();
+    io.DisplaySize = ImVec2(static_cast&lt;float&gt;(width()), static_cast&lt;float&gt;(height()));
+    float dpr = static_cast&lt;float&gt;(devicePixelRatio());
+    io.DisplayFramebufferScale = ImVec2(dpr, dpr);
+
+    float dt = static_cast&lt;float&gt;(m_timer.restart()) / 1000.0f;
+    io.DeltaTime = dt &gt; 0.0f ? dt : (1.0f / 60.0f);
+
+    // Update dynamic 3D helix data
+    static float phase = 0.0f;
+    phase += io.DeltaTime * 1.5f;
+
+    constexpr int N = 200;
+    std::array&lt;float, N&gt; xs{};
+    std::array&lt;float, N&gt; ys{};
+    std::array&lt;float, N&gt; zs{};
+    for (int i = 0; i &lt; N; ++i)
+    {
+        float t = static_cast&lt;float&gt;(i) / static_cast&lt;float&gt;(N - 1);
+        float angle = t * 6.0f * 3.14159265f + phase;
+        xs[i] = 0.5f + 0.35f * std::cos(angle);
+        ys[i] = 0.5f + 0.35f * std::sin(angle);
+        zs[i] = t;
+    }
+
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui::NewFrame();
+
+    // Fill the window cleanly
+    ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(io.DisplaySize, ImGuiCond_Always);
+    ImGui::Begin("ImPlot3D", nullptr,
+                 ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
+
+    if (ImPlot3D::BeginPlot("Dynamic 3D Helix", ImVec2(-1.0f, -1.0f)))
+    {
+        ImPlot3D::PlotLine("Helix", xs.data(), ys.data(), zs.data(), N);
+        ImPlot3D::EndPlot();
+    }
+
+    ImGui::End();
+
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+}
+
+void GLWidget::mousePressEvent(QMouseEvent *event)
+{
+    int button = -1;
+    if (event-&gt;button() == Qt::LeftButton)
+        button = 0;
+    if (event-&gt;button() == Qt::RightButton)
+        button = 1;
+    if (event-&gt;button() == Qt::MiddleButton)
+        button = 2;
+
+    if (button != -1)
+        ImGui::GetIO().AddMouseButtonEvent(button, true);
+
+    update();
+}
+
+void GLWidget::mouseReleaseEvent(QMouseEvent *event)
+{
+    int button = -1;
+    if (event-&gt;button() == Qt::LeftButton)
+        button = 0;
+    if (event-&gt;button() == Qt::RightButton)
+        button = 1;
+    if (event-&gt;button() == Qt::MiddleButton)
+        button = 2;
+
+    if (button != -1)
+        ImGui::GetIO().AddMouseButtonEvent(button, false);
+
+    update();
+}
+
+void GLWidget::mouseMoveEvent(QMouseEvent *event)
+{
+    ImGui::GetIO().AddMousePosEvent(static_cast&lt;float&gt;(event-&gt;position().x()),
+                                    static_cast&lt;float&gt;(event-&gt;position().y()));
+    update();
+}
+
+void GLWidget::wheelEvent(QWheelEvent *event)
+{
+    QPoint numPixels = event-&gt;pixelDelta();
+    QPoint numDegrees = event-&gt;angleDelta() / 8;
+
+    if (!numPixels.isNull())
+    {
+        ImGui::GetIO().AddMouseWheelEvent(static_cast&lt;float&gt;(numPixels.x()) * 0.1f,
+                                          static_cast&lt;float&gt;(numPixels.y()) * 0.1f);
+    }
+    else if (!numDegrees.isNull())
+    {
+        ImGui::GetIO().AddMouseWheelEvent(static_cast&lt;float&gt;(numDegrees.x()) / 15.0f,
+                                          static_cast&lt;float&gt;(numDegrees.y()) / 15.0f);
+    }
+    update();
+}
+
+void GLWidget::keyPressEvent(QKeyEvent *event)
+{
+    ImGuiKey imguiKey = QtKeyToImGuiKey(event-&gt;key());
+    if (imguiKey != ImGuiKey_None)
+    {
+        ImGui::GetIO().AddKeyEvent(imguiKey, true);
+    }
+    if (!event-&gt;text().isEmpty())
+    {
+        ImGui::GetIO().AddInputCharactersUTF8(event-&gt;text().toUtf8().constData());
+    }
+    update();
+}
+
+void GLWidget::keyReleaseEvent(QKeyEvent *event)
+{
+    ImGuiKey imguiKey = QtKeyToImGuiKey(event-&gt;key());
+    if (imguiKey != ImGuiKey_None)
+    {
+        ImGui::GetIO().AddKeyEvent(imguiKey, false);
+    }
+    update();
+}
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent)
+{
+    setWindowTitle("Qt 6 Dynamic + ImPlot3D + OpenGL 3.3 Core");
+    resize(640, 480);
+
+    m_glWidget = new GLWidget(this);
+    setCentralWidget(m_glWidget);
+}</code></pre>
+
+    <!-- Step 5 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">5. Configure, Build, Run, and Debug in VSCodium (<code>dist/win</code>)</span>
+        <span class="data-ru">5. Конфигурация, сборка, запуск и отладка в VSCodium (<code>dist/win</code>)</span>
+    </h3>
+    <ol>
+        <li>
+            <span class="data-en">When VSCodium asks whether you trust the folder, click <strong>Yes, I trust the authors</strong> (or click the bottom-left <strong>Trust</strong> / <strong>Restricted Mode</strong> button and choose <strong>Trust</strong>) so CMake Tools, <code>clangd</code>, and <strong>CodeLLDB</strong> activate.</span>
+            <span class="data-ru">Когда VSCodium спросит о доверии к папке, нажмите <strong>Yes, I trust the authors</strong> (или нажмите кнопку <strong>Trust</strong> / <strong>Restricted Mode</strong> в левом нижнем углу и выберите <strong>Trust</strong>), чтобы активировать CMake Tools, <code>clangd</code> и <strong>CodeLLDB</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">Click the <strong>CMake</strong> icon on the left Activity Bar. Under <strong>Project Status → Configure</strong> (or press <code>Ctrl+Shift+P</code> → <strong>CMake: Select Configure Preset</strong>), select <strong>Windows Clang-CL Debug</strong>. If asked for a Build Preset, select <strong>[Default]</strong>. Wait until the Output panel prints <code>Configuring done</code> and <code>compile_commands.json</code> appears in the Explorer.</span>
+            <span class="data-ru">Откройте вкладку <strong>CMake</strong> на левой панели Activity Bar. В разделе <strong>Project Status → Configure</strong> (или через <code>Ctrl+Shift+P</code> → <strong>CMake: Select Configure Preset</strong>) выберите <strong>Windows Clang-CL Debug</strong>. При запросе Build Preset выберите <strong>[Default]</strong>. Дождитесь сообщения <code>Configuring done</code> в панели Output и появления <code>compile_commands.json</code> в проводнике.</span>
+        </li>
+        <li>
+            <span class="data-en">If your open C++ files show red underlines right after configuring, press <code>Ctrl+Shift+P</code> and run <strong>clangd: Restart language server</strong> so <code>clangd</code> reloads your Qt 6, Dear ImGui, and ImPlot3D include paths from <code>compile_commands.json</code>.</span>
+            <span class="data-ru">Если сразу после конфигурации в открытых C++-файлах видны красные подчёркивания, нажмите <code>Ctrl+Shift+P</code> и выполните <strong>clangd: Restart language server</strong>, чтобы <code>clangd</code> загрузил пути к Qt 6, Dear ImGui и ImPlot3D из <code>compile_commands.json</code>.</span>
+        </li>
+        <li>
+            <span class="data-en">Press <code>F7</code> to build, then click <strong>▷</strong> (Run) on the bottom status bar. VSCodium compiles <code>dist/win/debug/app.exe</code> (with PDB symbols in <code>dist/win/debug/app.pdb</code>) and opens an interactive 3D helix plot window. Drag with the left mouse button to orbit and scroll the mouse wheel to zoom.</span>
+            <span class="data-ru">Нажмите <code>F7</code> для сборки, а затем <strong>▷</strong> (Запуск) на нижней панели состояния. VSCodium соберёт <code>dist/win/debug/app.exe</code> (с PDB-символами в <code>dist/win/debug/app.pdb</code>) и откроет окно с интерактивной 3D-спиралью. Перетаскивайте левой кнопкой мыши для вращения и используйте колесо мыши для масштабирования.</span>
+        </li>
+        <li>
+            <span class="data-en">To debug with breakpoints, open <code>src/mainwindow.cpp</code>, click to the left of a line number inside <code>GLWidget::paintGL()</code> to place a red breakpoint dot, and press <code>F5</code> to launch <strong>Debug (LLDB)</strong>.</span>
+            <span class="data-ru">Для отладки с точками останова откройте <code>src/mainwindow.cpp</code>, щёлкните слева от номера строки внутри <code>GLWidget::paintGL()</code>, чтобы поставить красную точку останова, и нажмите <code>F5</code> для запуска <strong>Debug (LLDB)</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">To build and run the Release binary, click the pencil icon next to the active preset in <strong>Project Status → Configure</strong> and switch to <strong>Windows Clang-CL Release</strong>, press <code>F7</code> to build <code>dist/win/release/app.exe</code>, and then click <strong>▷</strong> to run it.</span>
+            <span class="data-ru">Чтобы собрать и запустить Release-версию, нажмите значок карандаша рядом с активным пресетом в <strong>Project Status → Configure</strong>, переключитесь на <strong>Windows Clang-CL Release</strong>, нажмите <code>F7</code> для сборки <code>dist/win/release/app.exe</code>, а затем нажмите <strong>▷</strong> для запуска.</span>
+        </li>
+    </ol>
+
+    <div class="alert alert-warning">
+        <span class="data-en">
+            <strong>Troubleshooting:</strong>
+            <ul class="mb-0 mt-2">
+                <li><strong>If clicking ▷ exits immediately with no window (red error dot in terminal):</strong> Qt's DLLs were not in the terminal's <code>PATH</code>. Make sure <code>.vscode/settings.json</code> includes <code>terminal.integrated.env.windows</code>, click the trash can icon on the <code>CMake/Launch</code> terminal tab (or restart VSCodium), and click <strong>▷</strong> again.</li>
+                <li><strong>If pressing <code>F5</code> shows <code>Process prematurely exited with 0xc0000135</code>:</strong> On some Windows setups VSCodium passes lowercase <code>path</code> or uppercase <code>PATH</code> instead of mixed-case <code>Path</code>. Change <code>"Path"</code> in <code>.vscode/launch.json</code> to <code>"path"</code> (or <code>"PATH"</code>) to match the key inherited on your system.</li>
+                <li><strong>If CMake cannot find Dear ImGui or ImPlot3D headers:</strong> Verify that <code>C:\libs\imgui-1.93.1\imgui.h</code> and <code>C:\libs\implot3d-0.5\implot3d.h</code> exist directly without double-nested folders, then run <code>Ctrl+Shift+P</code> → <strong>CMake: Delete Cache and Reconfigure</strong>.</li>
+                <li><strong>If CMake reports that <code>clang-cl</code>, <code>rc</code>, or Windows SDK libraries were not found (or picks up WinLibs tools):</strong> Verify <code>C:\Program Files\LLVM\bin</code> and <code>C:\Tools\ninja</code> exist and appear in <code>CMakePresets.json</code>, close <strong>all</strong> VSCodium windows completely, open <strong>x64 Native Tools Command Prompt for VS</strong>, navigate to your project folder, run <code>codium .</code>, and execute <code>Ctrl+Shift+P</code> → <strong>CMake: Delete Cache and Reconfigure</strong>.</li>
+            </ul>
+        </span>
+        <span class="data-ru">
+            <strong>Устранение проблем:</strong>
+            <ul class="mb-0 mt-2">
+                <li><strong>Если при нажатии ▷ программа сразу завершается без окна (красный значок ошибки в терминале):</strong> DLL-библиотеки Qt не попали в <code>PATH</code> терминала. Убедитесь, что в <code>.vscode/settings.json</code> добавлен блок <code>terminal.integrated.env.windows</code>, удалите старую вкладку терминала <code>CMake/Launch</code> (значок корзины) или перезапустите VSCodium и снова нажмите <strong>▷</strong>.</li>
+                <li><strong>Если при нажатии <code>F5</code> появляется ошибка <code>Process prematurely exited with 0xc0000135</code>:</strong> На некоторых конфигурациях Windows VSCodium передаёт переменную <code>path</code> в нижнем регистре или <code>PATH</code> в верхнем вместо <code>Path</code>. Замените <code>"Path"</code> в <code>.vscode/launch.json</code> на <code>"path"</code> (или <code>"PATH"</code>) в соответствии с регистром вашей системы.</li>
+                <li><strong>Если CMake не находит заголовочные файлы Dear ImGui или ImPlot3D:</strong> Проверьте, что файлы <code>C:\libs\imgui-1.93.1\imgui.h</code> и <code>C:\libs\implot3d-0.5\implot3d.h</code> лежат напрямую без лишней вложенной папки, затем выполните <code>Ctrl+Shift+P</code> → <strong>CMake: Delete Cache and Reconfigure</strong>.</li>
+                <li><strong>Если CMake сообщает, что <code>clang-cl</code>, <code>rc</code> или библиотеки Windows SDK не найдены (либо выбирает инструменты из WinLibs):</strong> Убедитесь, что папки <code>C:\Program Files\LLVM\bin</code> и <code>C:\Tools\ninja</code> существуют и указаны в <code>CMakePresets.json</code>, полностью закройте <strong>все</strong> окна VSCodium, откройте <strong>x64 Native Tools Command Prompt for VS</strong>, перейдите в папку проекта, выполните <code>codium .</code> и затем <code>Ctrl+Shift+P</code> → <strong>CMake: Delete Cache and Reconfigure</strong>.</li>
+            </ul>
+        </span>
+    </div>
+
+    <!-- Step 6 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">6. Deploy the Release Build with <code>windeployqt.exe</code></span>
+        <span class="data-ru">6. Подготовка Release-сборки к распространению через <code>windeployqt.exe</code></span>
+    </h3>
+    <p>
+        <span class="data-en">
+            Because Dear ImGui and ImPlot3D are compiled statically into <code>app.exe</code>, only Qt's runtime DLLs and platform plugins need to be deployed alongside your executable. Prepare a portable Release package in four quick steps:
+        </span>
+        <span class="data-ru">
+            Поскольку Dear ImGui и ImPlot3D компилируются статически прямо в <code>app.exe</code>, рядом с исполняемым файлом нужно разместить только DLL-библиотеки и плагины Qt. Подготовьте переносимый Release-пакет за четыре шага:
+        </span>
+    </p>
+    <ol>
+        <li>
+            <span class="data-en">Make sure you have built the <strong>Windows Clang-CL Release</strong> preset so <code>dist/win/release/app.exe</code> is up to date.</span>
+            <span class="data-ru">Убедитесь, что вы собрали пресет <strong>Windows Clang-CL Release</strong> и файл <code>dist/win/release/app.exe</code> актуален.</span>
+        </li>
+        <li>
+            <span class="data-en">Create a clean folder (for example, <code>dist/win/package</code> or <code>implot3d-opengl-qt6-dynamic-clang-msvc-vscodium-x64</code>) and copy <code>dist/win/release/app.exe</code> into it.</span>
+            <span class="data-ru">Создайте пустую папку (например, <code>dist/win/package</code> или <code>implot3d-opengl-qt6-dynamic-clang-msvc-vscodium-x64</code>) и скопируйте в неё <code>dist/win/release/app.exe</code>.</span>
+        </li>
+        <li>
+            <span class="data-en">Open <strong>x64 Native Tools Command Prompt for VS</strong>, navigate into that clean folder, and run <strong>one</strong> of the <code>windeployqt.exe</code> commands below depending on the package size you want:</span>
+            <span class="data-ru">Откройте <strong>x64 Native Tools Command Prompt for VS</strong>, перейдите в эту новую папку и выполните <strong>одну</strong> из команд <code>windeployqt.exe</code> ниже в зависимости от нужного размера сборки:</span>
+        </li>
+    </ol>
+    <pre><code class="language-bash">cd C:\projects\implot3d-opengl-qt6-dynamic-clang-msvc-vscodium\dist\win\package</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en"><strong>Option 1 — Smallest (~30 MB):</strong> skips unused DirectX shader compilers, omits <code>vc_redist.x64.exe</code> (assumes target Windows PCs already have the Microsoft VC++ Redistributable installed), and skips unused plugins (<code>imageformats</code>, <code>iconengines</code>, <code>networkinformation</code>, <code>tls</code>, <code>generic</code>, which also avoids copying <code>Qt6Network.dll</code> and <code>Qt6Svg.dll</code>):</span>
+        <span class="data-ru"><strong>Вариант 1 — Минимальный размер (~30 МБ):</strong> исключает неиспользуемые шейдерные компиляторы DirectX, не включает <code>vc_redist.x64.exe</code> (предполагается, что на целевом ПК уже установлен Microsoft VC++ Redistributable) и пропускает неиспользуемые плагины (<code>imageformats</code>, <code>iconengines</code>, <code>networkinformation</code>, <code>tls</code>, <code>generic</code>, что также исключает копирование <code>Qt6Network.dll</code> и <code>Qt6Svg.dll</code>):</span>
+    </p>
+    <pre><code class="language-bash">C:\Qt\6.12.1_dynamic_clang_msvc\bin\windeployqt.exe --release --no-translations --no-system-d3d-compiler --no-system-dxc-compiler --no-compiler-runtime --skip-plugin-types imageformats,iconengines,networkinformation,tls,generic app.exe</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en"><strong>Option 2 — Without DirectX shader compilers (~50 MB):</strong> skips unused DirectX shader compilers, while keeping default Qt plugins and <code>vc_redist.x64.exe</code> for fresh PCs:</span>
+        <span class="data-ru"><strong>Вариант 2 — Без шейдерных компиляторов DirectX (~50 МБ):</strong> исключает неиспользуемые шейдерные компиляторы DirectX, но сохраняет стандартные плагины Qt и <code>vc_redist.x64.exe</code> для «чистых» ПК:</span>
+    </p>
+    <pre><code class="language-bash">C:\Qt\6.12.1_dynamic_clang_msvc\bin\windeployqt.exe --release --no-translations --no-system-d3d-compiler --no-system-dxc-compiler app.exe</code></pre>
+
+    <p class="mt-3 mb-1">
+        <span class="data-en"><strong>Option 3 — Full default (~70 MB):</strong> keeps all default Qt dependencies detected by <code>windeployqt</code>, including DirectX shader compilers and <code>vc_redist.x64.exe</code>:</span>
+        <span class="data-ru"><strong>Вариант 3 — Полный стандартный набор (~70 МБ):</strong> сохраняет все зависимости по умолчанию, включая шейдерные компиляторы DirectX и <code>vc_redist.x64.exe</code>:</span>
+    </p>
+    <pre><code class="language-bash">C:\Qt\6.12.1_dynamic_clang_msvc\bin\windeployqt.exe --release --no-translations app.exe</code></pre>
+
+    <div class="alert alert-info mt-3">
+        <span class="data-en"><strong>Note:</strong> If you switch from one option to another in the same folder, delete everything except <code>app.exe</code> before re-running <code>windeployqt.exe</code>, because it does not remove previously copied files.</span>
+        <span class="data-ru"><strong>Примечание:</strong> Если вы хотите попробовать другой вариант в той же папке, предварительно удалите из неё всё, кроме <code>app.exe</code>, так как <code>windeployqt.exe</code> не удаляет ранее скопированные файлы.</span>
+    </div>
+
+    <ol start="4">
+        <li>
+            <span class="data-en">Double-click <code>app.exe</code> inside the package folder to verify it launches independently, then compress that folder into a <code>.zip</code> archive ready to share.</span>
+            <span class="data-ru">Запустите <code>app.exe</code> двойным кликом внутри папки пакета, чтобы убедиться в автономной работе, после чего упакуйте эту папку в архив <code>.zip</code> для распространения.</span>
+        </li>
+    </ol>
+
+    <!-- Step 7 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">7. Optional: <code>.gitignore</code></span>
+        <span class="data-ru">7. Дополнительно: <code>.gitignore</code></span>
+    </h3>
+    <p>
+        <span class="data-en">If you track your project with Git, add generated build files, <code>clangd</code> cache, and optional Qt Creator metadata to <code>.gitignore</code>:</span>
+        <span class="data-ru">Если вы используете Git, добавьте сгенерированные файлы сборки, кэш <code>clangd</code> и необязательные метаданные Qt Creator в <code>.gitignore</code>:</span>
+    </p>
+    <pre><code class="language-bash"># Build Artifacts
+build/
+dist/
+compile_commands.json
+
+# IDE Metadata
+.cache/
+.qtcreator/</code></pre>
+
+    <!-- License Note -->
+    <div class="alert alert-success mt-5">
+        <h5 class="fw-bold">
+            <span class="data-en">Note on Licenses (LGPLv3 &amp; MIT)</span>
+            <span class="data-ru">Примечание о лицензиях (LGPLv3 и MIT)</span>
+        </h5>
+        <span class="data-en">
+            Dear ImGui and ImPlot3D use the permissive <strong>MIT</strong> license, and dynamic linking against Qt <code>.dll</code> files complies with <strong>LGPLv3</strong> without requiring you to open-source your application or distribute <code>.obj</code> files—as long as users can replace the Qt DLLs, and you include the relevant license notices with your distributed archive.
+        </span>
+        <span class="data-ru">
+            Dear ImGui и ImPlot3D распространяются под свободной лицензией <strong>MIT</strong>, а динамическая линковка с библиотеками Qt (<code>.dll</code>) соответствует лицензии <strong>LGPLv3</strong> и не обязывает открывать исходный код вашего приложения или предоставлять файлы <code>.obj</code> — достаточно не препятствовать замене DLL-файлов Qt пользователем и приложить уведомления о лицензиях к распространяемому архиву.
+        </span>
+    </div>
+
+    <section class="mt-5 pt-4 border-top text-center">
+        <p class="lead mb-3">
+            <span class="data-en">Complete source code is available on GitHub:</span>
+            <span class="data-ru">Полный исходный код доступен на GitHub:</span>
+        </p>
+        <a href="https://github.com/ivan-enzhaev/implot3d-opengl-qt6-dynamic-clang-msvc-vscodium" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg px-4 shadow-sm">
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Смотреть на GitHub</span>
+        </a>
+    </section>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-c.min.js"></script>
+            <script src="/libs/prism/1.30.0/components/prism-cpp.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-json.min.js"></script>
+        </block>
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
