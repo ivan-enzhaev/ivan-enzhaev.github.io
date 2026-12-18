@@ -274,14 +274,14 @@
             <span class="data-ru">Шаг 2: Создание скрипта сборки</span>
         </h2>
         <p>
-            <span class="data-en">In the root directory of the extracted SDL3 source folder, create an empty file named <code>build-android-64-bit.bat</code> and paste the following content into it:</span>
-            <span class="data-ru">В корневой директории распакованного исходного кода SDL3 создайте пустой файл <code>build-android-64-bit.bat</code> и вставьте в него следующее содержимое:</span>
+            <span class="data-en">In the root directory of the extracted SDL3 source folder, create an empty file named <code>build-android-arm64-shared.bat</code> and paste the following content into it:</span>
+            <span class="data-ru">В корневой директории распакованного исходного кода SDL3 создайте пустой файл <code>build-android-arm64-shared.bat</code> и вставьте в него следующее содержимое:</span>
         </p>
 
         <pre><code class="language-bash">@echo off
 
 set NDK=C:/AndroidSDK/ndk/28.2.13676358
-set BUILD_DIR=build-android-64
+set BUILD_DIR=build-android-arm64-shared
 
 if exist %BUILD_DIR% rmdir /s /q %BUILD_DIR%
 mkdir %BUILD_DIR%
@@ -328,7 +328,7 @@ cmake --build . --parallel --target install</code></pre>
             <span class="data-en">Run the build script:</span>
             <span class="data-ru">Запустите скрипт сборки:</span>
         </p>
-        <pre><code class="language-bash">build-android-64-bit.bat</code></pre>
+        <pre><code class="language-bash">build-android-arm64-shared.bat</code></pre>
 
         <p class="mt-3">
             <span class="data-en">Once completed, your compiled shared library <code>libSDL3.so</code> along with header files will be installed in <code>C:\libs\sdl3-3.4.22-android\arm64-v8a</code>.</span>
