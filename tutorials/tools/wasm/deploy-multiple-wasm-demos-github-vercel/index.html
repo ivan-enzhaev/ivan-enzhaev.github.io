@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    Host Unlimited WebAssembly Demos in One Vercel Project via GitHub
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container py-4">
+    <h1 class="mb-3">
+        <span class="data-en">Host Unlimited WebAssembly Demos in One Vercel Project via GitHub</span>
+        <span class="data-ru">Хостинг множества WebAssembly-демо в одном проекте Vercel через GitHub</span>
+    </h1>
+
+    <p class="lead">
+        <span class="data-en">
+            Vercel's free Hobby plan limits you to 200 projects. Instead of creating a separate Vercel project for every tutorial example, you can store all your prebuilt static demos in a single GitHub repository and deploy them all inside <strong>one</strong> Vercel project—with zero C++/CMake rebuilding on Vercel and virtually zero SSD usage on your PC.
+        </span>
+        <span class="data-ru">
+            Бесплатный тариф Hobby в Vercel ограничен 200 проектами. Вместо создания отдельного проекта Vercel для каждого примера из урока вы можете хранить все готовые статические сборки в одном репозитории GitHub и публиковать их в рамках <strong>одного</strong> проекта Vercel—без повторной сборки C++/CMake на стороне Vercel и почти без расхода места на SSD.
+        </span>
+    </p>
+
+    <div class="alert alert-info">
+        <strong><span class="data-en">Prerequisite / Example Project:</span><span class="data-ru">Предварительное требование / Пример проекта:</span></strong>
+        <ul class="mb-0 mt-2">
+            <li>
+                <a href="/tutorials/sdl3-opengl/wasm/wasm-single-file-offline-vscodium-cmake-gles3-cpp" class="lang-link-dynamic">
+                    <span class="data-en">Run Emscripten WebAssembly Offline via index.html in VSCodium (OpenGL ES 3.0, C++, CMake &amp; -sSINGLE_FILE=1)</span>
+                    <span class="data-ru">Запуск WebAssembly (Emscripten) офлайн через index.html в VSCodium (OpenGL ES 3.0, C++, CMake и -sSINGLE_FILE=1)</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <h2 class="mt-4">
+        <span class="data-en">1. Why Use One Repository + One Vercel Project?</span>
+        <span class="data-ru">1. Зачем использовать один репозиторий и один проект Vercel?</span>
+    </h2>
+    <ul>
+        <li>
+            <span class="data-en"><strong>Bypass the 200-project limit &amp; avoid truncated URLs:</strong> Each example lives in its own subfolder (<code>https://&lt;your-name&gt;.vercel.app/demos/&lt;example-name&gt;/</code>) inside one Vercel project, so long example names are never cut off.</span>
+            <span class="data-ru"><strong>Обход лимита в 200 проектов и длинных URL:</strong> Каждый пример живёт в своей подпапке (<code>https://&lt;your-name&gt;.vercel.app/demos/&lt;example-name&gt;/</code>) внутри одного проекта Vercel, поэтому длинные названия примеров не обрезаются.</span>
+        </li>
+        <li>
+            <span class="data-en"><strong>All builds stay backed up on GitHub:</strong> Your source code stays clean in each tutorial repo, while every ready-to-run build is safely stored in one repository. If you ever switch to Cloudflare Pages, Netlify, or GitHub Pages, you only reconnect one repository.</span>
+            <span class="data-ru"><strong>Все сборки сохранены на GitHub:</strong> Исходный код остаётся чистым в репозитории каждого урока, а готовые сборки надёжно хранятся в одном репозитории. При переходе на Cloudflare Pages, Netlify или GitHub Pages достаточно переподключить один репозиторий.</span>
+        </li>
+        <li>
+            <span class="data-en"><strong>No SSD bloat:</strong> Using GitHub's web upload or a Git sparse clone, you never have to download existing demos to your computer just to add a new one.</span>
+            <span class="data-ru"><strong>Экономия места на SSD:</strong> С помощью загрузки через браузер или разреженного клонирования Git (sparse clone) вам не нужно скачивать старые демо на компьютер, чтобы добавить новое.</span>
+        </li>
+    </ul>
+
+    <h2 class="mt-4">
+        <span class="data-en">2. Check Relative Paths in <code>index.html</code></span>
+        <span class="data-ru">2. Проверьте относительные пути в <code>index.html</code></span>
+    </h2>
+    <p>
+        <span class="data-en">
+            Because each demo will be served from a subfolder like <code>/demos/&lt;example-name&gt;/</code> instead of the domain root <code>/</code>, make sure <code>public/index.html</code> uses a <strong>relative</strong> path without a leading slash:
+        </span>
+        <span class="data-ru">
+            Поскольку каждое демо будет открываться из подпапки <code>/demos/&lt;example-name&gt;/</code>, а не из корня сайта <code>/</code>, убедитесь, что в <code>public/index.html</code> используется <strong>относительный</strong> путь без ведущего слеша:
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-html">&lt;!-- Good: works in any subfolder --&gt;
+&lt;script async src="js/app.js"&gt;&lt;/script&gt;
+
+&lt;!-- Avoid: leading "/" breaks subfolder hosting --&gt;
+&lt;!-- &lt;script async src="/js/app.js"&gt;&lt;/script&gt; --&gt;</code></pre>
+    <p>
+        <span class="data-en">
+            The same rule applies to any textures, models, or shaders you load—always use relative paths like <code>assets/texture.png</code> rather than <code>/assets/texture.png</code>.
+            For web hosting, you can also set <code>WASM_SINGLE_FILE OFF</code> in <code>CMakeLists.txt</code> so Vercel serves the smaller <code>app.js</code> + <code>app.wasm</code> pair.
+        </span>
+        <span class="data-ru">
+            То же правило касается любых текстур, моделей или шейдеров—всегда используйте относительные пути вроде <code>assets/texture.png</code> вместо <code>/assets/texture.png</code>.
+            Для веб-хостинга также можно выставить <code>WASM_SINGLE_FILE OFF</code> в <code>CMakeLists.txt</code>, чтобы Vercel отдавал более компактную пару <code>app.js</code> + <code>app.wasm</code>.
+        </span>
+    </p>
+
+    <h2 class="mt-4">
+        <span class="data-en">3. Create One Repository on GitHub</span>
+        <span class="data-ru">3. Создайте один репозиторий на GitHub</span>
+    </h2>
+    <ol>
+        <li>
+            <span class="data-en">On GitHub, create a new repository (for example, <code>demos</code>). It can be <strong>Public</strong> or <strong>Private</strong>—Vercel's free Hobby plan supports both.</span>
+            <span class="data-ru">Создайте новый репозиторий на GitHub (например, <code>demos</code>). Он может быть <strong>Public</strong> или <strong>Private</strong>—бесплатный тариф Vercel Hobby поддерживает оба варианта.</span>
+        </li>
+        <li>
+            <span class="data-en">Check <strong>Add a README file</strong> so the <code>main</code> branch is created right away.</span>
+            <span class="data-ru">Отметьте <strong>Add a README file</strong>, чтобы сразу создалась ветка <code>main</code>.</span>
+        </li>
+        <li>
+            <span class="data-en">Keep the repository root clean by storing your examples inside a <code>demos/</code> subfolder (leaving the root free for <code>README.md</code> or an optional landing <code>index.html</code>).</span>
+            <span class="data-ru">Чтобы не захламлять корень репозитория, храните примеры внутри подпапки <code>demos/</code> (тогда в корне останутся только <code>README.md</code> или главная страница <code>index.html</code>).</span>
+        </li>
+    </ol>
+
+    <h2 class="mt-4">
+        <span class="data-en">4. Connect the Repository to Vercel (One Time Only)</span>
+        <span class="data-ru">4. Подключите репозиторий к Vercel (один раз)</span>
+    </h2>
+    <ol>
+        <li>
+            <span class="data-en">Open <a href="https://vercel.com/new" target="_blank" rel="noopener noreferrer">vercel.com/new</a> and import your GitHub repository.</span>
+            <span class="data-ru">Откройте <a href="https://vercel.com/new" target="_blank" rel="noopener noreferrer">vercel.com/new</a> и импортируйте ваш репозиторий с GitHub.</span>
+        </li>
+        <li>
+            <span class="data-en">Set <strong>Project Name</strong> to a short unique name (for example, <code>&lt;your-name&gt;</code> or <code>&lt;your-name&gt;-demos</code>).</span>
+            <span class="data-ru">Укажите короткое уникальное имя в <strong>Project Name</strong> (например, <code>&lt;your-name&gt;</code> или <code>&lt;your-name&gt;-demos</code>).</span>
+        </li>
+        <li>
+            <span class="data-en">Keep <strong>Root Directory</strong> as <code>./</code> and <strong>Application Preset</strong> set to <strong>Other</strong>.</span>
+            <span class="data-ru">Оставьте <strong>Root Directory</strong> равным <code>./</code>, а <strong>Application Preset</strong> в значении <strong>Other</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">Leave <strong>Build and Output Settings</strong> at their default empty values—your files are already compiled, so Vercel won't run any build step.</span>
+            <span class="data-ru">Оставьте раздел <strong>Build and Output Settings</strong> со стандартными пустыми значениями—ваши файлы уже скомпилированы, поэтому Vercel не будет запускать сборку.</span>
+        </li>
+        <li>
+            <span class="data-en">Click <strong>Deploy</strong>.</span>
+            <span class="data-ru">Нажмите <strong>Deploy</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">
+                On the <strong>Deployed to Production</strong> screen, the preview card will show <strong>"This page doesn't exist" (404)</strong>—this is completely normal because there is no <code>index.html</code> in the repository root yet (only <code>README.md</code>). Click <strong>Continue to Project</strong> to open your dashboard and check your URL under <strong>Domains</strong>.
+            </span>
+            <span class="data-ru">
+                На экране <strong>Deployed to Production</strong> в окне предпросмотра появится сообщение <strong>«This page doesn't exist» (404)</strong>—это абсолютно нормально, так как в корне репозитория пока нет <code>index.html</code> (там только <code>README.md</code>). Нажмите <strong>Continue to Project</strong>, чтобы открыть панель проекта и посмотреть ваш адрес в разделе <strong>Domains</strong>.
+            </span>
+        </li>
+        <li>
+            <span class="data-en">
+                If Vercel appended a random suffix to your domain (such as <code>&lt;your-name&gt;-iota.vercel.app</code>), you can claim the clean subdomain manually: click <strong>+</strong> next to <strong>Domains</strong> (or open <strong>Domains</strong> in the left sidebar), click <strong>Connect an existing domain</strong> (skip the paid domain search box), enter <code>&lt;your-name&gt;.vercel.app</code>, and add it. Once the new domain is active, click <strong>... → Disconnect Domain</strong> on the old suffixed domain and confirm by clicking <strong>Remove</strong>. Optionally, you can add a simple <code>index.html</code> in the repository root later so the root URL displays a list of links instead of 404.
+            </span>
+            <span class="data-ru">
+                Если Vercel автоматически добавил к домену случайный суффикс (например, <code>&lt;your-name&gt;-iota.vercel.app</code>), попробуйте занять чистое имя вручную: нажмите <strong>+</strong> рядом с <strong>Domains</strong> (или откройте <strong>Domains</strong> в левом меню), выберите <strong>Connect an existing domain</strong> (не используйте верхний поиск платных доменов), введите <code>&lt;your-name&gt;.vercel.app</code> и добавьте его. Когда новый домен станет активным, нажмите <strong>... → Disconnect Domain</strong> на старом домене с суффиксом и подтвердите нажатием <strong>Remove</strong>. По желанию позже можно добавить простой <code>index.html</code> в корень репозитория, чтобы на главной странице отображался список ссылок вместо 404.
+            </span>
+        </li>
+    </ol>
+
+    <h2 class="mt-4">
+        <span class="data-en">5. Add a New Demo Without Downloading Existing Ones</span>
+        <span class="data-ru">5. Добавляйте новые демо без скачивания старых</span>
+    </h2>
+    <p>
+        <span class="data-en">
+            After building your C++/SDL3 project locally, copy the contents of your <code>public</code> folder into a folder named after your example (for example, <code>sdl3-gles3-wasm-single-file-vscodium-cpp</code>, containing <code>index.html</code> and <code>js/</code>). Then upload it into <code>demos/</code> using either method below:
+        </span>
+        <span class="data-ru">
+            После локальной сборки проекта C++/SDL3 скопируйте содержимое папки <code>public</code> в папку с названием примера (например, <code>sdl3-gles3-wasm-single-file-vscodium-cpp</code>, где лежат <code>index.html</code> и <code>js/</code>). Затем загрузите её в <code>demos/</code> одним из двух способов:
+        </span>
+    </p>
+
+    <h3 class="h5 mt-3">
+        <span class="data-en">Option A: GitHub Web UI (Easiest for Beginners)</span>
+        <span class="data-ru">Вариант А: Через веб-интерфейс GitHub (самый простой способ)</span>
+    </h3>
+    <ol>
+        <li>
+            <span class="data-en">Open your repository on GitHub, open the <code>demos</code> folder (or create it via <strong>Add file → Create new file</strong> with <code>demos/.gitkeep</code> the first time), and click <strong>Add file → Upload files</strong>.</span>
+            <span class="data-ru">Откройте ваш репозиторий на GitHub, перейдите в папку <code>demos</code> (или создайте её в первый раз через <strong>Add file → Create new file</strong> с файлом <code>demos/.gitkeep</code>) и нажмите <strong>Add file → Upload files</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">Drag and drop your <code>&lt;example-name&gt;</code> folder onto the page, wait for the files to upload, and click <strong>Commit changes</strong>.</span>
+            <span class="data-ru">Перетащите папку <code>&lt;example-name&gt;</code> на страницу, дождитесь загрузки файлов и нажмите <strong>Commit changes</strong>.</span>
+        </li>
+    </ol>
+
+    <h3 class="h5 mt-3">
+        <span class="data-en">Option B: Git Sparse Clone (Fast Terminal Workflow, ~0 MB Used)</span>
+        <span class="data-ru">Вариант Б: Разреженный клон Git (быстро через терминал, ~0 МБ на диске)</span>
+    </h3>
+    <p>
+        <span class="data-en">
+            This general command fetches only the root directory of your repository and skips downloading all existing demo folders:
+        </span>
+        <span class="data-ru">
+            Эта общая команда скачивает только корневую директорию репозитория и не загружает существующие папки с другими демо:
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-bash"># 1. Clone only the root structure (skips existing demos)
+git clone --filter=blob:none --sparse --depth=1 https://github.com/&lt;your-username&gt;/&lt;your-repo&gt;.git
+cd &lt;your-repo&gt;
+
+# 2. Copy your built "public" contents into:
+#    &lt;your-repo&gt;/demos/&lt;example-name&gt;/
+# 3. Register and push just this new folder
+git sparse-checkout add demos/&lt;example-name&gt;
+git add demos/&lt;example-name&gt;
+git commit -m "Add &lt;example-name&gt;"
+git push</code></pre>
+
+    <p>
+        <span class="data-en">
+            <strong>Practical example</strong> (deploying <code>sdl3-gles3-wasm-single-file-vscodium-cpp</code> to the <code>ivan-enzhaev/demos</code> repository):
+        </span>
+        <span class="data-ru">
+            <strong>Практический пример</strong> (публикация <code>sdl3-gles3-wasm-single-file-vscodium-cpp</code> в репозиторий <code>ivan-enzhaev/demos</code>):
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-bash"># 1. Clone only the root structure (skips existing demos)
+git clone --filter=blob:none --sparse --depth=1 https://github.com/ivan-enzhaev/demos.git
+cd demos
+
+# 2. Copy your built "public" contents into:
+#    demos/demos/sdl3-gles3-wasm-single-file-vscodium-cpp/
+#    (so index.html is at demos/sdl3-gles3-wasm-single-file-vscodium-cpp/index.html inside the repo)
+
+# 3. Register and push just this new folder
+git sparse-checkout add demos/sdl3-gles3-wasm-single-file-vscodium-cpp
+git add demos/sdl3-gles3-wasm-single-file-vscodium-cpp
+git commit -m "Add sdl3-gles3-wasm-single-file-vscodium-cpp"
+git push</code></pre>
+
+    <p>
+        <span class="data-en">
+            You can safely delete the local <code>&lt;your-repo&gt;</code> folder afterward to free up your SSD.
+        </span>
+        <span class="data-ru">
+            После отправки на GitHub локальную папку <code>&lt;your-repo&gt;</code> можно спокойно удалить, чтобы не занимать место на SSD.
+        </span>
+    </p>
+
+    <h2 class="mt-4">
+        <span class="data-en">6. Open Your Live Demo and Update It Later</span>
+        <span class="data-ru">6. Откройте готовое демо и обновляйте его при необходимости</span>
+    </h2>
+    <ul>
+        <li>
+            <span class="data-en">Wait ~5–10 seconds after committing to GitHub—Vercel deploys automatically. Your demo will be live at: <code>https://&lt;your-name&gt;.vercel.app/demos/&lt;example-name&gt;/</code></span>
+            <span class="data-ru">Подождите ~5–10 секунд после коммита на GitHub—Vercel автоматически выполнит деплой. Демо откроется по адресу: <code>https://&lt;your-name&gt;.vercel.app/demos/&lt;example-name&gt;/</code></span>
+        </li>
+        <li>
+            <span class="data-en">
+                <strong>Live result from the practical example:</strong>
+                <a href="https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp/" target="_blank" rel="noopener noreferrer">https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp/</a>
+            </span>
+            <span class="data-ru">
+                <strong>Работающий результат из практического примера:</strong>
+                <a href="https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp/" target="_blank" rel="noopener noreferrer">https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp/</a>
+            </span>
+        </li>
+        <li>
+            <span class="data-en">To update a single existing demo later via terminal, run <code>git sparse-checkout set demos/&lt;example-name&gt;</code> inside a sparse clone to download only that one folder, replace its files, and <code>git push</code>.</span>
+            <span class="data-ru">Чтобы обновить одно из уже загруженных демо позже через терминал, выполните <code>git sparse-checkout set demos/&lt;example-name&gt;</code> внутри sparse-клона—скачается только эта папка; замените файлы и сделайте <code>git push</code>.</span>
+        </li>
+    </ul>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-markup.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
