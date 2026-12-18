@@ -7,7 +7,7 @@
 
 <title>
   
-    Building SDL3 Shared Library for Android (NDK &amp; CMake)
+    Building SDL3 Shared Library for Android (NDK, Ninja &amp; CMake)
   
   | Ivan Enzhaev
 </title>
@@ -213,32 +213,24 @@
 <div class="container bg-white p-5 shadow-sm rounded mb-5">
     <header class="mb-5 border-bottom pb-3">
         <h1 class="fw-bold">
-            <span class="data-en">Building SDL3 Shared Library for Android (NDK &amp; CMake)</span>
-            <span class="data-ru">Сборка динамической библиотеки SDL3 для Android (NDK и CMake)</span>
+            <span class="data-en">Building SDL3 Shared Library for Android (NDK, Ninja &amp; CMake)</span>
+            <span class="data-ru">Сборка динамической библиотеки SDL3 для Android (NDK, Ninja и CMake)</span>
         </h1>
         <p class="lead text-muted">
-            <span class="data-en">A guide to compiling SDL3 source code into a shared library (libSDL3.so) for Android using CMake and NDK.</span>
-            <span class="data-ru">Руководство по компиляции исходного кода SDL3 в динамическую библиотеку (libSDL3.so) для Android с помощью CMake и NDK.</span>
+            <span class="data-en">A guide to compiling SDL3 3.4.22 source code into a shared library (<code>libSDL3.so</code>) for Android on Windows using CMake, Ninja, and NDK.</span>
+            <span class="data-ru">Руководство по компиляции исходного кода SDL3 3.4.22 в динамическую библиотеку (<code>libSDL3.so</code>) для Android на Windows с помощью CMake, Ninja и NDK.</span>
         </p>
     </header>
 
     <div class="alert alert-secondary mb-3">
-        <span class="data-en">Make sure you have set up the required tools and environment by following these instructions:</span>
-        <span class="data-ru">Убедитесь, что вы настроили необходимые инструменты и окружение, следуя этим инструкциям:</span>
-        <ul class="mb-0 mt-2">
-            <li>
-                <a href="/tutorials/tools/mingw/setup-mingw" class="fw-bold text-dark lang-link-dynamic" target="_blank" rel="noopener noreferrer">
-                    <span class="data-en">MinGW &amp; CMake Setup Guide</span>
-                    <span class="data-ru">Руководство по настройке MinGW и CMake</span>
-                </a>
-            </li>
-            <li>
-                <a href="/tutorials/tools/android/android-env/" class="fw-bold text-dark lang-link-dynamic" target="_blank" rel="noopener noreferrer">
-                    <span class="data-en">Android Environment Setup Guide (SDK, NDK, JDK)</span>
-                    <span class="data-ru">Руководство по настройке окружения Android (SDK, NDK, JDK)</span>
-                </a>
-            </li>
-        </ul>
+        <span class="data-en">If you haven't set up the required build tools (Android SDK, NDK, JDK, CMake, and Ninja) on your machine yet, follow this guide first:</span>
+        <span class="data-ru">Если вы ещё не настроили необходимые инструменты сборки (Android SDK, NDK, JDK, CMake и Ninja) на своём компьютере, сначала следуйте этому руководству:</span>
+        <div class="mt-2">
+            <a href="/tutorials/tools/android/android-env/" class="fw-bold text-dark lang-link-dynamic" target="_blank" rel="noopener noreferrer">
+                <span class="data-en">Android Environment Setup for Windows (SDK, NDK, JDK, CMake &amp; Ninja)</span>
+                <span class="data-ru">Настройка окружения Android для Windows (SDK, NDK, JDK, CMake и Ninja)</span>
+            </a>
+        </div>
     </div>
 
     <!-- Step 1: Download Source Code -->
@@ -248,26 +240,26 @@
             <span class="data-ru">Шаг 1: Скачивание исходного кода SDL3</span>
         </h2>
         <p>
-            <span class="data-en">Check and download the latest release (<code>3.4.20</code>) directly from the official SDL repository on GitHub:</span>
-            <span class="data-ru">Проверьте и скачайте последнюю версию (<code>3.4.20</code>) напрямую со страницы релизов SDL на GitHub:</span>
+            <span class="data-en">Download the official SDL3 <code>3.4.22</code> release archive from GitHub:</span>
+            <span class="data-ru">Скачайте официальный архив релиза SDL3 <code>3.4.22</code> с GitHub:</span>
         </p>
-        <p>
-            <a href="https://github.com/libsdl-org/SDL/releases" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+        <p class="d-flex flex-wrap gap-2">
+            <a href="https://github.com/libsdl-org/SDL/releases" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary">
                 <span class="data-en">Open SDL3 Releases (GitHub)</span>
                 <span class="data-ru">Открыть релизы SDL3 (GitHub)</span>
             </a>
-            <a href="https://github.com/libsdl-org/SDL/releases/download/release-3.4.20/SDL3-3.4.20.zip" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm ms-2">
-                <span class="data-en">Direct Download SDL3-3.4.20 (.zip)</span>
-                <span class="data-ru">Прямое скачивание SDL3-3.4.20 (.zip)</span>
+            <a href="https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.zip" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                <span class="data-en">Download SDL3 3.4.22 (.zip)</span>
+                <span class="data-ru">Скачать SDL3 3.4.22 (.zip)</span>
             </a>
         </p>
         <div class="alert alert-warning my-3">
             <strong>
-                <span class="data-en">Warning:</span>
-                <span class="data-ru">Внимание:</span>
+                <span class="data-en">Important:</span>
+                <span class="data-ru">Важно:</span>
             </strong>
-            <span class="data-en">Download the official release archive <code>SDL3-3.4.20.zip</code> attached under "Assets", <strong>not</strong> the auto-generated GitHub "Source code" (.zip/.tar.gz) archives, as they lack necessary generated files and dependencies.</span>
-            <span class="data-ru">Скачивайте официальный архив релиза <code>SDL3-3.4.20.zip</code>, прикреплённый в блоке «Assets», а <strong>не</strong> автоматически сгенерированные исходные коды GitHub «Source code» (.zip/.tar.gz), так как в них отсутствуют необходимые сгенерированные файлы и зависимости.</span>
+            <span class="data-en">Make sure to download the main release archive (<code>SDL3-3.4.22.zip</code>) and <strong>not</strong> the auto-generated <em>"Source code"</em> zip/tar.gz files under Assets.</span>
+            <span class="data-ru">Обязательно скачивайте основной архив релиза (<code>SDL3-3.4.22.zip</code>), а <strong>не</strong> автоматически сгенерированные файлы <em>"Source code"</em> в разделе Assets.</span>
         </div>
         <p>
             <span class="data-en">Extract the downloaded archive to a convenient directory on your machine.</span>
@@ -287,8 +279,8 @@
         </p>
 
         <pre><code class="language-bash">@echo off
-set NDK=H:/AndroidSDK/ndk/28.2.13676358
 
+set NDK=C:/AndroidSDK/ndk/28.2.13676358
 set BUILD_DIR=build-android-64
 
 if exist %BUILD_DIR% rmdir /s /q %BUILD_DIR%
@@ -296,18 +288,19 @@ mkdir %BUILD_DIR%
 cd %BUILD_DIR%
 
 cmake .. ^
+  -G Ninja ^
   -DCMAKE_TOOLCHAIN_FILE=%NDK%/build/cmake/android.toolchain.cmake ^
   -DANDROID_ABI=arm64-v8a ^
   -DANDROID_PLATFORM=android-21 ^
+  -DCMAKE_BUILD_TYPE=Release ^
+  -DCMAKE_INSTALL_PREFIX=C:/libs/sdl3-3.4.22-android/arm64-v8a ^
+  -DBUILD_SHARED_LIBS=ON ^
   -DSDL_SHARED=ON ^
   -DSDL_STATIC=OFF ^
-  -DSDL_EXAMPLES=OFF ^
   -DSDL_TESTS=OFF ^
-  -DCMAKE_BUILD_TYPE=Release ^
-  -DCMAKE_INSTALL_PREFIX=C:/libs/sdl3-3.4.20-android/arm64-v8a ^
-  -G "MinGW Makefiles"
+  -DSDL_EXAMPLES=OFF
 
-cmake --build . --config Release --parallel --target install</code></pre>
+cmake --build . --parallel --target install</code></pre>
 
         <div class="alert alert-info mt-3">
             <strong>
@@ -325,9 +318,21 @@ cmake --build . --config Release --parallel --target install</code></pre>
             <span class="data-en">Step 3: Run and Compile</span>
             <span class="data-ru">Шаг 3: Запуск и сборка</span>
         </h2>
-        <p>
-            <span class="data-en">Run <code>build-android-64-bit.bat</code> via Command Prompt (CMD) so you can catch any potential compilation errors in the console. Once completed, your compiled shared library (<code>libSDL3.so</code>) along with headers will be installed in the output path set by <code>CMAKE_INSTALL_PREFIX</code>.</span>
-            <span class="data-ru">Запустите <code>build-android-64-bit.bat</code> через командную строку (CMD), чтобы вы могли увидеть возможные ошибки сборки прямо в консоли. После завершения собранная динамическая библиотека (<code>libSDL3.so</code>) вместе с заголовочными файлами будет установлена по пути, указанному в <code>CMAKE_INSTALL_PREFIX</code>.</span>
+        <p class="mb-1">
+            <span class="data-en">Open <strong>Command Prompt (<code>cmd.exe</code>)</strong> inside the extracted SDL3 folder and verify that <code>ninja</code> and <code>cmake</code> are available in <code>PATH</code>:</span>
+            <span class="data-ru">Откройте <strong>командную строку (<code>cmd.exe</code>)</strong> в распакованной папке SDL3 и проверьте доступность <code>ninja</code> и <code>cmake</code> в <code>PATH</code>:</span>
+        </p>
+        <pre><code class="language-bash">where.exe ninja cmake</code></pre>
+
+        <p class="mt-3 mb-1">
+            <span class="data-en">Run the build script:</span>
+            <span class="data-ru">Запустите скрипт сборки:</span>
+        </p>
+        <pre><code class="language-bash">build-android-64-bit.bat</code></pre>
+
+        <p class="mt-3">
+            <span class="data-en">Once completed, your compiled shared library <code>libSDL3.so</code> along with header files will be installed in <code>C:\libs\sdl3-3.4.22-android\arm64-v8a</code>.</span>
+            <span class="data-ru">После завершения собранная динамическая библиотека <code>libSDL3.so</code> вместе с заголовочными файлами будет установлена в <code>C:\libs\sdl3-3.4.22-android\arm64-v8a</code>.</span>
         </p>
     </section>
 </div>

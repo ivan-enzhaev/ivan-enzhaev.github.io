@@ -7,7 +7,7 @@
 
 <title>
   
-    Android Environment Setup
+    Android Environment Setup for Windows (SDK, NDK, JDK, CMake &amp; Ninja)
   
   | Ivan Enzhaev
 </title>
@@ -213,80 +213,104 @@
 <div class="container bg-white p-5 shadow-sm rounded mb-5">
     <header class="mb-5 border-bottom pb-3">
         <h1 class="fw-bold text-dark">
-            <span class="data-en">Android Environment Setup</span>
-            <span class="data-ru">Установка окружения Android</span>
+            <span class="data-en">Android Environment Setup for Windows (SDK, NDK, JDK, CMake &amp; Ninja)</span>
+            <span class="data-ru">Настройка окружения Android для Windows (SDK, NDK, JDK, CMake и Ninja)</span>
         </h1>
+        <p class="lead text-muted">
+            <span class="data-en">Install and configure JDK 17, Android SDK Command-Line Tools, NDK, CMake, and Ninja to compile C and C++ libraries and apps for Android on Windows.</span>
+            <span class="data-ru">Установка и настройка JDK 17, Android SDK Command-Line Tools, NDK, CMake и Ninja для компиляции библиотек и приложений на C и C++ под Android на Windows.</span>
+        </p>
     </header>
 
     <h3 class="category-header">
-        <span class="data-en">1. Android SDK Command-Line Tools</span>
-        <span class="data-ru">1. Android SDK Command-Line Tools</span>
+        <span class="data-en">1. JDK 17 Installation</span>
+        <span class="data-ru">1. Установка JDK 17</span>
     </h3>
-
     <p>
-        <span class="data-en">Go to the <a href="https://developer.android.com/studio" target="_blank" rel="noopener noreferrer">Android Studio download page</a>. Scroll to the bottom and download the <strong>commandlinetools-win-xxxxxx_latest.zip</strong> archive.</span>
-        <span class="data-ru">Перейдите по ссылке <a href="https://developer.android.com/studio" target="_blank">Android Studio</a> и в самом низу страницы скачайте архив <strong>commandlinetools-win-xxxxxx_latest.zip</strong>.</span>
+        <span class="data-en"><code>sdkmanager</code> requires Java, so install JDK first. Download and run the Windows x64 installer for <a href="https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html" target="_blank" rel="noopener noreferrer">JDK 17</a> (or <a href="https://adoptium.net/temurin/releases/?version=17" target="_blank" rel="noopener noreferrer">Eclipse Temurin JDK 17</a>), then open a new Command Prompt (<code>cmd</code>) and verify:</span>
+        <span class="data-ru">Утилите <code>sdkmanager</code> требуется Java, поэтому сначала установите JDK. Скачайте и запустите установщик Windows x64 для <a href="https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html" target="_blank" rel="noopener noreferrer">JDK 17</a> (или <a href="https://adoptium.net/temurin/releases/?version=17" target="_blank" rel="noopener noreferrer">Eclipse Temurin JDK 17</a>), затем откройте новую командную строку (<code>cmd</code>) и проверьте:</span>
+    </p>
+    <pre><code class="language-bash">java --version</code></pre>
+
+    <h3 class="category-header mt-5">
+        <span class="data-en">2. Android SDK Command-Line Tools</span>
+        <span class="data-ru">2. Android SDK Command-Line Tools</span>
+    </h3>
+    <p>
+        <span class="data-en">Go to the <a href="https://developer.android.com/studio" target="_blank" rel="noopener noreferrer">Android Studio download page</a>, scroll to the bottom ("Command line tools only"), and download <strong>commandlinetools-win-xxxxxx_latest.zip</strong>.</span>
+        <span class="data-ru">Перейдите на страницу загрузки <a href="https://developer.android.com/studio" target="_blank" rel="noopener noreferrer">Android Studio</a>, прокрутите вниз до раздела «Command line tools only» и скачайте архив <strong>commandlinetools-win-xxxxxx_latest.zip</strong>.</span>
     </p>
 
     <div class="alert alert-info">
-        <span class="data-en"><strong>Important:</strong> Create a folder named <code>AndroidSDK</code> (e.g., on <code>C:\</code>). Extract the archive so your path looks like this:</span>
-        <span class="data-ru"><strong>Важно:</strong> Создайте папку <code>AndroidSDK</code> (например, на диске <code>C:\</code>). Извлеките архив так, чтобы путь выглядел следующим образом:</span>
+        <span class="data-en"><strong>Important:</strong> Create a folder named <code>C:\AndroidSDK</code> and extract the archive so the directory layout looks exactly like this:</span>
+        <span class="data-ru"><strong>Важно:</strong> Создайте папку <code>C:\AndroidSDK</code> и распакуйте архив так, чтобы структура каталогов выглядела ровно следующим образом:</span>
         <br><code class="fw-bold">C:\AndroidSDK\cmdline-tools\latest\</code>
     </div>
 
     <p>
-        <span class="data-en">Note: Inside <code>cmdline-tools</code>, you must create a folder named <code>latest</code> and move the original <code>bin</code>, <code>lib</code>, <code>source.properties</code>, and <code>notice.txt</code> into it.</span>
-        <span class="data-ru">Примечание: Внутри папки <code>cmdline-tools</code> необходимо создать папку <code>latest</code> и переместить в неё содержимое (bin, lib и т.д.).</span>
+        <span class="data-en">Inside <code>cmdline-tools</code>, create a subfolder named <code>latest</code> and move the extracted <code>bin</code>, <code>lib</code>, <code>source.properties</code>, and <code>NOTICE.txt</code> into it.</span>
+        <span class="data-ru">Внутри папки <code>cmdline-tools</code> создайте подпапку <code>latest</code> и переместите в неё распакованные <code>bin</code>, <code>lib</code>, <code>source.properties</code> и <code>NOTICE.txt</code>.</span>
     </p>
 
-    <h3 class="category-header">
-        <span class="data-en">2. Licenses and Component Installation</span>
-        <span class="data-ru">2. Лицензии и установка компонентов</span>
+    <h3 class="category-header mt-5">
+        <span class="data-en">3. Licenses and Component Installation</span>
+        <span class="data-ru">3. Лицензии и установка компонентов</span>
     </h3>
-
     <p>
-        <span class="data-en">Open CMD in <code>C:\AndroidSDK\cmdline-tools\latest\bin</code> and run the following to accept licenses (press <strong>Y + Enter</strong> for all):</span>
-        <span class="data-ru">Откройте CMD в папке <code>C:\AndroidSDK\cmdline-tools\latest\bin</code> и выполните команду для принятия лицензий (нажимайте <strong>Y + Enter</strong>):</span>
+        <span class="data-en">Open Command Prompt (<code>cmd</code>) in <code>C:\AndroidSDK\cmdline-tools\latest\bin</code> and accept the SDK licenses (press <strong>Y + Enter</strong> for all prompts):</span>
+        <span class="data-ru">Откройте командную строку (<code>cmd</code>) в папке <code>C:\AndroidSDK\cmdline-tools\latest\bin</code> и примите лицензии SDK (нажимайте <strong>Y + Enter</strong> на все запросы):</span>
     </p>
     <pre><code class="language-bash">sdkmanager --licenses</code></pre>
 
     <p>
-        <span class="data-en">Now install the necessary platforms, build tools, and NDK:</span>
-        <span class="data-ru">Теперь установите необходимые платформы, build-tools и NDK:</span>
+        <span class="data-en">Install the required platform tools, build tools, Android API platform, and NDK:</span>
+        <span class="data-ru">Установите необходимые platform-tools, build-tools, платформу Android API и NDK:</span>
     </p>
-    <pre><code class="language-bash">sdkmanager "platform-tools" "build-tools;35.0.0" "platforms;android-35" "ndk;27.0.12077973"</code></pre>
+    <pre><code class="language-bash">sdkmanager "platform-tools" "build-tools;35.0.0" "platforms;android-35" "ndk;28.2.13676358"</code></pre>
 
-    <h3 class="category-header">
-        <span class="data-en">3. Environment Variables (PATH)</span>
-        <span class="data-ru">3. Переменные среды (PATH)</span>
+    <h3 class="category-header mt-5">
+        <span class="data-en">4. Environment Variables (<code>PATH</code>)</span>
+        <span class="data-ru">4. Переменные среды (<code>PATH</code>)</span>
     </h3>
     <p>
-        <span class="data-en">Add the following variables to your System Environment Variables:</span>
-        <span class="data-ru">Добавьте следующие переменные в системные переменные среды:</span>
+        <span class="data-en">Add the following user or system environment variables (Start &rarr; <strong>Edit the system environment variables</strong> &rarr; <strong>Environment Variables...</strong>):</span>
+        <span class="data-ru">Добавьте следующие переменные среды пользователя или системы («Пуск» &rarr; <strong>Изменение системных переменных среды</strong> &rarr; <strong>Переменные среды...</strong>):</span>
     </p>
     <pre><code class="language-bash"># Variables
-ANDROID_HOME: C:\AndroidSDK
-ANDROID_NDK_HOME: C:\AndroidSDK\ndk\27.0.12077973;
+ANDROID_HOME = C:\AndroidSDK
+ANDROID_NDK_HOME = C:\AndroidSDK\ndk\28.2.13676358
 
 # Add to Path
 %ANDROID_HOME%\cmdline-tools\latest\bin
 %ANDROID_HOME%\platform-tools
 %ANDROID_HOME%\build-tools\35.0.0</code></pre>
 
-    <h3 class="category-header">
-        <span class="data-en">4. JDK and CMake</span>
-        <span class="data-ru">4. JDK и CMake</span>
+    <h3 class="category-header mt-5">
+        <span class="data-en">5. CMake &amp; Ninja</span>
+        <span class="data-ru">5. CMake и Ninja</span>
     </h3>
-    <ul>
-        <li>
-            <span class="data-en">Download and install <a href="https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html" target="_blank" rel="noopener noreferrer">JDK 17</a>.</span>
-            <span class="data-ru">Скачайте и установите <a href="https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html" target="_blank" rel="noopener noreferrer">JDK 17</a>.</span>
-        </li>
-        <li>
-            <span class="data-en">Download and install <a href="https://github.com/Kitware/CMake/releases" target="_blank" rel="noopener noreferrer">CMake</a> (look for <code>cmake-x.x.x-windows-x86_64.msi</code>).</span>
-            <span class="data-ru">Скачайте и установите <a href="https://github.com/Kitware/CMake/releases" target="_blank" rel="noopener noreferrer">CMake</a> (ищите <code>cmake-x.x.x-windows-x86_64.msi</code>).</span>
-        </li>
-    </ul>
+    <p>
+        <span class="data-en">Download and run the <strong>Windows x64 Installer</strong> (<code>.msi</code>) from the official <a href="https://cmake.org/download/" target="_blank" rel="noopener noreferrer">CMake website</a>. During installation, select <strong>Add CMake to the system PATH for all users</strong> (or for the current user). Open a <strong>new Command Prompt</strong> and verify CMake:</span>
+        <span class="data-ru">Скачайте и запустите <strong>Windows x64 Installer</strong> (<code>.msi</code>) с официального сайта <a href="https://cmake.org/download/" target="_blank" rel="noopener noreferrer">CMake</a>. Во время установки выберите пункт <strong>Add CMake to the system PATH for all users</strong> (или для текущего пользователя). Откройте <strong>новое окно командной строки</strong> и проверьте CMake:</span>
+    </p>
+    <pre><code class="language-bash">cmake --version</code></pre>
+
+    <p>
+        <span class="data-en">Download <code>ninja-win.zip</code> from the official Ninja <a href="https://github.com/ninja-build/ninja/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> page and extract <code>ninja.exe</code> into a permanent folder (for example, <code>C:\ninja</code>). Add <code>C:\ninja</code> to your Windows <code>Path</code>: open Start, search for <strong>Edit the system environment variables</strong> &rarr; click <strong>Environment Variables...</strong> &rarr; select <code>Path</code> under <em>User variables</em> &rarr; <strong>Edit</strong> &rarr; <strong>New</strong> &rarr; paste <code>C:\ninja</code> &rarr; click <strong>OK</strong>. Open a <strong>new Command Prompt</strong> and verify Ninja:</span>
+        <span class="data-ru">Скачайте архив <code>ninja-win.zip</code> с официальной страницы <a href="https://github.com/ninja-build/ninja/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> проекта Ninja и распакуйте <code>ninja.exe</code> в постоянную папку (например, <code>C:\ninja</code>). Добавьте <code>C:\ninja</code> в переменную <code>Path</code> Windows: откройте «Пуск», найдите <strong>Изменение системных переменных среды</strong> &rarr; нажмите <strong>Переменные среды...</strong> &rarr; выберите <code>Path</code> в разделе <em>Переменные среды пользователя</em> &rarr; <strong>Изменить</strong> &rarr; <strong>Создать</strong> &rarr; вставьте <code>C:\ninja</code> &rarr; нажмите <strong>ОК</strong>. Откройте <strong>новое окно командной строки</strong> и проверьте Ninja:</span>
+    </p>
+    <pre><code class="language-bash">ninja --version</code></pre>
+
+    <div class="alert alert-secondary mt-5">
+        <span class="data-en"><strong>Next Step:</strong> Now that your Android environment is ready, you can build the SDL3 shared library for Android:</span>
+        <span class="data-ru"><strong>Следующий шаг:</strong> Теперь, когда окружение Android настроено, вы можете собрать динамическую библиотеку SDL3 для Android:</span>
+        <div class="mt-2">
+            <a href="/tutorials/tools/android/build-sdl3-so-android" class="fw-bold text-dark lang-link-dynamic">
+                <span class="data-en">Building SDL3 Shared Library for Android (NDK, Ninja &amp; CMake)</span>
+                <span class="data-ru">Сборка динамической библиотеки SDL3 для Android (NDK, Ninja и CMake)</span>
+            </a>
+        </div>
+    </div>
 </div>
 
         
