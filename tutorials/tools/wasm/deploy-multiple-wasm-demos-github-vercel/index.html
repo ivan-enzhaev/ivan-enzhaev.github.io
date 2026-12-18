@@ -352,10 +352,10 @@
     </h2>
     <p>
         <span class="data-en">
-            After building your C++/SDL3 project locally, copy the contents of your <code>public</code> folder into a folder named after your example (for example, <code>sdl3-gles3-wasm-single-file-vscodium-cpp</code>, containing <code>index.html</code> and <code>js/</code>). Then upload it into <code>demos/</code> using either method below:
+            After building your C++/SDL3 project locally, copy the contents of your <code>public</code> folder into a folder named after your example (for example, <code>sdl3-gles3-wasm-single-file-vscodium-cpp-offline</code>, containing <code>index.html</code> and <code>js/</code>). Then upload it into <code>demos/</code> using either method below:
         </span>
         <span class="data-ru">
-            После локальной сборки проекта C++/SDL3 скопируйте содержимое папки <code>public</code> в папку с названием примера (например, <code>sdl3-gles3-wasm-single-file-vscodium-cpp</code>, где лежат <code>index.html</code> и <code>js/</code>). Затем загрузите её в <code>demos/</code> одним из двух способов:
+            После локальной сборки проекта C++/SDL3 скопируйте содержимое папки <code>public</code> в папку с названием примера (например, <code>sdl3-gles3-wasm-single-file-vscodium-cpp-offline</code>, где лежат <code>index.html</code> и <code>js/</code>). Затем загрузите её в <code>demos/</code> одним из двух способов:
         </span>
     </p>
 
@@ -400,10 +400,10 @@ git push</code></pre>
 
     <p>
         <span class="data-en">
-            <strong>Practical example</strong> (deploying <code>sdl3-gles3-wasm-single-file-vscodium-cpp</code> to the <code>ivan-enzhaev/demos</code> repository):
+            <strong>Practical example</strong> (deploying <code>sdl3-gles3-wasm-single-file-vscodium-cpp-offline</code> to the <code>ivan-enzhaev/demos</code> repository):
         </span>
         <span class="data-ru">
-            <strong>Практический пример</strong> (публикация <code>sdl3-gles3-wasm-single-file-vscodium-cpp</code> в репозиторий <code>ivan-enzhaev/demos</code>):
+            <strong>Практический пример</strong> (публикация <code>sdl3-gles3-wasm-single-file-vscodium-cpp-offline</code> в репозиторий <code>ivan-enzhaev/demos</code>):
         </span>
     </p>
     <pre class="bg-dark text-light p-3 rounded"><code class="language-bash"># 1. Clone only the root structure (skips existing demos)
@@ -411,13 +411,13 @@ git clone --filter=blob:none --sparse --depth=1 https://github.com/ivan-enzhaev/
 cd demos
 
 # 2. Copy your built "public" contents into:
-#    demos/demos/sdl3-gles3-wasm-single-file-vscodium-cpp/
-#    (so index.html is at demos/sdl3-gles3-wasm-single-file-vscodium-cpp/index.html inside the repo)
+#    demos/demos/sdl3-gles3-wasm-single-file-vscodium-cpp-offline/
+#    (so index.html is at demos/sdl3-gles3-wasm-single-file-vscodium-cpp-offline/index.html inside the repo)
 
 # 3. Register and push just this new folder
-git sparse-checkout add demos/sdl3-gles3-wasm-single-file-vscodium-cpp
-git add demos/sdl3-gles3-wasm-single-file-vscodium-cpp
-git commit -m "Add sdl3-gles3-wasm-single-file-vscodium-cpp"
+git sparse-checkout add demos/sdl3-gles3-wasm-single-file-vscodium-cpp-offline
+git add demos/sdl3-gles3-wasm-single-file-vscodium-cpp-offline
+git commit -m "Add sdl3-gles3-wasm-single-file-vscodium-cpp-offline"
 git push</code></pre>
 
     <p>
@@ -441,11 +441,11 @@ git push</code></pre>
         <li>
             <span class="data-en">
                 <strong>Live result from the practical example:</strong>
-                <a href="https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp/" target="_blank" rel="noopener noreferrer">https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp/</a>
+                <a href="https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp-offline/" target="_blank" rel="noopener noreferrer">https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp-offline/</a>
             </span>
             <span class="data-ru">
                 <strong>Работающий результат из практического примера:</strong>
-                <a href="https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp/" target="_blank" rel="noopener noreferrer">https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp/</a>
+                <a href="https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp-offline/" target="_blank" rel="noopener noreferrer">https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp-offline/</a>
             </span>
         </li>
         <li>
