@@ -1,0 +1,261 @@
+---
+layout: base.ejs
+title_en: "Host Unlimited WebAssembly Demos in One Vercel Project via GitHub"
+title_ru: "Хостинг множества WebAssembly-демо в одном проекте Vercel через GitHub"
+category: "OpenGL ES 3.0 / WebGL 2.0 (WebAssembly)"
+tags: tutorial
+tech: "GitHub, Vercel, WebAssembly, Git, Static Hosting"
+badge_color: "primary"
+desc_en: "How beginners can host dozens or hundreds of WebAssembly demos under a single free Vercel project backed by one GitHub repository—keeping builds backed up without wasting SSD space."
+desc_ru: "Как разместить десятки или сотни WebAssembly-демо в одном бесплатном проекте Vercel с помощью одного репозитория GitHub—с резервной копией всех сборок и без лишнего расхода места на SSD."
+languages:
+  - bash
+  - html
+hideLangSwitch: false
+showSupportLink: true
+---
+
+<div class="container py-4">
+    <h1 class="mb-3">
+        <span class="data-en">Host Unlimited WebAssembly Demos in One Vercel Project via GitHub</span>
+        <span class="data-ru">Хостинг множества WebAssembly-демо в одном проекте Vercel через GitHub</span>
+    </h1>
+
+    <p class="lead">
+        <span class="data-en">
+            Vercel's free Hobby plan limits you to 200 projects. Instead of creating a separate Vercel project for every tutorial example, you can store all your prebuilt static demos in a single GitHub repository and deploy them all inside <strong>one</strong> Vercel project—with zero C++/CMake rebuilding on Vercel and virtually zero SSD usage on your PC.
+        </span>
+        <span class="data-ru">
+            Бесплатный тариф Hobby в Vercel ограничен 200 проектами. Вместо создания отдельного проекта Vercel для каждого примера из урока вы можете хранить все готовые статические сборки в одном репозитории GitHub и публиковать их в рамках <strong>одного</strong> проекта Vercel—без повторной сборки C++/CMake на стороне Vercel и почти без расхода места на SSD.
+        </span>
+    </p>
+
+    <div class="alert alert-info">
+        <strong><span class="data-en">Prerequisite / Example Project:</span><span class="data-ru">Предварительное требование / Пример проекта:</span></strong>
+        <ul class="mb-0 mt-2">
+            <li>
+                <a href="/tutorials/sdl3-opengl/wasm/wasm-single-file-offline-vscodium-cmake-gles3-cpp" class="lang-link-dynamic">
+                    <span class="data-en">Run Emscripten WebAssembly Offline via index.html in VSCodium (OpenGL ES 3.0, C++, CMake &amp; -sSINGLE_FILE=1)</span>
+                    <span class="data-ru">Запуск WebAssembly (Emscripten) офлайн через index.html в VSCodium (OpenGL ES 3.0, C++, CMake и -sSINGLE_FILE=1)</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <h2 class="mt-4">
+        <span class="data-en">1. Why Use One Repository + One Vercel Project?</span>
+        <span class="data-ru">1. Зачем использовать один репозиторий и один проект Vercel?</span>
+    </h2>
+    <ul>
+        <li>
+            <span class="data-en"><strong>Bypass the 200-project limit &amp; avoid truncated URLs:</strong> Each example lives in its own subfolder (<code>https://&lt;your-name&gt;.vercel.app/demos/&lt;example-name&gt;/</code>) inside one Vercel project, so long example names are never cut off.</span>
+            <span class="data-ru"><strong>Обход лимита в 200 проектов и длинных URL:</strong> Каждый пример живёт в своей подпапке (<code>https://&lt;your-name&gt;.vercel.app/demos/&lt;example-name&gt;/</code>) внутри одного проекта Vercel, поэтому длинные названия примеров не обрезаются.</span>
+        </li>
+        <li>
+            <span class="data-en"><strong>All builds stay backed up on GitHub:</strong> Your source code stays clean in each tutorial repo, while every ready-to-run build is safely stored in one repository. If you ever switch to Cloudflare Pages, Netlify, or GitHub Pages, you only reconnect one repository.</span>
+            <span class="data-ru"><strong>Все сборки сохранены на GitHub:</strong> Исходный код остаётся чистым в репозитории каждого урока, а готовые сборки надёжно хранятся в одном репозитории. При переходе на Cloudflare Pages, Netlify или GitHub Pages достаточно переподключить один репозиторий.</span>
+        </li>
+        <li>
+            <span class="data-en"><strong>No SSD bloat:</strong> Using GitHub's web upload or a Git sparse clone, you never have to download existing demos to your computer just to add a new one.</span>
+            <span class="data-ru"><strong>Экономия места на SSD:</strong> С помощью загрузки через браузер или разреженного клонирования Git (sparse clone) вам не нужно скачивать старые демо на компьютер, чтобы добавить новое.</span>
+        </li>
+    </ul>
+
+    <h2 class="mt-4">
+        <span class="data-en">2. Check Relative Paths in <code>index.html</code></span>
+        <span class="data-ru">2. Проверьте относительные пути в <code>index.html</code></span>
+    </h2>
+    <p>
+        <span class="data-en">
+            Because each demo will be served from a subfolder like <code>/demos/&lt;example-name&gt;/</code> instead of the domain root <code>/</code>, make sure <code>public/index.html</code> uses a <strong>relative</strong> path without a leading slash:
+        </span>
+        <span class="data-ru">
+            Поскольку каждое демо будет открываться из подпапки <code>/demos/&lt;example-name&gt;/</code>, а не из корня сайта <code>/</code>, убедитесь, что в <code>public/index.html</code> используется <strong>относительный</strong> путь без ведущего слеша:
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-html">&lt;!-- Good: works in any subfolder --&gt;
+&lt;script async src="js/app.js"&gt;&lt;/script&gt;
+
+&lt;!-- Avoid: leading "/" breaks subfolder hosting --&gt;
+&lt;!-- &lt;script async src="/js/app.js"&gt;&lt;/script&gt; --&gt;</code></pre>
+    <p>
+        <span class="data-en">
+            The same rule applies to any textures, models, or shaders you load—always use relative paths like <code>assets/texture.png</code> rather than <code>/assets/texture.png</code>.
+            For web hosting, you can also set <code>WASM_SINGLE_FILE OFF</code> in <code>CMakeLists.txt</code> so Vercel serves the smaller <code>app.js</code> + <code>app.wasm</code> pair.
+        </span>
+        <span class="data-ru">
+            То же правило касается любых текстур, моделей или шейдеров—всегда используйте относительные пути вроде <code>assets/texture.png</code> вместо <code>/assets/texture.png</code>.
+            Для веб-хостинга также можно выставить <code>WASM_SINGLE_FILE OFF</code> в <code>CMakeLists.txt</code>, чтобы Vercel отдавал более компактную пару <code>app.js</code> + <code>app.wasm</code>.
+        </span>
+    </p>
+
+    <h2 class="mt-4">
+        <span class="data-en">3. Create One Repository on GitHub</span>
+        <span class="data-ru">3. Создайте один репозиторий на GitHub</span>
+    </h2>
+    <ol>
+        <li>
+            <span class="data-en">On GitHub, create a new repository (for example, <code>demos</code>). It can be <strong>Public</strong> or <strong>Private</strong>—Vercel's free Hobby plan supports both.</span>
+            <span class="data-ru">Создайте новый репозиторий на GitHub (например, <code>demos</code>). Он может быть <strong>Public</strong> или <strong>Private</strong>—бесплатный тариф Vercel Hobby поддерживает оба варианта.</span>
+        </li>
+        <li>
+            <span class="data-en">Check <strong>Add a README file</strong> so the <code>main</code> branch is created right away.</span>
+            <span class="data-ru">Отметьте <strong>Add a README file</strong>, чтобы сразу создалась ветка <code>main</code>.</span>
+        </li>
+        <li>
+            <span class="data-en">Keep the repository root clean by storing your examples inside a <code>demos/</code> subfolder (leaving the root free for <code>README.md</code> or an optional landing <code>index.html</code>).</span>
+            <span class="data-ru">Чтобы не захламлять корень репозитория, храните примеры внутри подпапки <code>demos/</code> (тогда в корне останутся только <code>README.md</code> или главная страница <code>index.html</code>).</span>
+        </li>
+    </ol>
+
+    <h2 class="mt-4">
+        <span class="data-en">4. Connect the Repository to Vercel (One Time Only)</span>
+        <span class="data-ru">4. Подключите репозиторий к Vercel (один раз)</span>
+    </h2>
+    <ol>
+        <li>
+            <span class="data-en">Open <a href="https://vercel.com/new" target="_blank" rel="noopener noreferrer">vercel.com/new</a> and import your GitHub repository.</span>
+            <span class="data-ru">Откройте <a href="https://vercel.com/new" target="_blank" rel="noopener noreferrer">vercel.com/new</a> и импортируйте ваш репозиторий с GitHub.</span>
+        </li>
+        <li>
+            <span class="data-en">Set <strong>Project Name</strong> to a short unique name (for example, <code>&lt;your-name&gt;</code> or <code>&lt;your-name&gt;-demos</code>).</span>
+            <span class="data-ru">Укажите короткое уникальное имя в <strong>Project Name</strong> (например, <code>&lt;your-name&gt;</code> или <code>&lt;your-name&gt;-demos</code>).</span>
+        </li>
+        <li>
+            <span class="data-en">Keep <strong>Root Directory</strong> as <code>./</code> and <strong>Application Preset</strong> set to <strong>Other</strong>.</span>
+            <span class="data-ru">Оставьте <strong>Root Directory</strong> равным <code>./</code>, а <strong>Application Preset</strong> в значении <strong>Other</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">Leave <strong>Build and Output Settings</strong> at their default empty values—your files are already compiled, so Vercel won't run any build step.</span>
+            <span class="data-ru">Оставьте раздел <strong>Build and Output Settings</strong> со стандартными пустыми значениями—ваши файлы уже скомпилированы, поэтому Vercel не будет запускать сборку.</span>
+        </li>
+        <li>
+            <span class="data-en">Click <strong>Deploy</strong>.</span>
+            <span class="data-ru">Нажмите <strong>Deploy</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">
+                On the <strong>Deployed to Production</strong> screen, the preview card will show <strong>"This page doesn't exist" (404)</strong>—this is completely normal because there is no <code>index.html</code> in the repository root yet (only <code>README.md</code>). Click <strong>Continue to Project</strong> to open your dashboard and check your URL under <strong>Domains</strong>.
+            </span>
+            <span class="data-ru">
+                На экране <strong>Deployed to Production</strong> в окне предпросмотра появится сообщение <strong>«This page doesn't exist» (404)</strong>—это абсолютно нормально, так как в корне репозитория пока нет <code>index.html</code> (там только <code>README.md</code>). Нажмите <strong>Continue to Project</strong>, чтобы открыть панель проекта и посмотреть ваш адрес в разделе <strong>Domains</strong>.
+            </span>
+        </li>
+        <li>
+            <span class="data-en">
+                If Vercel appended a random suffix to your domain (such as <code>&lt;your-name&gt;-iota.vercel.app</code>), you can claim the clean subdomain manually: click <strong>+</strong> next to <strong>Domains</strong> (or open <strong>Domains</strong> in the left sidebar), click <strong>Connect an existing domain</strong> (skip the paid domain search box), enter <code>&lt;your-name&gt;.vercel.app</code>, and add it. Once the new domain is active, click <strong>... → Disconnect Domain</strong> on the old suffixed domain and confirm by clicking <strong>Remove</strong>. Optionally, you can add a simple <code>index.html</code> in the repository root later so the root URL displays a list of links instead of 404.
+            </span>
+            <span class="data-ru">
+                Если Vercel автоматически добавил к домену случайный суффикс (например, <code>&lt;your-name&gt;-iota.vercel.app</code>), попробуйте занять чистое имя вручную: нажмите <strong>+</strong> рядом с <strong>Domains</strong> (или откройте <strong>Domains</strong> в левом меню), выберите <strong>Connect an existing domain</strong> (не используйте верхний поиск платных доменов), введите <code>&lt;your-name&gt;.vercel.app</code> и добавьте его. Когда новый домен станет активным, нажмите <strong>... → Disconnect Domain</strong> на старом домене с суффиксом и подтвердите нажатием <strong>Remove</strong>. По желанию позже можно добавить простой <code>index.html</code> в корень репозитория, чтобы на главной странице отображался список ссылок вместо 404.
+            </span>
+        </li>
+    </ol>
+
+    <h2 class="mt-4">
+        <span class="data-en">5. Add a New Demo Without Downloading Existing Ones</span>
+        <span class="data-ru">5. Добавляйте новые демо без скачивания старых</span>
+    </h2>
+    <p>
+        <span class="data-en">
+            After building your C++/SDL3 project locally, copy the contents of your <code>public</code> folder into a folder named after your example (for example, <code>vscodium-sdl3-gles3-wasm-cpp-offline</code>, containing <code>index.html</code> and <code>js/</code>). Then upload it into <code>demos/</code> using either method below:
+        </span>
+        <span class="data-ru">
+            После локальной сборки проекта C++/SDL3 скопируйте содержимое папки <code>public</code> в папку с названием примера (например, <code>vscodium-sdl3-gles3-wasm-cpp-offline</code>, где лежат <code>index.html</code> и <code>js/</code>). Затем загрузите её в <code>demos/</code> одним из двух способов:
+        </span>
+    </p>
+
+    <h3 class="h5 mt-3">
+        <span class="data-en">Option A: GitHub Web UI (Easiest for Beginners)</span>
+        <span class="data-ru">Вариант А: Через веб-интерфейс GitHub (самый простой способ)</span>
+    </h3>
+    <ol>
+        <li>
+            <span class="data-en">Open your repository on GitHub, open the <code>demos</code> folder (or create it via <strong>Add file → Create new file</strong> with <code>demos/.gitkeep</code> the first time), and click <strong>Add file → Upload files</strong>.</span>
+            <span class="data-ru">Откройте ваш репозиторий на GitHub, перейдите в папку <code>demos</code> (или создайте её в первый раз через <strong>Add file → Create new file</strong> с файлом <code>demos/.gitkeep</code>) и нажмите <strong>Add file → Upload files</strong>.</span>
+        </li>
+        <li>
+            <span class="data-en">Drag and drop your <code>&lt;example-name&gt;</code> folder onto the page, wait for the files to upload, and click <strong>Commit changes</strong>.</span>
+            <span class="data-ru">Перетащите папку <code>&lt;example-name&gt;</code> на страницу, дождитесь загрузки файлов и нажмите <strong>Commit changes</strong>.</span>
+        </li>
+    </ol>
+
+    <h3 class="h5 mt-3">
+        <span class="data-en">Option B: Git Sparse Clone (Fast Terminal Workflow, ~0 MB Used)</span>
+        <span class="data-ru">Вариант Б: Разреженный клон Git (быстро через терминал, ~0 МБ на диске)</span>
+    </h3>
+    <p>
+        <span class="data-en">
+            This general command fetches only the root directory of your repository and skips downloading all existing demo folders:
+        </span>
+        <span class="data-ru">
+            Эта общая команда скачивает только корневую директорию репозитория и не загружает существующие папки с другими демо:
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-bash"># 1. Clone only the root structure (skips existing demos)
+git clone --filter=blob:none --sparse --depth=1 https://github.com/&lt;your-username&gt;/&lt;your-repo&gt;.git
+cd &lt;your-repo&gt;
+
+# 2. Copy your built "public" contents into:
+#    &lt;your-repo&gt;/demos/&lt;example-name&gt;/
+# 3. Register and push just this new folder
+git sparse-checkout add demos/&lt;example-name&gt;
+git add demos/&lt;example-name&gt;
+git commit -m "Add &lt;example-name&gt;"
+git push</code></pre>
+
+    <p>
+        <span class="data-en">
+            <strong>Practical example</strong> (deploying <code>vscodium-sdl3-gles3-wasm-cpp-offline</code> to the <code>ivan-enzhaev/demos</code> repository):
+        </span>
+        <span class="data-ru">
+            <strong>Практический пример</strong> (публикация <code>vscodium-sdl3-gles3-wasm-cpp-offline</code> в репозиторий <code>ivan-enzhaev/demos</code>):
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-bash"># 1. Clone only the root structure (skips existing demos)
+git clone --filter=blob:none --sparse --depth=1 https://github.com/ivan-enzhaev/demos.git
+cd demos
+
+# 2. Copy your built "public" contents into:
+#    demos/demos/vscodium-sdl3-gles3-wasm-cpp-offline/
+#    (so index.html is at demos/vscodium-sdl3-gles3-wasm-cpp-offline/index.html inside the repo)
+
+# 3. Register and push just this new folder
+git sparse-checkout add demos/vscodium-sdl3-gles3-wasm-cpp-offline
+git add demos/vscodium-sdl3-wasm-cpp-offline
+git commit -m "Add vscodium-sdl3-gles3-wasm-cpp-offline"
+git push</code></pre>
+
+    <p>
+        <span class="data-en">
+            You can safely delete the local <code>&lt;your-repo&gt;</code> folder afterward to free up your SSD.
+        </span>
+        <span class="data-ru">
+            После отправки на GitHub локальную папку <code>&lt;your-repo&gt;</code> можно спокойно удалить, чтобы не занимать место на SSD.
+        </span>
+    </p>
+
+    <h2 class="mt-4">
+        <span class="data-en">6. Open Your Live Demo and Update It Later</span>
+        <span class="data-ru">6. Откройте готовое демо и обновляйте его при необходимости</span>
+    </h2>
+    <ul>
+        <li>
+            <span class="data-en">Wait ~5–10 seconds after committing to GitHub—Vercel deploys automatically. Your demo will be live at: <code>https://&lt;your-name&gt;.vercel.app/demos/&lt;example-name&gt;/</code></span>
+            <span class="data-ru">Подождите ~5–10 секунд после коммита на GitHub—Vercel автоматически выполнит деплой. Демо откроется по адресу: <code>https://&lt;your-name&gt;.vercel.app/demos/&lt;example-name&gt;/</code></span>
+        </li>
+        <li>
+            <span class="data-en">
+                <strong>Live result from the practical example:</strong>
+                <a href="https://ivan-enzhaev.vercel.app/demos/vscodium-sdl3-gles3-wasm-cpp-offline/" target="_blank" rel="noopener noreferrer">https://ivan-enzhaev.vercel.app/demos/vscodium-sdl3-gles3-wasm-cpp-offline/</a>
+            </span>
+            <span class="data-ru">
+                <strong>Работающий результат из практического примера:</strong>
+                <a href="https://ivan-enzhaev.vercel.app/demos/vscodium-sdl3-gles3-wasm-cpp-offline/" target="_blank" rel="noopener noreferrer">https://ivan-enzhaev.vercel.app/demos/vscodium-sdl3-gles3-wasm-cpp-offline/</a>
+            </span>
+        </li>
+        <li>
+            <span class="data-en">To update a single existing demo later via terminal, run <code>git sparse-checkout set demos/&lt;example-name&gt;</code> inside a sparse clone to download only that one folder, replace its files, and <code>git push</code>.</span>
+            <span class="data-ru">Чтобы обновить одно из уже загруженных демо позже через терминал, выполните <code>git sparse-checkout set demos/&lt;example-name&gt;</code> внутри sparse-клона—скачается только эта папка; замените файлы и сделайте <code>git push</code>.</span>
+        </li>
+    </ul>
+</div>
