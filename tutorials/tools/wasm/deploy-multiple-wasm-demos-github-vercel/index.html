@@ -448,11 +448,46 @@ git push</code></pre>
                 <a href="https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp-offline/" target="_blank" rel="noopener noreferrer">https://ivan-enzhaev.vercel.app/demos/sdl3-gles3-wasm-single-file-vscodium-cpp-offline/</a>
             </span>
         </li>
-        <li>
-            <span class="data-en">To update a single existing demo later via terminal, run <code>git sparse-checkout set demos/&lt;example-name&gt;</code> inside a sparse clone to download only that one folder, replace its files, and <code>git push</code>.</span>
-            <span class="data-ru">Чтобы обновить одно из уже загруженных демо позже через терминал, выполните <code>git sparse-checkout set demos/&lt;example-name&gt;</code> внутри sparse-клона—скачается только эта папка; замените файлы и сделайте <code>git push</code>.</span>
-        </li>
     </ul>
+
+    <h3 class="h5 mt-3">
+        <span class="data-en">Updating an Existing Demo Later</span>
+        <span class="data-ru">Обновление уже загруженного демо позже</span>
+    </h3>
+    <p>
+        <span class="data-en">
+            To update a single existing demo later via terminal without downloading any other demos, run <code>git sparse-checkout set demos/&lt;example-name&gt;</code> inside a sparse clone to download only that one folder, replace its files, and push:
+        </span>
+        <span class="data-ru">
+            Чтобы обновить одно из уже загруженных демо позже через терминал без скачивания остальных проектов, выполните <code>git sparse-checkout set demos/&lt;example-name&gt;</code> внутри sparse-клона—скачается только эта папка; замените файлы и отправьте изменения:
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-bash"># General command
+git clone --filter=blob:none --sparse --depth=1 https://github.com/&lt;your-username&gt;/&lt;your-repo&gt;.git
+cd &lt;your-repo&gt;
+
+git sparse-checkout set demos/&lt;example-name&gt;
+# Replace files inside &lt;your-repo&gt;/demos/&lt;example-name&gt;/
+git add demos/&lt;example-name&gt;
+git commit -m "Update &lt;example-name&gt;"
+git push</code></pre>
+
+    <p>
+        <span class="data-en">
+            <strong>Practical example</strong> (updating <code>sdl3-gles3-wasm-single-file-vscodium-cpp-offline</code>):
+        </span>
+        <span class="data-ru">
+            <strong>Практический пример</strong> (обновление <code>sdl3-gles3-wasm-single-file-vscodium-cpp-offline</code>):
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">git clone --filter=blob:none --sparse --depth=1 https://github.com/ivan-enzhaev/demos.git
+cd demos
+
+git sparse-checkout set demos/sdl3-gles3-wasm-single-file-vscodium-cpp-offline
+# Replace files inside demos/demos/sdl3-gles3-wasm-single-file-vscodium-cpp-offline/
+git add demos/sdl3-gles3-wasm-single-file-vscodium-cpp-offline
+git commit -m "Update sdl3-gles3-wasm-single-file-vscodium-cpp-offline"
+git push</code></pre>
 </div>
 
         
