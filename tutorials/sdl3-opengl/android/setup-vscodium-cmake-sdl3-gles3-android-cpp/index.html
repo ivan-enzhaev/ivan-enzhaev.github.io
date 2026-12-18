@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    VSCodium with CMake, Android NDK, clangd, and SDL3 (OpenGL ES 3.0, C++, Android)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container bg-white p-5 shadow-sm rounded mb-5">
+    <header class="mb-5 border-bottom pb-3">
+        <h1 class="fw-bold text-dark">
+            <span class="data-en">VSCodium with CMake, Android NDK, clangd, and SDL3 (OpenGL ES 3.0, C++, Android)</span>
+            <span class="data-ru">VSCodium с CMake, Android NDK, clangd и SDL3 (OpenGL ES 3.0, C++, Android)</span>
+        </h1>
+        <p class="lead text-muted">
+            <span class="data-en">
+                This guide shows how to set up an <strong>SDL3 (3.4.22) OpenGL ES 3.0</strong> project in <strong>C++</strong> for <strong>Android</strong> on Windows in <strong>VSCodium</strong> using
+                <strong>CMake Presets</strong>, <strong>Android NDK</strong>, <strong>Ninja</strong>, <strong>clangd</strong>, and <strong>Gradle</strong>, draw an RGB triangle, build an APK, and run it on an Android device.
+            </span>
+            <span class="data-ru">
+                В этом руководстве показано, как настроить проект <strong>SDL3 (3.4.22) с OpenGL ES 3.0</strong> на языке <strong>C++</strong> для <strong>Android</strong> в Windows в <strong>VSCodium</strong> с помощью
+                <strong>CMake Presets</strong>, <strong>Android NDK</strong>, <strong>Ninja</strong>, <strong>clangd</strong> и <strong>Gradle</strong>, нарисовать RGB-треугольник, собрать APK и запустить его на Android-устройстве.
+            </span>
+        </p>
+    </header>
+
+    <div class="alert alert-info mb-3">
+        <strong><span class="data-en">Prerequisites:</span><span class="data-ru">Предварительные требования:</span></strong>
+        <ul class="mb-0 mt-2">
+            <li>
+                <a href="/tutorials/tools/android/android-env/" class="fw-bold lang-link-dynamic" target="_blank" rel="noopener noreferrer">
+                    <span class="data-en">Android Environment Setup for Windows (SDK, NDK, JDK, CMake &amp; Ninja)</span>
+                    <span class="data-ru">Настройка окружения Android для Windows (SDK, NDK, JDK, CMake и Ninja)</span>
+                </a>
+            </li>
+            <li>
+                <a href="/tutorials/tools/android/build-sdl3-so-android" class="fw-bold lang-link-dynamic" target="_blank" rel="noopener noreferrer">
+                    <span class="data-en">Building SDL3 Shared Library for Android (NDK, Ninja &amp; CMake)</span>
+                    <span class="data-ru">Сборка динамической библиотеки SDL3 для Android (NDK, Ninja и CMake)</span>
+                </a>
+            </li>
+            <li>
+                <span class="data-en">
+                    <a href="https://vscodium.com/" target="_blank" rel="noopener noreferrer">VSCodium</a> installed on Windows (during setup, it is convenient to check <strong>Add "Open with VSCodium" action to Windows Explorer directory context menu</strong> and <strong>Add to PATH</strong>).
+                </span>
+                <span class="data-ru">
+                    Установленный <a href="https://vscodium.com/" target="_blank" rel="noopener noreferrer">VSCodium</a> в Windows (при установке удобно отметить <strong>Add "Open with VSCodium" action to Windows Explorer directory context menu</strong> и <strong>Add to PATH</strong>).
+                </span>
+            </li>
+        </ul>
+    </div>
+
+    <div class="alert alert-secondary mb-4">
+        <span class="data-en">
+            <strong>Optional readability tip (24" Full HD monitors):</strong> VSCodium uses a <code>14px</code> editor font by default. If code feels small, open Settings (<code>Ctrl+,</code>) and set <strong>Editor: Font Size</strong> to <code>18</code> (or adjust zoom anytime with <code>Ctrl+=</code> / <code>Ctrl+-</code>).
+        </span>
+        <span class="data-ru">
+            <strong>Совет для удобства чтения (мониторы 24" Full HD):</strong> По умолчанию в VSCodium размер шрифта редактора равен <code>14px</code>. Если код кажется мелким, откройте настройки (<code>Ctrl+,</code>) и установите <strong>Editor: Font Size</strong> в значение <code>18</code> (или меняйте масштаб интерфейса в любой момент сочетаниями <code>Ctrl+=</code> / <code>Ctrl+-</code>).
+        </span>
+    </div>
+
+    <!-- Step 1: Extensions -->
+    <section class="mb-4">
+        <h2 class="h4 fw-bold mb-3">
+            <span class="data-en">1. Install VSCodium Extensions</span>
+            <span class="data-ru">1. Установка расширений VSCodium</span>
+        </h2>
+        <p>
+            <span class="data-en">Open the Extensions panel in VSCodium (<code>Ctrl+Shift+X</code>) and install these two extensions from Open VSX:</span>
+            <span class="data-ru">Откройте панель расширений в VSCodium (<code>Ctrl+Shift+X</code>) и установите два расширения из Open VSX:</span>
+        </p>
+        <ul>
+            <li><strong>clangd</strong> (<code>llvm-vs-code-extensions.vscode-clangd</code>) — <span class="data-en">code completion, go-to-definition, and diagnostics powered by <code>compile_commands.json</code></span><span class="data-ru">автодополнение, переход к определению и диагностика на основе <code>compile_commands.json</code></span></li>
+            <li><strong>CMake Tools</strong> (<code>ms-vscode.cmake-tools</code>) — <span class="data-en">configure and build CMake projects using Presets</span><span class="data-ru">конфигурация и сборка проектов CMake с помощью пресетов</span></li>
+        </ul>
+
+        <div class="alert alert-info">
+            <span class="data-en">
+                <strong>Note:</strong> Unlike VS Code, VSCodium's Open VSX registry does not include Microsoft's proprietary <em>C/C++</em> extension, so <code>clangd</code> runs cleanly without IntelliSense conflicts. When you open a <code>.cpp</code> file for the first time, click <strong>Install</strong> if <code>clangd</code> asks to download its language server.
+            </span>
+            <span class="data-ru">
+                <strong>Примечание:</strong> В отличие от VS Code, в реестре Open VSX отсутствует проприетарное расширение Microsoft <em>C/C++</em>, поэтому <code>clangd</code> работает без конфликтов IntelliSense. При первом открытии файла <code>.cpp</code> нажмите <strong>Install</strong>, если <code>clangd</code> предложит скачать языковой сервер.
+            </span>
+        </div>
+    </section>
+
+    <!-- Step 2: Template & Project Structure -->
+    <section class="mb-4">
+        <h2 class="h4 fw-bold mb-3">
+            <span class="data-en">2. Copy the SDL3 Android Template &amp; Create Project Files</span>
+            <span class="data-ru">2. Копирование шаблона Android из SDL3 и структура проекта</span>
+        </h2>
+        <p>
+            <span class="data-en">Create a new project folder <code>C:\projects\vscodium-sdl3-gles3-android-cpp</code> and copy the <code>android-project</code> folder from your extracted <code>SDL3-3.4.22</code> archive into it (if needed, download <code>SDL3-3.4.22.zip</code> from <a href="https://github.com/libsdl-org/SDL/releases" target="_blank" rel="noopener noreferrer">SDL3 Releases</a>).</span>
+            <span class="data-ru">Создайте новую папку проекта <code>C:\projects\vscodium-sdl3-gles3-android-cpp</code> и скопируйте в неё папку <code>android-project</code> из распакованного архива <code>SDL3-3.4.22</code> (при необходимости скачайте <code>SDL3-3.4.22.zip</code> со страницы <a href="https://github.com/libsdl-org/SDL/releases" target="_blank" rel="noopener noreferrer">релизов SDL3</a>).</span>
+        </p>
+        <p>
+            <span class="data-en">Open <code>C:\projects\vscodium-sdl3-gles3-android-cpp</code> in VSCodium (<strong>File → Open Folder...</strong>) and set up the following structure:</span>
+            <span class="data-ru">Откройте папку <code>C:\projects\vscodium-sdl3-gles3-android-cpp</code> в VSCodium (<strong>File → Open Folder...</strong>) и создайте следующую структуру:</span>
+        </p>
+
+        <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">vscodium-sdl3-gles3-android-cpp/
+├── .vscode/
+│   ├── settings.json
+│   └── tasks.json
+├── android-project/
+│   ├── app/
+│   │   ├── build.gradle
+│   │   └── src/
+│   │       └── main/
+│   │           ├── AndroidManifest.xml
+│   │           └── java/com/example/myapp/MyActivity.java
+│   ├── build.gradle
+│   ├── gradle.properties
+│   ├── settings.gradle
+│   └── gradlew.bat
+├── src/
+│   └── main.cpp
+├── CMakeLists.txt
+└── CMakePresets.json</code></pre>
+    </section>
+
+    <!-- Step 3: Android Gradle, Manifest, Activity -->
+    <section class="mb-4">
+        <h2 class="h4 fw-bold mb-3">
+            <span class="data-en">3. Configure Gradle, Manifest, and <code>MyActivity.java</code></span>
+            <span class="data-ru">3. Настройка Gradle, Manifest и <code>MyActivity.java</code></span>
+        </h2>
+
+        <h3 class="h5 mt-3"><code>android-project/gradle.properties</code></h3>
+        <p>
+            <span class="data-en">Open <code>android-project/gradle.properties</code> and add AndroidX support required by <code>androidx.appcompat</code>:</span>
+            <span class="data-ru">Откройте <code>android-project/gradle.properties</code> и добавьте поддержку AndroidX, необходимую для <code>androidx.appcompat</code>:</span>
+        </p>
+        <pre><code class="language-bash">android.useAndroidX=true</code></pre>
+
+        <h3 class="h5 mt-4"><code>android-project/app/build.gradle</code></h3>
+        <pre><code class="language-gradle">plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace "com.example.myapp"
+    compileSdkVersion 35
+
+    defaultConfig {
+        applicationId 'com.example.myapp'
+        minSdkVersion 21
+        targetSdkVersion 35
+        versionCode 1
+        versionName '1.0'
+
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_shared'
+                abiFilters 'arm64-v8a'
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path '../../CMakeLists.txt'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildFeatures {
+        prefab false
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.5.1'
+}</code></pre>
+
+        <h3 class="h5 mt-4"><code>android-project/app/src/main/AndroidManifest.xml</code></h3>
+        <p class="mb-2">
+            <strong>1. </strong>
+            <span class="data-en">Change OpenGL ES from 2.0 to 3.0:</span>
+            <span class="data-ru">Измените версию OpenGL ES с 2.0 на 3.0:</span>
+        </p>
+        <pre><code class="language-markup">&lt;!-- OpenGL ES 3.0 --&gt;
+&lt;uses-feature android:glEsVersion="0x00030000" android:required="true" /&gt;</code></pre>
+
+        <p class="mt-3 mb-2">
+            <strong>2. </strong>
+            <span class="data-en">Update <code>android:name</code> in <code>&lt;activity&gt;</code> from <code>"SDLActivity"</code> to your custom activity:</span>
+            <span class="data-ru">Замените <code>android:name</code> в теге <code>&lt;activity&gt;</code> с <code>"SDLActivity"</code> на вашу активность:</span>
+        </p>
+        <pre><code class="language-markup">&lt;activity android:name="com.example.myapp.MyActivity"</code></pre>
+
+        <h3 class="h5 mt-4"><code>android-project/app/src/main/java/com/example/myapp/MyActivity.java</code></h3>
+        <p>
+            <span class="data-en">Load native libraries in dependency order: <code>c++_shared</code>, <code>SDL3</code>, then your app library <code>main</code>:</span>
+            <span class="data-ru">Загрузите нативные библиотеки в порядке зависимостей: сначала <code>c++_shared</code>, затем <code>SDL3</code> и в конце библиотеку приложения <code>main</code>:</span>
+        </p>
+        <pre><code class="language-java">package com.example.myapp;
+
+import org.libsdl.app.SDLActivity;
+
+public class MyActivity extends SDLActivity {
+    @Override
+    protected String[] getLibraries() {
+        return new String[] {
+            "c++_shared",
+            "SDL3",
+            "main"
+        };
+    }
+}</code></pre>
+    </section>
+
+    <!-- Step 4: C++ Source, CMake, Presets, and VSCodium Settings -->
+    <section class="mb-4">
+        <h2 class="h4 fw-bold mb-3">
+            <span class="data-en">4. Add <code>src/main.cpp</code>, CMake, and VSCodium Configs</span>
+            <span class="data-ru">4. Добавление <code>src/main.cpp</code>, CMake и настроек VSCodium</span>
+        </h2>
+
+        <h3 class="h5 mt-3"><code>src/main.cpp</code></h3>
+        <p>
+            <span class="data-en">
+                Uses SDL3's callback entry points (<code>SDL_MAIN_USE_CALLBACKS</code>) so Android directly manages pause/resume lifecycle events without blocking background loops, and renders an RGB triangle with OpenGL ES 3.0:
+            </span>
+            <span class="data-ru">
+                Использует callback-архитектуру SDL3 (<code>SDL_MAIN_USE_CALLBACKS</code>), благодаря чему Android напрямую управляет жизненным циклом приложения (пауза, сворачивание), и отрисовывает RGB-треугольник с помощью OpenGL ES 3.0:
+            </span>
+        </p>
+        <pre><code class="language-cpp">#define SDL_MAIN_USE_CALLBACKS 1
+#include &lt;GLES3/gl3.h&gt;
+#include &lt;SDL3/SDL.h&gt;
+#include &lt;SDL3/SDL_main.h&gt;
+
+#include &lt;array&gt;
+
+struct AppState
+{
+    SDL_Window *window = nullptr;
+    SDL_GLContext gl_context = nullptr;
+    GLuint program = 0;
+    GLuint vao = 0;
+    GLuint vbo = 0;
+};
+
+namespace
+{
+GLuint compile_shader(GLenum type, const char *source)
+{
+    GLuint shader = glCreateShader(type);
+    glShaderSource(shader, 1, &amp;source, nullptr);
+    glCompileShader(shader);
+
+    GLint ok = 0;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &amp;ok);
+    if (!ok)
+    {
+        char log[512] {};
+        glGetShaderInfoLog(shader, sizeof(log), nullptr, log);
+        SDL_Log("Shader compilation failed: %s", log);
+        glDeleteShader(shader);
+        return 0;
+    }
+
+    return shader;
+}
+
+GLuint create_program(const char *vs_src, const char *fs_src)
+{
+    GLuint vs = compile_shader(GL_VERTEX_SHADER, vs_src);
+    GLuint fs = compile_shader(GL_FRAGMENT_SHADER, fs_src);
+    if (!vs || !fs)
+    {
+        if (vs)
+            glDeleteShader(vs);
+        if (fs)
+            glDeleteShader(fs);
+        return 0;
+    }
+
+    GLuint program = glCreateProgram();
+    glAttachShader(program, vs);
+    glAttachShader(program, fs);
+    glLinkProgram(program);
+
+    glDeleteShader(vs);
+    glDeleteShader(fs);
+
+    GLint ok = 0;
+    glGetProgramiv(program, GL_LINK_STATUS, &amp;ok);
+    if (!ok)
+    {
+        char log[512] {};
+        glGetProgramInfoLog(program, sizeof(log), nullptr, log);
+        SDL_Log("Program linking failed: %s", log);
+        glDeleteProgram(program);
+        return 0;
+    }
+
+    return program;
+}
+} // namespace
+
+SDL_AppResult SDL_AppInit(void **appstate, int /*argc*/, char * /*argv*/[])
+{
+    if (!SDL_Init(SDL_INIT_VIDEO))
+    {
+        SDL_Log("SDL initialization failed: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+
+    auto *state = new AppState {};
+    *appstate = state;
+
+    state-&gt;window = SDL_CreateWindow(
+        "SDL3 OpenGL ES 3.0 Android (C++)",
+        800,
+        600,
+        SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
+    );
+    if (!state-&gt;window)
+    {
+        SDL_Log("Failed to create window: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    state-&gt;gl_context = SDL_GL_CreateContext(state-&gt;window);
+    if (!state-&gt;gl_context)
+    {
+        SDL_Log("Failed to create OpenGL ES 3.0 context: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    SDL_GL_MakeCurrent(state-&gt;window, state-&gt;gl_context);
+    SDL_GL_SetSwapInterval(1);
+
+    const char *vertex_shader_src =
+        "#version 300 es\n"
+        "layout(location = 0) in vec2 aPos;\n"
+        "layout(location = 1) in vec3 aColor;\n"
+        "out vec3 vColor;\n"
+        "void main()\n"
+        "{\n"
+        "    gl_Position = vec4(aPos, 0.0, 1.0);\n"
+        "    vColor = aColor;\n"
+        "}\n";
+
+    const char *fragment_shader_src =
+        "#version 300 es\n"
+        "precision mediump float;\n"
+        "in vec3 vColor;\n"
+        "out vec4 FragColor;\n"
+        "void main()\n"
+        "{\n"
+        "    FragColor = vec4(vColor, 1.0);\n"
+        "}\n";
+
+    state-&gt;program = create_program(vertex_shader_src, fragment_shader_src);
+    if (!state-&gt;program)
+    {
+        return SDL_APP_FAILURE;
+    }
+
+    constexpr std::array&lt;float, 15&gt; vertices = {
+        0.0f, 0.5f, 1.0f, 0.0f, 0.0f,   // top (red)
+        -0.5f, -0.5f, 0.0f, 1.0f, 0.0f, // bottom left (green)
+        0.5f, -0.5f, 0.0f, 0.0f, 1.0f   // bottom right (blue)
+    };
+
+    glGenVertexArrays(1, &amp;state-&gt;vao);
+    glGenBuffers(1, &amp;state-&gt;vbo);
+
+    glBindVertexArray(state-&gt;vao);
+    glBindBuffer(GL_ARRAY_BUFFER, state-&gt;vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices.data(), GL_STATIC_DRAW);
+
+    constexpr auto stride = static_cast&lt;GLsizei&gt;(5 * sizeof(float));
+
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, stride, nullptr);
+    glEnableVertexAttribArray(0);
+
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride,
+        reinterpret_cast&lt;const void *&gt;(2 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppEvent(void * /*appstate*/, SDL_Event *event)
+{
+    if (event-&gt;type == SDL_EVENT_QUIT)
+    {
+        return SDL_APP_SUCCESS;
+    }
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppIterate(void *appstate)
+{
+    auto *state = static_cast&lt;AppState *&gt;(appstate);
+
+    int w = 0;
+    int h = 0;
+    SDL_GetWindowSizeInPixels(state-&gt;window, &amp;w, &amp;h);
+    glViewport(0, 0, w, h);
+
+    glClearColor(0.12f, 0.12f, 0.15f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    glUseProgram(state-&gt;program);
+    glBindVertexArray(state-&gt;vao);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glBindVertexArray(0);
+
+    SDL_GL_SwapWindow(state-&gt;window);
+
+    return SDL_APP_CONTINUE;
+}
+
+void SDL_AppQuit(void *appstate, SDL_AppResult /*result*/)
+{
+    if (appstate)
+    {
+        auto *state = static_cast&lt;AppState *&gt;(appstate);
+        if (state-&gt;vao)
+        {
+            glDeleteVertexArrays(1, &amp;state-&gt;vao);
+        }
+        if (state-&gt;vbo)
+        {
+            glDeleteBuffers(1, &amp;state-&gt;vbo);
+        }
+        if (state-&gt;program)
+        {
+            glDeleteProgram(state-&gt;program);
+        }
+        if (state-&gt;gl_context)
+        {
+            SDL_GL_DestroyContext(state-&gt;gl_context);
+        }
+        if (state-&gt;window)
+        {
+            SDL_DestroyWindow(state-&gt;window);
+        }
+        delete state;
+    }
+}</code></pre>
+
+        <h3 class="h5 mt-4"><code>CMakeLists.txt</code></h3>
+        <pre><code class="language-cmake">cmake_minimum_required(VERSION 3.21)
+
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Release")
+endif()
+
+project(myapp LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(SDL3_DIR "C:/libs/sdl3-3.4.22-android")
+
+add_library(main SHARED
+    src/main.cpp
+)
+
+target_include_directories(main PRIVATE
+    ${SDL3_DIR}/${ANDROID_ABI}/include
+)
+
+target_link_libraries(main PRIVATE
+    ${SDL3_DIR}/${ANDROID_ABI}/lib/libSDL3.so
+    GLESv3
+    EGL
+    android
+    log
+)</code></pre>
+
+        <h3 class="h5 mt-4"><code>CMakePresets.json</code></h3>
+        <p>
+            <span class="data-en">
+                Uses your <code>ANDROID_NDK_HOME</code> environment variable and Ninja to build standalone C++ checks in <code>dist/android/debug</code> or <code>dist/android/release</code> and generate <code>compile_commands.json</code> for <code>clangd</code> (kept separate from Gradle's internal <code>android-project/app/.cxx</code> build folder).
+            </span>
+            <span class="data-ru">
+                Использует переменную окружения <code>ANDROID_NDK_HOME</code> и Ninja для быстрой проверки сборки C++ в <code>dist/android/debug</code> или <code>dist/android/release</code> и генерации <code>compile_commands.json</code> для <code>clangd</code> (отдельно от внутренней папки <code>android-project/app/.cxx</code>, которую использует Gradle).
+            </span>
+        </p>
+        <pre><code class="language-json">{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "android-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "toolchainFile": "$env{ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake",
+      "cacheVariables": {
+        "ANDROID_ABI": "arm64-v8a",
+        "ANDROID_PLATFORM": "android-21",
+        "ANDROID_STL": "c++_shared",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "android-debug",
+      "displayName": "Android arm64-v8a Debug",
+      "inherits": "android-base",
+      "binaryDir": "${sourceDir}/dist/android/debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "android-release",
+      "displayName": "Android arm64-v8a Release",
+      "inherits": "android-base",
+      "binaryDir": "${sourceDir}/dist/android/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ]
+}</code></pre>
+
+        <h3 class="h5 mt-4"><code>.vscode/settings.json</code></h3>
+        <p>
+            <span class="data-en">
+                Points CMake Tools to the root <code>CMakeLists.txt</code> (instead of <code>android-project/app/jni/CMakeLists.txt</code>), keeps <code>CMakePresets.json</code> active, copies <code>compile_commands.json</code> to the workspace root, and lets <code>clangd</code> query the Android NDK <code>clang++</code> driver for standard C++ and OpenGL ES headers.
+            </span>
+            <span class="data-ru">
+                Направляет CMake Tools на корневой <code>CMakeLists.txt</code> (вместо <code>android-project/app/jni/CMakeLists.txt</code>), фиксирует режим <code>CMakePresets.json</code>, копирует <code>compile_commands.json</code> в корень проекта и разрешает <code>clangd</code> запрашивать системные пути заголовков C++ и OpenGL ES у компилятора <code>clang++</code> из Android NDK.
+            </span>
+        </p>
+        <pre><code class="language-json">{
+  "cmake.sourceDirectory": "${workspaceFolder}",
+  "cmake.useCMakePresets": "always",
+  "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json",
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.arguments": [
+    "--background-index",
+    "--clang-tidy",
+    "--header-insertion=never",
+    "--query-driver=**/*clang*"
+  ]
+}</code></pre>
+
+        <h3 class="h5 mt-4"><code>.vscode/tasks.json</code></h3>
+        <p>
+            <span class="data-en">
+                Adds VSCodium tasks so you can build the Debug APK (<code>Ctrl+Shift+B</code>) and install/launch it on your Android device directly from VSCodium without extra batch files:
+            </span>
+            <span class="data-ru">
+                Добавляет задачи VSCodium, позволяющие собирать Debug APK (<code>Ctrl+Shift+B</code>) и устанавливать/запускать его на Android-устройстве прямо из VSCodium без лишних <code>.bat</code>-файлов:
+            </span>
+        </p>
+        <pre><code class="language-json">{
+  "version": "2.0.0",
+  "windows": {
+    "options": {
+      "shell": {
+        "executable": "cmd.exe",
+        "args": ["/d", "/c"]
+      }
+    }
+  },
+  "tasks": [
+    {
+      "label": "Android: Build Debug APK",
+      "type": "shell",
+      "command": "gradlew.bat assembleDebug",
+      "options": {
+        "cwd": "${workspaceFolder}/android-project"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Android: Install &amp; Run Debug APK",
+      "type": "shell",
+      "command": "adb install -r \"${workspaceFolder}\\android-project\\app\\build\\outputs\\apk\\debug\\app-debug.apk\" &amp;&amp; adb shell am start -n com.example.myapp/com.example.myapp.MyActivity",
+      "dependsOn": "Android: Build Debug APK",
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}</code></pre>
+    </section>
+
+    <!-- Step 5: Configure clangd & Build/Run in VSCodium -->
+    <section class="mb-4">
+        <h2 class="h4 fw-bold mb-3">
+            <span class="data-en">5. Enable <code>clangd</code> &amp; Build/Run on Android</span>
+            <span class="data-ru">5. Настройка <code>clangd</code>, сборка APK и запуск на Android</span>
+        </h2>
+        <ol>
+            <li>
+                <span class="data-en">
+                    Save all files (<code>Ctrl+K S</code>). Open the <strong>CMake</strong> tab on the left Activity Bar, pick <strong>Android arm64-v8a Debug</strong> (or run <code>Ctrl+Shift+P</code> → <strong>CMake: Select Configure Preset</strong>), and wait until <code>compile_commands.json</code> appears in the Explorer. Press <code>F7</code> anytime to check C++ compilation quickly (do <strong>not</strong> press CMake's <code>▷</code> button—Windows cannot execute an ARM64 Android <code>.so</code> library).
+                </span>
+                <span class="data-ru">
+                    Сохраните все файлы (<code>Ctrl+K S</code>). Откройте вкладку <strong>CMake</strong> на левой панели, выберите пресет <strong>Android arm64-v8a Debug</strong> (или нажмите <code>Ctrl+Shift+P</code> → <strong>CMake: Select Configure Preset</strong>) и дождитесь появления <code>compile_commands.json</code> в проводнике. Клавиша <code>F7</code> позволяет быстро проверять компиляцию C++ (<strong>не</strong> нажимайте кнопку CMake <code>▷</code> — Windows не может запустить ARM64-библиотеку <code>.so</code> для Android).
+                </span>
+            </li>
+            <li>
+                <span class="data-en">
+                    If <code>src/main.cpp</code> still shows red underlines after configuring, run <code>Ctrl+Shift+P</code> → <strong>clangd: Restart language server</strong>.
+                </span>
+                <span class="data-ru">
+                    Если после конфигурации в <code>src/main.cpp</code> остались красные подчёркивания, выполните <code>Ctrl+Shift+P</code> → <strong>clangd: Restart language server</strong>.
+                </span>
+            </li>
+            <li>
+                <span class="data-en">
+                    Connect your Android device with <strong>USB Debugging</strong> enabled, press <code>Ctrl+Shift+P</code> → <strong>Tasks: Run Task</strong> → <strong>Android: Install &amp; Run Debug APK</strong> (or press <code>Ctrl+Shift+B</code> just to build the APK).
+                </span>
+                <span class="data-ru">
+                    Подключите Android-устройство со включённой <strong>отладкой по USB</strong>, нажмите <code>Ctrl+Shift+P</code> → <strong>Tasks: Run Task</strong> → <strong>Android: Install &amp; Run Debug APK</strong> (или нажмите <code>Ctrl+Shift+B</code> только для сборки APK).
+                </span>
+            </li>
+        </ol>
+
+        <div class="alert alert-warning mt-3">
+            <span class="data-en">
+                <strong>If CMake shows <code>[No Kit Selected]</code> or cannot find <code>ANDROID_NDK_HOME</code> / <code>ninja</code>:</strong>
+                Press <code>Esc</code>, make sure <code>"cmake.sourceDirectory": "${workspaceFolder}"</code> is in <code>.vscode/settings.json</code> and <code>ANDROID_NDK_HOME</code> / <code>C:\ninja</code> are set in your Windows Environment Variables, close <strong>all</strong> VSCodium windows completely, reopen VSCodium, and run <code>Ctrl+Shift+P</code> → <strong>Developer: Reload Window</strong>.
+            </span>
+            <span class="data-ru">
+                <strong>Если CMake показывает <code>[No Kit Selected]</code> или не находит <code>ANDROID_NDK_HOME</code> / <code>ninja</code>:</strong>
+                Нажмите <code>Esc</code>, убедитесь, что в <code>.vscode/settings.json</code> указана строка <code>"cmake.sourceDirectory": "${workspaceFolder}"</code>, а <code>ANDROID_NDK_HOME</code> и <code>C:\ninja</code> добавлены в переменные среды Windows, полностью закройте <strong>все</strong> окна VSCodium, откройте редактор заново и выполните <code>Ctrl+Shift+P</code> → <strong>Developer: Reload Window</strong>.
+            </span>
+        </div>
+    </section>
+
+    <!-- Step 6: .gitignore -->
+    <section class="mb-4">
+        <h2 class="h4 fw-bold mb-3">
+            <span class="data-en">6. Optional: <code>.gitignore</code></span>
+            <span class="data-ru">6. Дополнительно: <code>.gitignore</code></span>
+        </h2>
+        <pre class="bg-dark text-light p-3 rounded"><code class="language-bash"># Android
+android-project/.gradle/
+android-project/build/
+android-project/local.properties
+android-project/app/.cxx/
+android-project/app/build/
+android-project/app/src/main/jniLibs/
+
+# Build Artifacts
+dist/
+compile_commands.json
+
+# IDE Metadata
+.cache/</code></pre>
+    </section>
+
+    <!-- GitHub Repository Link -->
+    <section class="mt-5 pt-4 border-top text-center">
+        <p class="lead mb-3">
+            <span class="data-en">Complete source code for this project is available on GitHub:</span>
+            <span class="data-ru">Полный исходный код проекта доступен на GitHub:</span>
+        </p>
+        <a href="https://github.com/ivan-enzhaev/vscodium-sdl3-gles3-android-cpp" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg px-4 shadow-sm">
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Смотреть на GitHub</span>
+        </a>
+    </section>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-c.min.js"></script>
+            <script src="/libs/prism/1.30.0/components/prism-cpp.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-gradle.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-java.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-json.min.js"></script>
+        </block>
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-markup.min.js"></script>
+        </block>
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
