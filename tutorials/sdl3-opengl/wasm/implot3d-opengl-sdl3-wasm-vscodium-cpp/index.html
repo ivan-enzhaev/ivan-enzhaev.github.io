@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    ImPlot3D with SDL3 &amp; OpenGL ES 3.0 (Emscripten WebAssembly) in VSCodium (C++, CMake)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container bg-white p-5 shadow-sm rounded mb-5">
+    <header class="mb-5 border-bottom pb-3">
+        <h1 class="fw-bold text-dark">
+            <span class="data-en">ImPlot3D with SDL3 &amp; OpenGL ES 3.0 (Emscripten WebAssembly) in VSCodium (C++, CMake)</span>
+            <span class="data-ru">ImPlot3D с SDL3 и OpenGL ES 3.0 (Emscripten WebAssembly) в VSCodium (C++, CMake)</span>
+        </h1>
+        <p class="lead text-muted mb-0 mt-3">
+            <span class="data-en">
+                Extend the minimal clear-color project with <strong>Dear ImGui</strong> and <strong>ImPlot3D</strong> to render an interactive, animated 3D helix plot in the browser—using SDL3's official ImGui backend with zero manual input-forwarding boilerplate.
+            </span>
+            <span class="data-ru">
+                Расширьте минимальный проект с заливкой фона с помощью <strong>Dear ImGui</strong> и <strong>ImPlot3D</strong>, чтобы вывести интерактивную анимированную 3D-спираль в браузере — используя официальный бэкенд SDL3 для ImGui без ручной пересылки событий ввода.
+            </span>
+        </p>
+    </header>
+
+    <div class="alert alert-info mb-4">
+        <span class="data-en">
+            <strong>Prerequisite:</strong> This guide builds directly on top of the minimal SDL3 + OpenGL ES 3.0 WebAssembly project. Complete it first so VSCodium, Emscripten, SDL3, <code>CMakePresets.json</code>, <code>.vscode/settings.json</code>, and <code>public/index.html</code> are already configured:
+            <ul class="mb-0 mt-2">
+                <li>
+                    <a href="/tutorials/sdl3-opengl/wasm/opengl-clear-color-sdl3-wasm-vscodium-cpp" class="lang-link-dynamic fw-bold">
+                        Minimal OpenGL ES 3.0 Setup (Background Color) with SDL3 &amp; Emscripten WebAssembly in VSCodium (C++, CMake)
+                    </a>
+                </li>
+                <li>
+                    <a href="/tutorials/tools/windows/setup-imgui-windows" class="lang-link-dynamic fw-bold">
+                        How to Download and Set Up Dear ImGui for CMake on Windows
+                    </a>
+                </li>
+            </ul>
+        </span>
+        <span class="data-ru">
+            <strong>Предварительное требование:</strong> Это руководство продолжает минимальный проект SDL3 + OpenGL ES 3.0 WebAssembly. Сначала пройдите его, чтобы у вас уже были настроены VSCodium, Emscripten, SDL3, <code>CMakePresets.json</code>, <code>.vscode/settings.json</code> и <code>public/index.html</code>:
+            <ul class="mb-0 mt-2">
+                <li>
+                    <a href="/tutorials/sdl3-opengl/wasm/opengl-clear-color-sdl3-wasm-vscodium-cpp" class="lang-link-dynamic fw-bold">
+                        Минимальная настройка OpenGL ES 3.0 (цвет фона) с SDL3 и Emscripten WebAssembly в VSCodium (C++, CMake)
+                    </a>
+                </li>
+                <li>
+                    <a href="/tutorials/tools/windows/setup-imgui-windows" class="lang-link-dynamic fw-bold">
+                        Как скачать и подготовить Dear ImGui для CMake в Windows
+                    </a>
+                </li>
+            </ul>
+        </span>
+    </div>
+
+    <!-- Step 1 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">1. Download ImPlot3D and Copy the Starter Project</span>
+        <span class="data-ru">1. Скачайте ImPlot3D и скопируйте базовый проект</span>
+    </h3>
+    <ol>
+        <li>
+            <span class="data-en">Download the latest <strong>Source code (zip)</strong> from <a href="https://github.com/brenocq/implot3d/releases" target="_blank" rel="noopener noreferrer" class="fw-bold">ImPlot3D Releases on GitHub</a> (currently <strong>v0.5</strong>) and extract it to <code>C:\libs\</code> so <code>C:\libs\implot3d-0.5\implot3d.h</code> exists directly inside the folder (no double-nested folders).</span>
+            <span class="data-ru">Скачайте последний архив <strong>Source code (zip)</strong> со <a href="https://github.com/brenocq/implot3d/releases" target="_blank" rel="noopener noreferrer" class="fw-bold">страницы релизов ImPlot3D на GitHub</a> (сейчас это <strong>v0.5</strong>) и распакуйте его в <code>C:\libs\</code> так, чтобы файл <code>C:\libs\implot3d-0.5\implot3d.h</code> лежал прямо внутри папки (без лишнего уровня вложенности).</span>
+        </li>
+        <li>
+            <span class="data-en">Make sure Dear ImGui is also extracted in <code>C:\libs\imgui-1.93.1\imgui.h</code> (adjust the version path in <code>CMakeLists.txt</code> if yours differs).</span>
+            <span class="data-ru">Убедитесь, что Dear ImGui также распакован в <code>C:\libs\imgui-1.93.1\imgui.h</code> (если у вас другая версия, обновите путь в <code>CMakeLists.txt</code>).</span>
+        </li>
+        <li>
+            <span class="data-en">Copy your finished <code>opengl-clear-color-sdl3-wasm-vscodium-cpp</code> folder and rename it to <code>implot3d-opengl-sdl3-wasm-vscodium-cpp</code>. Only <code>CMakeLists.txt</code> and <code>src/main.cpp</code> need to change—<code>CMakePresets.json</code>, <code>.vscode/settings.json</code>, <code>public/index.html</code>, and <code>.gitignore</code> stay identical.</span>
+            <span class="data-ru">Скопируйте готовый проект <code>opengl-clear-color-sdl3-wasm-vscodium-cpp</code> и переименуйте папку в <code>implot3d-opengl-sdl3-wasm-vscodium-cpp</code>. Изменятся только <code>CMakeLists.txt</code> и <code>src/main.cpp</code> — файлы <code>CMakePresets.json</code>, <code>.vscode/settings.json</code>, <code>public/index.html</code> и <code>.gitignore</code> остаются прежними.</span>
+        </li>
+    </ol>
+
+    <!-- Step 2 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">2. Update <code>CMakeLists.txt</code></span>
+        <span class="data-ru">2. Обновление <code>CMakeLists.txt</code></span>
+    </h3>
+    <p>
+        <span class="data-en">
+            Compared to the clear-color starter, we add two static helper libraries—<code>imgui</code> (with both <code>imgui_impl_sdl3.cpp</code> and <code>imgui_impl_opengl3.cpp</code>) and <code>implot3d</code>—mark their headers as <code>SYSTEM</code>, define <code>IMGUI_IMPL_OPENGL_ES3</code> for WebGL 2.0, and add <code>-sALLOW_MEMORY_GROWTH=1</code> so plotting larger datasets never runs out of WebAssembly heap memory.
+        </span>
+        <span class="data-ru">
+            По сравнению с базовым проектом добавляются две статические библиотеки — <code>imgui</code> (с бэкендами <code>imgui_impl_sdl3.cpp</code> и <code>imgui_impl_opengl3.cpp</code>) и <code>implot3d</code> — их заголовки помечаются ключевым словом <code>SYSTEM</code>, задаётся <code>IMGUI_IMPL_OPENGL_ES3</code> для WebGL 2.0 и включается <code>-sALLOW_MEMORY_GROWTH=1</code>, чтобы при увеличении объёма данных не возникало нехватки памяти WebAssembly.
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-cmake">cmake_minimum_required(VERSION 3.21)
+
+# Default to Debug if no build type is specified
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Debug")
+endif()
+
+project(implot3d-opengl-sdl3-wasm-vscodium-cpp LANGUAGES CXX)
+
+# Use strict C++20
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# =============================================================================
+# Paths (All library versions in one place)
+# =============================================================================
+set(LIBS_ROOT     "C:/libs")
+set(SDL3_PATH     "${LIBS_ROOT}/sdl3-3.4.22-wasm")
+set(IMGUI_PATH    "${LIBS_ROOT}/imgui-1.93.1")
+set(IMPLOT3D_PATH "${LIBS_ROOT}/implot3d-0.5")
+
+# OFF = normal mode (app.js + app.wasm for web hosting)
+# ON  = single-file mode (app.js only, works offline via file:// double-click)
+set(WASM_SINGLE_FILE ON)
+
+# Find SDL3 inside the specified folder
+find_package(SDL3 REQUIRED CONFIG
+    PATHS "${SDL3_PATH}/lib/cmake/SDL3"
+    NO_DEFAULT_PATH
+    NO_CMAKE_FIND_ROOT_PATH
+)
+
+# =============================================================================
+# Third-Party Libraries (compiled statically into WebAssembly)
+# =============================================================================
+
+# --- Dear ImGui (SDL3 + OpenGL ES 3.0 / WebGL 2.0 backends) ------------------
+add_library(imgui STATIC
+    "${IMGUI_PATH}/imgui.cpp"
+    "${IMGUI_PATH}/imgui_draw.cpp"
+    "${IMGUI_PATH}/imgui_tables.cpp"
+    "${IMGUI_PATH}/imgui_widgets.cpp"
+    "${IMGUI_PATH}/backends/imgui_impl_sdl3.cpp"
+    "${IMGUI_PATH}/backends/imgui_impl_opengl3.cpp"
+)
+target_include_directories(imgui SYSTEM PUBLIC
+    "${IMGUI_PATH}"
+    "${IMGUI_PATH}/backends"
+)
+target_compile_definitions(imgui PUBLIC IMGUI_IMPL_OPENGL_ES3)
+target_link_libraries(imgui PUBLIC SDL3::SDL3-static)
+
+# --- ImPlot3D ----------------------------------------------------------------
+add_library(implot3d STATIC
+    "${IMPLOT3D_PATH}/implot3d.cpp"
+    "${IMPLOT3D_PATH}/implot3d_items.cpp"
+    "${IMPLOT3D_PATH}/implot3d_meshes.cpp"
+)
+target_include_directories(implot3d SYSTEM PUBLIC
+    "${IMPLOT3D_PATH}"
+)
+target_link_libraries(implot3d PUBLIC imgui)
+
+# =============================================================================
+# Application Target
+# =============================================================================
+add_executable(app src/main.cpp)
+set_target_properties(app PROPERTIES SUFFIX ".js")
+
+target_compile_options(app PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(app PRIVATE implot3d imgui SDL3::SDL3-static)
+
+# Enable WebGL 2.0 (OpenGL ES 3.0) and dynamic heap growth in Emscripten
+target_link_options(app PRIVATE
+    -sMIN_WEBGL_VERSION=2
+    -sMAX_WEBGL_VERSION=2
+    -sALLOW_MEMORY_GROWTH=1
+)
+
+# Optimize binary size in Release mode
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_compile_options(app PRIVATE -Os)
+    target_link_options(app PRIVATE -Os)
+endif()
+
+# Copy build output to public/js/
+if(WASM_SINGLE_FILE)
+    target_link_options(app PRIVATE -sSINGLE_FILE=1)
+
+    add_custom_command(TARGET app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/public/js"
+        COMMAND ${CMAKE_COMMAND} -E rm -f "${CMAKE_CURRENT_SOURCE_DIR}/public/js/app.wasm"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$&lt;TARGET_FILE_DIR:app&gt;/app.js"
+            "${CMAKE_CURRENT_SOURCE_DIR}/public/js/"
+    )
+else()
+    add_custom_command(TARGET app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/public/js"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$&lt;TARGET_FILE_DIR:app&gt;/app.js"
+            "$&lt;TARGET_FILE_DIR:app&gt;/app.wasm"
+            "${CMAKE_CURRENT_SOURCE_DIR}/public/js/"
+    )
+endif()</code></pre>
+
+    <div class="alert alert-light border mt-3">
+        <span class="data-en">
+            <strong>What does <code>SYSTEM</code> do in <code>target_include_directories(...)</code>?</strong>
+            When you write <code>target_include_directories(imgui SYSTEM PUBLIC "${IMGUI_PATH}")</code>, CMake passes those folders to the compiler using <code>-isystem</code> instead of <code>-I</code>. Both the compiler (with <code>-Wall -Wextra -Wpedantic</code>) and <code>clang-tidy</code> (enabled in <code>.vscode/settings.json</code>) treat <code>-isystem</code> headers like standard library headers—suppressing warnings coming from inside <code>imgui.h</code> or <code>implot3d.h</code> while still checking your own <code>src/main.cpp</code> strictly. Without <code>SYSTEM</code>, VSCodium's Problems panel can fill up with noisy warnings inside third-party library code that you do not edit.
+        </span>
+        <span class="data-ru">
+            <strong>Зачем нужен <code>SYSTEM</code> в <code>target_include_directories(...)</code>?</strong>
+            Когда вы пишете <code>target_include_directories(imgui SYSTEM PUBLIC "${IMGUI_PATH}")</code>, CMake передаёт эти папки компилятору через <code>-isystem</code> вместо <code>-I</code>. И компилятор (с флагами <code>-Wall -Wextra -Wpedantic</code>), и <code>clang-tidy</code> (включённый в <code>.vscode/settings.json</code>) воспринимают заголовки из <code>-isystem</code> как системные: они <strong>подавляют предупреждения внутри <code>imgui.h</code> и <code>implot3d.h</code></strong>, но продолжают строго проверять ваш собственный файл <code>src/main.cpp</code>. Без <code>SYSTEM</code> панель Problems в VSCodium может заполниться лишними предупреждениями из стороннего кода, который вы не редактируете.
+        </span>
+    </div>
+
+    <div class="alert alert-light border mt-3">
+        <span class="data-en">
+            <strong>Optional demos:</strong> To call <code>ImGui::ShowDemoWindow()</code> or <code>ImPlot3D::ShowDemoWindow()</code> later, add <code>"${IMGUI_PATH}/imgui_demo.cpp"</code> and <code>"${IMPLOT3D_PATH}/implot3d_demo.cpp"</code> to the corresponding libraries above. They are omitted here to keep builds fast and compact.
+        </span>
+        <span class="data-ru">
+            <strong>Дополнительные демо:</strong> Если позже захотите вызвать <code>ImGui::ShowDemoWindow()</code> или <code>ImPlot3D::ShowDemoWindow()</code>, добавьте <code>"${IMGUI_PATH}/imgui_demo.cpp"</code> и <code>"${IMPLOT3D_PATH}/implot3d_demo.cpp"</code> в соответствующие библиотеки выше. Здесь они опущены для более быстрой и компактной сборки.
+        </span>
+    </div>
+
+    <!-- Step 3 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">3. Update <code>src/main.cpp</code></span>
+        <span class="data-ru">3. Обновление <code>src/main.cpp</code></span>
+    </h3>
+    <p>
+        <span class="data-en">
+            Notice how much simpler this is than the Qt 6 version: calling <code>ImGui_ImplSDL3_ProcessEvent(event)</code> automatically handles mouse orbiting, scroll zoom, touch/HiDPI scaling, and keyboard input—replacing ~100 lines of manual key/mouse forwarding. We also request a 24-bit depth buffer, initialize the OpenGL backend with <code>"#version 300 es"</code>, disable <code>imgui.ini</code> writes (<code>io.IniFilename = nullptr</code>), and clamp frame delta time so switching browser tabs never causes a sudden jump.
+        </span>
+        <span class="data-ru">
+            Обратите внимание, насколько этот код проще версии на Qt 6: один вызов <code>ImGui_ImplSDL3_ProcessEvent(event)</code> автоматически обрабатывает вращение мышью, масштабирование колесом, HiDPI-масштабирование и клавиатуру — заменяя ~100 строк ручной передачи событий. Также запрашивается 24-битный буфер глубины, бэкенд OpenGL инициализируется с <code>"#version 300 es"</code>, отключается запись <code>imgui.ini</code> (<code>io.IniFilename = nullptr</code>), а шаг времени ограничивается, чтобы переключение вкладок браузера не вызывало скачка анимации.
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-cpp">#define SDL_MAIN_USE_CALLBACKS 1
+#include &lt;SDL3/SDL.h&gt;
+#include &lt;SDL3/SDL_main.h&gt;
+#include &lt;GLES3/gl3.h&gt;
+
+#include &lt;imgui.h&gt;
+#include &lt;imgui_impl_opengl3.h&gt;
+#include &lt;imgui_impl_sdl3.h&gt;
+#include &lt;implot3d.h&gt;
+
+#include &lt;array&gt;
+#include &lt;cmath&gt;
+
+struct AppState
+{
+    SDL_Window *window = nullptr;
+    SDL_GLContext gl_context = nullptr;
+    bool imgui_initialized = false;
+    bool implot3d_initialized = false;
+    bool sdl3_backend_initialized = false;
+    bool opengl3_backend_initialized = false;
+    Uint64 last_ticks = 0;
+    float phase = 0.0f;
+};
+
+SDL_AppResult SDL_AppInit(void **appstate, int /*argc*/, char * /*argv*/[])
+{
+    if (!SDL_Init(SDL_INIT_VIDEO))
+    {
+        SDL_Log("SDL initialization failed: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    // Request an OpenGL ES 3.0 context (maps to WebGL 2.0 in browsers) with a 24-bit depth buffer
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+
+    auto *state = new AppState{};
+    *appstate = state;
+
+    state->window = SDL_CreateWindow(
+        "SDL3 + ImPlot3D + OpenGL ES 3.0",
+        640,
+        480,
+        SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
+    );
+    if (!state->window)
+    {
+        SDL_Log("Failed to create window: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    state->gl_context = SDL_GL_CreateContext(state->window);
+    if (!state->gl_context)
+    {
+        SDL_Log("Failed to create OpenGL ES 3.0 context: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    if (!SDL_GL_MakeCurrent(state->window, state->gl_context))
+    {
+        SDL_Log("Failed to activate OpenGL context: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    SDL_GL_SetSwapInterval(1);
+
+    int width = 0;
+    int height = 0;
+    if (SDL_GetWindowSizeInPixels(state->window, &amp;width, &amp;height))
+    {
+        glViewport(0, 0, width, height);
+    }
+    else
+    {
+        glViewport(0, 0, 640, 480);
+    }
+
+    // Dear ImGui &amp; ImPlot3D setup
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    state->imgui_initialized = true;
+
+    ImPlot3D::CreateContext();
+    state->implot3d_initialized = true;
+
+    ImGuiIO &amp;io = ImGui::GetIO();
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    io.IniFilename = nullptr; // Do not attempt to write imgui.ini inside the browser
+
+    ImGui::StyleColorsDark();
+
+    if (!ImGui_ImplSDL3_InitForOpenGL(state->window, state->gl_context))
+    {
+        SDL_Log("Failed to initialize ImGui SDL3 backend");
+        return SDL_APP_FAILURE;
+    }
+    state->sdl3_backend_initialized = true;
+
+    if (!ImGui_ImplOpenGL3_Init("#version 300 es"))
+    {
+        SDL_Log("Failed to initialize ImGui OpenGL ES 3.0 backend");
+        return SDL_APP_FAILURE;
+    }
+    state->opengl3_backend_initialized = true;
+
+    state->last_ticks = SDL_GetTicksNS();
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
+{
+    auto *state = static_cast&lt;AppState *&gt;(appstate);
+    if (state &amp;&amp; state->sdl3_backend_initialized)
+    {
+        ImGui_ImplSDL3_ProcessEvent(event);
+    }
+
+    if (event->type == SDL_EVENT_QUIT)
+    {
+        return SDL_APP_SUCCESS;
+    }
+
+    if (event->type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
+    {
+        glViewport(0, 0, event->window.data1, event->window.data2);
+    }
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppIterate(void *appstate)
+{
+    auto *state = static_cast&lt;AppState *&gt;(appstate);
+
+    const Uint64 now = SDL_GetTicksNS();
+    const float dt = (state->last_ticks &gt; 0 &amp;&amp; now &gt; state->last_ticks)
+        ? static_cast&lt;float&gt;(now - state->last_ticks) / 1'000'000'000.0f
+        : (1.0f / 60.0f);
+    state->last_ticks = now;
+
+    // Clamp dt so switching browser tabs does not jump the animation
+    const float clamped_dt = dt &lt; 0.1f ? dt : 0.1f;
+    state->phase += clamped_dt * 1.5f;
+
+    // Update dynamic 3D helix data
+    constexpr int N = 200;
+    constexpr float kTwoPi = 2.0f * 3.14159265358979323846f;
+    std::array&lt;float, N&gt; xs{};
+    std::array&lt;float, N&gt; ys{};
+    std::array&lt;float, N&gt; zs{};
+    for (int i = 0; i &lt; N; ++i)
+    {
+        const float t = static_cast&lt;float&gt;(i) / static_cast&lt;float&gt;(N - 1);
+        const float angle = t * 3.0f * kTwoPi + state->phase;
+        xs[i] = 0.5f + 0.35f * std::cos(angle);
+        ys[i] = 0.5f + 0.35f * std::sin(angle);
+        zs[i] = t;
+    }
+
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplSDL3_NewFrame();
+    ImGui::NewFrame();
+
+    // Fill the canvas cleanly with the ImPlot3D panel
+    const ImGuiIO &amp;io = ImGui::GetIO();
+    ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(io.DisplaySize, ImGuiCond_Always);
+    ImGui::Begin("ImPlot3D", nullptr,
+                 ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
+
+    if (ImPlot3D::BeginPlot("Dynamic 3D Helix", ImVec2(-1.0f, -1.0f)))
+    {
+        ImPlot3D::PlotLine("Helix", xs.data(), ys.data(), zs.data(), N);
+        ImPlot3D::EndPlot();
+    }
+
+    ImGui::End();
+
+    ImGui::Render();
+
+    glClearColor(0.12f, 0.12f, 0.14f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+    SDL_GL_SwapWindow(state->window);
+
+    return SDL_APP_CONTINUE;
+}
+
+void SDL_AppQuit(void *appstate, SDL_AppResult /*result*/)
+{
+    if (!appstate)
+    {
+        return;
+    }
+
+    auto *state = static_cast&lt;AppState *&gt;(appstate);
+    if (state->window &amp;&amp; state->gl_context)
+    {
+        SDL_GL_MakeCurrent(state->window, state->gl_context);
+    }
+    if (state->opengl3_backend_initialized)
+    {
+        ImGui_ImplOpenGL3_Shutdown();
+    }
+    if (state->sdl3_backend_initialized)
+    {
+        ImGui_ImplSDL3_Shutdown();
+    }
+    if (state->implot3d_initialized)
+    {
+        ImPlot3D::DestroyContext();
+    }
+    if (state->imgui_initialized)
+    {
+        ImGui::DestroyContext();
+    }
+    if (state->gl_context)
+    {
+        SDL_GL_DestroyContext(state->gl_context);
+    }
+    if (state->window)
+    {
+        SDL_DestroyWindow(state->window);
+    }
+    delete state;
+}</code></pre>
+
+    <!-- Step 4 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">4. Build and Run in VSCodium</span>
+        <span class="data-ru">4. Сборка и запуск в VSCodium</span>
+    </h3>
+    <p>
+        <span class="data-en">
+            Open the folder in VSCodium, run <strong>Developer: Reload Window</strong> (<code>Ctrl+Shift+P</code>) if presets or <code>clangd</code> headers haven't refreshed yet, select <strong>WebAssembly Emscripten Debug</strong> (or <strong>Release</strong>), and press <code>F7</code> to build. Double-click <code>public/index.html</code> in offline mode (<code>WASM_SINGLE_FILE ON</code>), or run <code>http-server -c-1</code> in normal mode (<code>OFF</code>) as shown in the prerequisite guide. Drag with the left mouse button to orbit the 3D helix and scroll to zoom.
+        </span>
+        <span class="data-ru">
+            Откройте папку в VSCodium, выполните <strong>Developer: Reload Window</strong> (<code>Ctrl+Shift+P</code>), если пресеты или заголовки для <code>clangd</code> ещё не обновились, выберите <strong>WebAssembly Emscripten Debug</strong> (или <strong>Release</strong>) и нажмите <code>F7</code> для сборки. Откройте <code>public/index.html</code> двойным кликом в офлайн-режиме (<code>WASM_SINGLE_FILE ON</code>) или запустите <code>http-server -c-1</code> в обычном режиме (<code>OFF</code>), как описано в базовом руководстве. Перетаскивайте левой кнопкой мыши для вращения 3D-спирали и используйте колесо мыши для масштабирования.
+        </span>
+    </p>
+
+    <div class="alert alert-warning mt-4">
+        <span class="data-en">
+            <strong>Quick Troubleshooting:</strong>
+            <ul class="mb-0 mt-2">
+                <li><strong>Missing <code>imgui.h</code> or <code>implot3d.h</code>:</strong> Double-check <code>IMGUI_PATH</code> and <code>IMPLOT3D_PATH</code> in <code>CMakeLists.txt</code> and ensure the archives were extracted without double-nested folders.</li>
+                <li><strong>Shader compilation error in the browser console (<code>F12</code>):</strong> Make sure <code>ImGui_ImplOpenGL3_Init("#version 300 es")</code> is used—desktop <code>"#version 330"</code> is not valid in WebGL 2.0.</li>
+            </ul>
+        </span>
+        <span class="data-ru">
+            <strong>Частые проблемы:</strong>
+            <ul class="mb-0 mt-2">
+                <li><strong>Не найден <code>imgui.h</code> или <code>implot3d.h</code>:</strong> Проверьте пути <code>IMGUI_PATH</code> и <code>IMPLOT3D_PATH</code> в <code>CMakeLists.txt</code> и убедитесь, что архивы распакованы без лишней вложенной папки.</li>
+                <li><strong>Ошибка компиляции шейдеров в консоли браузера (<code>F12</code>):</strong> Убедитесь, что передаётся <code>ImGui_ImplOpenGL3_Init("#version 300 es")</code> — десктопная версия <code>"#version 330"</code> не поддерживается в WebGL 2.0.</li>
+            </ul>
+        </span>
+    </div>
+
+    <!-- License Note -->
+    <div class="alert alert-success mt-5">
+        <h5 class="fw-bold">
+            <span class="data-en">Note on Licenses (MIT, zlib &amp; Emscripten)</span>
+            <span class="data-ru">Примечание о лицензиях (MIT, zlib и Emscripten)</span>
+        </h5>
+        <span class="data-en">
+            Dear ImGui and ImPlot3D use the permissive <strong>MIT</strong> license, SDL3 uses <strong>zlib</strong>, and Emscripten uses <strong>MIT / UIUC</strong>—static linking into WebAssembly is allowed for both open-source and commercial projects as long as you keep the license notices.
+        </span>
+        <span class="data-ru">
+            Dear ImGui и ImPlot3D распространяются под лицензией <strong>MIT</strong>, SDL3 — под лицензией <strong>zlib</strong>, а Emscripten — под <strong>MIT / UIUC</strong>: статическая линковка в WebAssembly разрешена и для открытых, и для коммерческих проектов при сохранении уведомлений о лицензиях.
+        </span>
+    </div>
+
+    <section class="mt-5 pt-4 border-top text-center">
+        <p class="lead mb-3">
+            <span class="data-en">Complete source code and ready-to-run build are available on GitHub:</span>
+            <span class="data-ru">Полный исходный код и готовая сборка доступны на GitHub:</span>
+        </p>
+        <a href="https://github.com/ivan-enzhaev/implot3d-opengl-sdl3-wasm-vscodium-cpp" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg px-4 shadow-sm">
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Смотреть на GitHub</span>
+        </a>
+    </section>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-c.min.js"></script>
+            <script src="/libs/prism/1.30.0/components/prism-cpp.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
