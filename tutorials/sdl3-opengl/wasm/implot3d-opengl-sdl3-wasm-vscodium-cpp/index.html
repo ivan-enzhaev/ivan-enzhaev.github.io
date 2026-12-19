@@ -680,6 +680,50 @@ void SDL_AppQuit(void *appstate, SDL_AppResult /*result*/)
         </span>
     </p>
 
+    <h5 class="mt-4 fw-bold text-dark">
+        <span class="data-en">Expected Build Sizes</span>
+        <span class="data-ru">Ожидаемый размер сборки</span>
+    </h5>
+    <p class="mb-2">
+        <span class="data-en">
+            Do not be surprised if your first Debug build looks large—unoptimized Debug code (<code>-O0</code>) plus base64 encoding adds significant overhead:
+        </span>
+        <span class="data-ru">
+            Не удивляйтесь большому размеру первой Debug-сборки — отсутствие оптимизации (<code>-O0</code>) и base64-кодирование сильно увеличивают файл:
+        </span>
+    </p>
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th><span class="data-en">Preset &amp; Mode</span><span class="data-ru">Пресет и режим</span></th>
+                    <th><span class="data-en">Output in <code>public/js/</code></span><span class="data-ru">Файлы в <code>public/js/</code></span></th>
+                    <th><span class="data-en">Total Size (uncompressed)</span><span class="data-ru">Размер (без сжатия)</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Debug, <code>WASM_SINGLE_FILE ON</code></td>
+                    <td><code>app.js</code> (8,078 KB)</td>
+                    <td>~8 MB</td>
+                </tr>
+                <tr>
+                    <td>Release (<code>-Os</code>), <code>WASM_SINGLE_FILE OFF</code></td>
+                    <td><code>app.js</code> (172 KB) + <code>app.wasm</code> (1,267 KB)</td>
+                    <td>~1.4 MB</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="mb-0">
+        <span class="data-en">
+            With <code>WASM_SINGLE_FILE ON</code> in Release, <code>app.wasm</code> is embedded as base64 inside <code>app.js</code> (+33% larger than the split build). When hosted online with <code>OFF</code>, gzip/brotli compression reduces the download even further.
+        </span>
+        <span class="data-ru">
+            В режиме <code>WASM_SINGLE_FILE ON</code> в Release файл <code>app.wasm</code> встраивается внутрь <code>app.js</code> в формате base64 (примерно на 33% больше раздельной сборки). При публикации онлайн в режиме <code>OFF</code> сжатие gzip/brotli дополнительно уменьшает объём загрузки.
+        </span>
+    </p>
+
     <div class="alert alert-warning mt-4">
         <span class="data-en">
             <strong>Quick Troubleshooting:</strong>
