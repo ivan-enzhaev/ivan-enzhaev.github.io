@@ -220,10 +220,10 @@
 
     <div class="alert alert-info mb-4">
         <span class="data-en">
-            <strong>Why there is no installer:</strong> Dear ImGui is distributed as plain C++ source files rather than a prebuilt <code>.lib</code> or <code>.dll</code>. You place the source folder in <code>C:\libs\</code> once and compile only the files and backends (for example, OpenGL 3 + Qt or SDL3) your CMake project needs.
+            <strong>Why there is no installer:</strong> Dear ImGui is distributed as plain C++ source files rather than a prebuilt <code>.lib</code> or <code>.dll</code>. You place the source folder in <code>C:\libs\</code> once and compile only the files and backends (for example, OpenGL 3 + SDL3 or Qt) your CMake project needs.
         </span>
         <span class="data-ru">
-            <strong>Почему здесь нет установщика:</strong> Dear ImGui распространяется в виде исходных файлов C++, а не готовых <code>.lib</code> или <code>.dll</code>. Достаточно один раз распаковать папку в <code>C:\libs\</code>, после чего CMake скомпилирует только нужные файлы и бэкенды (например, OpenGL 3 + Qt или SDL3).
+            <strong>Почему здесь нет установщика:</strong> Dear ImGui распространяется в виде исходных файлов C++, а не готовых <code>.lib</code> или <code>.dll</code>. Достаточно один раз распаковать папку в <code>C:\libs\</code>, после чего CMake скомпилирует только нужные файлы и бэкенды (например, OpenGL 3 + SDL3 или Qt).
         </span>
     </div>
 
@@ -265,6 +265,8 @@
 │   ├── imgui_impl_opengl3.cpp
 │   ├── imgui_impl_opengl3.h
 │   ├── imgui_impl_opengl3_loader.h
+│   ├── imgui_impl_sdl3.cpp
+│   ├── imgui_impl_sdl3.h
 │   └── ...
 ├── imgui.cpp
 ├── imgui.h
@@ -275,10 +277,10 @@
 
     <div class="alert alert-success mt-4">
         <span class="data-en">
-            <strong>Tip for Qt 6 OpenGL projects:</strong> Dear ImGui's OpenGL 3 backend includes its own built-in loader (<code>imgui_impl_opengl3_loader.h</code>), so when pairing it with Qt's <code>QOpenGLWidget</code> and <code>QOpenGLFunctions_3_3_Core</code> you do not need an external loader like GLAD or GLEW.
+            <strong>Tip for SDL3 &amp; Qt 6 OpenGL projects:</strong> Dear ImGui ships a ready-to-use SDL3 backend (<code>imgui_impl_sdl3.cpp</code>) and an OpenGL 3 / ES 3 backend with its own built-in loader (<code>imgui_impl_opengl3_loader.h</code>)—so whether you use <strong>SDL3</strong> (desktop OpenGL 3.3, Emscripten WebAssembly / WebGL 2.0, or Android / OpenGL ES 3.0) or <strong>Qt 6</strong> (<code>QOpenGLWidget</code> and <code>QOpenGLFunctions_3_3_Core</code>), you do not need an external loader like GLAD or GLEW.
         </span>
         <span class="data-ru">
-            <strong>Совет для проектов Qt 6 OpenGL:</strong> Бэкенд OpenGL 3 в Dear ImGui уже включает собственный загрузчик (<code>imgui_impl_opengl3_loader.h</code>), поэтому при использовании с <code>QOpenGLWidget</code> и <code>QOpenGLFunctions_3_3_Core</code> вам не понадобится отдельный загрузчик вроде GLAD или GLEW.
+            <strong>Совет для проектов SDL3 и Qt 6 OpenGL:</strong> Dear ImGui включает готовый бэкенд для SDL3 (<code>imgui_impl_sdl3.cpp</code>) и бэкенд OpenGL 3 / ES 3 со встроенным загрузчиком (<code>imgui_impl_opengl3_loader.h</code>) — поэтому при использовании как с <strong>SDL3</strong> (десктопный OpenGL 3.3, Emscripten WebAssembly / WebGL 2.0 или Android / OpenGL ES 3.0), так и с <strong>Qt 6</strong> (<code>QOpenGLWidget</code> и <code>QOpenGLFunctions_3_3_Core</code>) вам не понадобится отдельный загрузчик вроде GLAD или GLEW.
         </span>
     </div>
 </div>
