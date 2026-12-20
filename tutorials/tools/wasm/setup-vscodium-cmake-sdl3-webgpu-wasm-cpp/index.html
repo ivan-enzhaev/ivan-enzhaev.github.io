@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    VSCodium with CMake, Emscripten, clangd, and SDL3 (WebGPU, C++, WebAssembly)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container py-4">
+    <h1 class="mb-3">
+        <span class="data-en">VSCodium with CMake, Emscripten, clangd, and SDL3 (WebGPU, C++, WebAssembly)</span>
+        <span class="data-ru">VSCodium с CMake, Emscripten, clangd и SDL3 (WebGPU, C++, WebAssembly)</span>
+    </h1>
+
+    <p class="lead">
+        <span class="data-en">
+            This beginner guide shows how to create a minimal pure <strong>WebGPU</strong> project with <strong>SDL3 3.5.2 preview</strong> (<code>&lt;SDL3/SDL_wgpu.h&gt;</code>) and <strong>emdawnwebgpu</strong> in <strong>C++</strong> for <strong>WebAssembly</strong> on Windows in VSCodium using
+            <strong>CMake Presets</strong>, <strong>Emscripten</strong>, and <strong>clangd</strong>, draw an RGB triangle using a vertex buffer and WGSL shader, switch
+            between Debug and Release builds (<code>dist/wasm</code>), copy <code>app.js</code> and <code>app.wasm</code> to <code>public/js/</code>, and run it in your browser.
+        </span>
+        <span class="data-ru">
+            В этом руководстве для начинающих показано, как создать минимальный проект на чистом <strong>WebGPU</strong> с <strong>SDL3 3.5.2 preview</strong> (<code>&lt;SDL3/SDL_wgpu.h&gt;</code>) и <strong>emdawnwebgpu</strong> на языке <strong>C++</strong> для <strong>WebAssembly</strong> в Windows в VSCodium с помощью
+            <strong>CMake Presets</strong>, <strong>Emscripten</strong> и <strong>clangd</strong>, нарисовать RGB-треугольник с помощью вершинного буфера и шейдера WGSL, переключаться между сборками Debug и Release (<code>dist/wasm</code>), копировать <code>app.js</code> и <code>app.wasm</code> в папку <code>public/js/</code> и запускать приложение в браузере.
+        </span>
+    </p>
+
+    <div class="alert alert-info">
+        <strong><span class="data-en">Prerequisites:</span><span class="data-ru">Предварительные требования:</span></strong>
+        <ul class="mb-0 mt-2">
+            <li>
+                <a href="/tutorials/tools/wasm/wasm-env" class="lang-link-dynamic">
+                    <span class="data-en">Emscripten (WebAssembly) Environment Setup for Windows (Emsdk, CMake, Ninja &amp; Node.js)</span>
+                    <span class="data-ru">Настройка окружения Emscripten (WebAssembly) для Windows (Emsdk, CMake, Ninja и Node.js)</span>
+                </a>
+            </li>
+            <li>
+                <a href="/tutorials/tools/wasm/build-sdl3-preview-static-wasm" class="lang-link-dynamic">
+                    <span class="data-en">Building SDL3 3.5.2 Preview (WebGPU) Static Library for WebAssembly (Emscripten &amp; CMake)</span>
+                    <span class="data-ru">Сборка статической библиотеки SDL3 3.5.2 Preview (WebGPU) для WebAssembly (Emscripten и CMake)</span>
+                </a>
+            </li>
+            <li>
+                <span class="data-en"><a href="https://vscodium.com/" target="_blank" rel="noopener noreferrer">VSCodium</a> installed on Windows and a WebGPU-capable browser (e.g., Chrome or Edge).</span>
+                <span class="data-ru">Установленный <a href="https://vscodium.com/" target="_blank" rel="noopener noreferrer">VSCodium</a> в Windows и браузер с поддержкой WebGPU (например, Chrome или Edge).</span>
+            </li>
+        </ul>
+    </div>
+
+    <h2 class="mt-4">
+        <span class="data-en">1. Install VSCodium Extensions</span>
+        <span class="data-ru">1. Установка расширений VSCodium</span>
+    </h2>
+    <p>
+        <span class="data-en">Open the Extensions panel in VSCodium (<code>Ctrl+Shift+X</code>) and install these two extensions from Open VSX:</span>
+        <span class="data-ru">Откройте панель расширений в VSCodium (<code>Ctrl+Shift+X</code>) и установите два расширения из Open VSX:</span>
+    </p>
+    <ul>
+        <li><strong>clangd</strong> (<code>llvm-vs-code-extensions.vscode-clangd</code>) — <span class="data-en">code completion, go-to-definition, and diagnostics powered by <code>compile_commands.json</code></span><span class="data-ru">автодополнение, переход к определению и диагностика на основе <code>compile_commands.json</code></span></li>
+        <li><strong>CMake Tools</strong> (<code>ms-vscode.cmake-tools</code>) — <span class="data-en">configure and build CMake projects using Presets</span><span class="data-ru">конфигурация и сборка проектов CMake с помощью пресетов</span></li>
+    </ul>
+
+    <div class="alert alert-info">
+        <span class="data-en">
+            <strong>Note:</strong> When you open a <code>.cpp</code> file for the first time, the <code>clangd</code> extension may ask to download the <code>clangd</code> language server—click <strong>Install</strong>.
+        </span>
+        <span class="data-ru">
+            <strong>Примечание:</strong> При первом открытии файла <code>.cpp</code> расширение <code>clangd</code> может предложить скачать языковой сервер <code>clangd</code> — нажмите <strong>Install</strong>.
+        </span>
+    </div>
+
+    <h2 class="mt-4">
+        <span class="data-en">2. Create the Project Files</span>
+        <span class="data-ru">2. Создание файлов проекта</span>
+    </h2>
+    <p>
+        <span class="data-en">Create a new folder named <code>vscodium-sdl3-webgpu-wasm-cpp</code>, open it in VSCodium (<strong>File → Open Folder...</strong>), and create the following structure (VSCodium still uses the <code>.vscode</code> folder name for project settings):</span>
+        <span class="data-ru">Создайте новую папку <code>vscodium-sdl3-webgpu-wasm-cpp</code>, откройте её в VSCodium (<strong>File → Open Folder...</strong>) и создайте следующую структуру (для настроек проекта VSCodium также использует папку <code>.vscode</code>):</span>
+    </p>
+
+    <pre class="bg-dark text-light p-3 rounded"><code>vscodium-sdl3-webgpu-wasm-cpp/
+├── .vscode/
+│   └── settings.json
+├── public/
+│   ├── index.html
+│   └── js/           (app.js and app.wasm will be copied here)
+├── src/
+│   └── main.cpp
+├── CMakeLists.txt
+└── CMakePresets.json</code></pre>
+
+    <h3 class="h5 mt-3"><code>src/main.cpp</code></h3>
+    <p>
+        <span class="data-en">
+            This uses SDL3's callback entry points (<code>SDL_MAIN_USE_CALLBACKS</code>) together with pure WebGPU via Emscripten's <code>emdawnwebgpu</code> port. It creates a WebGPU surface from the SDL window using <code>SDL_WGPU_CreateSurface()</code>, asynchronously requests the GPU adapter and device (no <code>-sASYNCIFY</code> required), uploads three vertices (positions and RGB colors) to a vertex buffer, and renders an RGB triangle using a WGSL shader.
+        </span>
+        <span class="data-ru">
+            Этот код использует функции обратного вызова SDL3 (<code>SDL_MAIN_USE_CALLBACKS</code>) вместе с чистым WebGPU через порт <code>emdawnwebgpu</code> в Emscripten. Он создаёт поверхность WebGPU для окна SDL с помощью <code>SDL_WGPU_CreateSurface()</code>, асинхронно запрашивает GPU-адаптер и устройство (флаг <code>-sASYNCIFY</code> не требуется), загружает три вершины (координаты и RGB-цвета) в вершинный буфер и рисует RGB-треугольник с помощью шейдера WGSL.
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-cpp">#define SDL_MAIN_USE_CALLBACKS 1
+#include &lt;webgpu/webgpu.h&gt;
+#include &lt;SDL3/SDL.h&gt;
+#include &lt;SDL3/SDL_main.h&gt;
+#include &lt;SDL3/SDL_wgpu.h&gt;
+
+#include &lt;array&gt;
+#include &lt;cstdint&gt;
+
+struct AppState
+{
+    SDL_Window *window = nullptr;
+    WGPUInstance instance = nullptr;
+    WGPUSurface surface = nullptr;
+    WGPUAdapter adapter = nullptr;
+    WGPUDevice device = nullptr;
+    WGPUQueue queue = nullptr;
+    WGPUBuffer vertex_buffer = nullptr;
+    WGPURenderPipeline pipeline = nullptr;
+    WGPUTextureFormat surface_format = WGPUTextureFormat_BGRA8Unorm;
+    bool ready = false;
+    bool failed = false;
+};
+
+namespace
+{
+constexpr uint32_t kWindowWidth = 800;
+constexpr uint32_t kWindowHeight = 600;
+
+constexpr const char *kWgslShader = R"(
+struct VertexInput {
+    @location(0) pos: vec3f,
+    @location(1) color: vec3f,
+};
+
+struct VertexOutput {
+    @builtin(position) position: vec4f,
+    @location(0) color: vec3f,
+};
+
+@vertex
+fn vs_main(in: VertexInput) -&gt; VertexOutput {
+    var out: VertexOutput;
+    out.position = vec4f(in.pos, 1.0);
+    out.color = in.color;
+    return out;
+}
+
+@fragment
+fn fs_main(in: VertexOutput) -&gt; @location(0) vec4f {
+    return vec4f(in.color, 1.0);
+}
+)";
+
+WGPUStringView to_string_view(const char *str)
+{
+    WGPUStringView view {};
+    view.data = str;
+    view.length = WGPU_STRLEN;
+    return view;
+}
+
+void log_string_view(const char *prefix, WGPUStringView msg)
+{
+    if (msg.data &amp;&amp; msg.length &gt; 0)
+    {
+        SDL_Log("%s: %.*s", prefix, static_cast&lt;int&gt;(msg.length), msg.data);
+    }
+    else
+    {
+        SDL_Log("%s", prefix);
+    }
+}
+
+void on_uncaptured_error(WGPUDevice const * /*device*/, WGPUErrorType /*type*/, WGPUStringView message, void * /*userdata1*/, void * /*userdata2*/)
+{
+    log_string_view("WebGPU error", message);
+}
+
+void init_graphics_resources(AppState *state)
+{
+    // Query supported surface formats and configure the surface
+    WGPUSurfaceCapabilities caps {};
+    wgpuSurfaceGetCapabilities(state-&gt;surface, state-&gt;adapter, &amp;caps);
+    if (caps.formatCount &gt; 0 &amp;&amp; caps.formats)
+    {
+        state-&gt;surface_format = caps.formats[0];
+    }
+    wgpuSurfaceCapabilitiesFreeMembers(caps);
+
+    WGPUSurfaceConfiguration config {};
+    config.device = state-&gt;device;
+    config.format = state-&gt;surface_format;
+    config.usage = WGPUTextureUsage_RenderAttachment;
+    config.width = kWindowWidth;
+    config.height = kWindowHeight;
+    config.presentMode = WGPUPresentMode_Fifo;
+    config.alphaMode = WGPUCompositeAlphaMode_Auto;
+    wgpuSurfaceConfigure(state-&gt;surface, &amp;config);
+
+    // Triangle vertex positions (x, y, z) and RGB colors (r, g, b)
+    constexpr std::array&lt;float, 18&gt; vertices = {
+        0.0f, 0.5f, 0.0f, 1.0f, 0.0f, 0.0f,   // top (red)
+        -0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f, // bottom left (green)
+        0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f   // bottom right (blue)
+    };
+
+    WGPUBufferDescriptor buffer_desc {};
+    buffer_desc.label = to_string_view("Triangle Vertex Buffer");
+    buffer_desc.usage = WGPUBufferUsage_Vertex | WGPUBufferUsage_CopyDst;
+    buffer_desc.size = sizeof(vertices);
+    state-&gt;vertex_buffer = wgpuDeviceCreateBuffer(state-&gt;device, &amp;buffer_desc);
+    wgpuQueueWriteBuffer(state-&gt;queue, state-&gt;vertex_buffer, 0, vertices.data(), sizeof(vertices));
+
+    // Create WGSL shader module
+    WGPUShaderSourceWGSL wgsl_source {};
+    wgsl_source.chain.sType = WGPUSType_ShaderSourceWGSL;
+    wgsl_source.code = to_string_view(kWgslShader);
+
+    WGPUShaderModuleDescriptor shader_desc {};
+    shader_desc.nextInChain = &amp;wgsl_source.chain;
+    shader_desc.label = to_string_view("Triangle Shader");
+    WGPUShaderModule shader_module = wgpuDeviceCreateShaderModule(state-&gt;device, &amp;shader_desc);
+
+    // Describe vertex attributes (position at location 0, color at location 1)
+    std::array&lt;WGPUVertexAttribute, 2&gt; attributes {};
+    attributes[0].format = WGPUVertexFormat_Float32x3;
+    attributes[0].offset = 0;
+    attributes[0].shaderLocation = 0;
+
+    attributes[1].format = WGPUVertexFormat_Float32x3;
+    attributes[1].offset = 3 * sizeof(float);
+    attributes[1].shaderLocation = 1;
+
+    WGPUVertexBufferLayout vertex_layout {};
+    vertex_layout.stepMode = WGPUVertexStepMode_Vertex;
+    vertex_layout.arrayStride = 6 * sizeof(float);
+    vertex_layout.attributeCount = attributes.size();
+    vertex_layout.attributes = attributes.data();
+
+    WGPUColorTargetState color_target {};
+    color_target.format = state-&gt;surface_format;
+    color_target.writeMask = WGPUColorWriteMask_All;
+
+    WGPUFragmentState fragment_state {};
+    fragment_state.module = shader_module;
+    fragment_state.entryPoint = to_string_view("fs_main");
+    fragment_state.targetCount = 1;
+    fragment_state.targets = &amp;color_target;
+
+    WGPURenderPipelineDescriptor pipeline_desc {};
+    pipeline_desc.label = to_string_view("Triangle Pipeline");
+    pipeline_desc.vertex.module = shader_module;
+    pipeline_desc.vertex.entryPoint = to_string_view("vs_main");
+    pipeline_desc.vertex.bufferCount = 1;
+    pipeline_desc.vertex.buffers = &amp;vertex_layout;
+    pipeline_desc.primitive.topology = WGPUPrimitiveTopology_TriangleList;
+    pipeline_desc.primitive.frontFace = WGPUFrontFace_CCW;
+    pipeline_desc.primitive.cullMode = WGPUCullMode_None;
+    pipeline_desc.multisample.count = 1;
+    pipeline_desc.multisample.mask = ~0u;
+    pipeline_desc.multisample.alphaToCoverageEnabled = false;
+    pipeline_desc.fragment = &amp;fragment_state;
+
+    state-&gt;pipeline = wgpuDeviceCreateRenderPipeline(state-&gt;device, &amp;pipeline_desc);
+    wgpuShaderModuleRelease(shader_module);
+
+    if (!state-&gt;pipeline)
+    {
+        SDL_Log("Failed to create WebGPU render pipeline");
+        state-&gt;failed = true;
+        return;
+    }
+
+    state-&gt;ready = true;
+}
+
+void on_device_ready(WGPURequestDeviceStatus status, WGPUDevice device, WGPUStringView message, void *userdata1, void * /*userdata2*/)
+{
+    auto *state = static_cast&lt;AppState *&gt;(userdata1);
+    if (status != WGPURequestDeviceStatus_Success || !device)
+    {
+        log_string_view("Failed to request WebGPU device", message);
+        state-&gt;failed = true;
+        return;
+    }
+
+    state-&gt;device = device;
+    state-&gt;queue = wgpuDeviceGetQueue(device);
+    init_graphics_resources(state);
+}
+
+void on_adapter_ready(WGPURequestAdapterStatus status, WGPUAdapter adapter, WGPUStringView message, void *userdata1, void * /*userdata2*/)
+{
+    auto *state = static_cast&lt;AppState *&gt;(userdata1);
+    if (status != WGPURequestAdapterStatus_Success || !adapter)
+    {
+        log_string_view("Failed to request WebGPU adapter", message);
+        state-&gt;failed = true;
+        return;
+    }
+
+    state-&gt;adapter = adapter;
+
+    WGPUDeviceDescriptor device_desc {};
+    device_desc.label = to_string_view("SDL3 WebGPU Device");
+    device_desc.uncapturedErrorCallbackInfo.callback = on_uncaptured_error;
+
+    WGPURequestDeviceCallbackInfo device_cb {};
+    device_cb.mode = WGPUCallbackMode_AllowSpontaneous;
+    device_cb.callback = on_device_ready;
+    device_cb.userdata1 = state;
+
+    wgpuAdapterRequestDevice(adapter, &amp;device_desc, device_cb);
+}
+} // namespace
+
+SDL_AppResult SDL_AppInit(void **appstate, int /*argc*/, char * /*argv*/[])
+{
+    if (!SDL_Init(SDL_INIT_VIDEO))
+    {
+        SDL_Log("SDL initialization failed: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    auto *state = new AppState {};
+    *appstate = state;
+
+    // Do NOT pass SDL_WINDOW_OPENGL for WebGPU
+    state-&gt;window = SDL_CreateWindow("SDL3 WebGPU WebAssembly (C++)", kWindowWidth, kWindowHeight, 0);
+    if (!state-&gt;window)
+    {
+        SDL_Log("Failed to create window: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    WGPUInstanceDescriptor instance_desc {};
+    state-&gt;instance = wgpuCreateInstance(&amp;instance_desc);
+    if (!state-&gt;instance)
+    {
+        SDL_Log("Failed to create WebGPU instance");
+        return SDL_APP_FAILURE;
+    }
+
+    if (!SDL_WGPU_CreateSurface(state-&gt;window, state-&gt;instance, &amp;state-&gt;surface))
+    {
+        SDL_Log("SDL_WGPU_CreateSurface failed: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    WGPURequestAdapterOptions adapter_opts {};
+    adapter_opts.compatibleSurface = state-&gt;surface;
+    adapter_opts.powerPreference = WGPUPowerPreference_HighPerformance;
+
+    WGPURequestAdapterCallbackInfo adapter_cb {};
+    adapter_cb.mode = WGPUCallbackMode_AllowSpontaneous;
+    adapter_cb.callback = on_adapter_ready;
+    adapter_cb.userdata1 = state;
+
+    wgpuInstanceRequestAdapter(state-&gt;instance, &amp;adapter_opts, adapter_cb);
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppEvent(void * /*appstate*/, SDL_Event *event)
+{
+    if (event-&gt;type == SDL_EVENT_QUIT)
+    {
+        return SDL_APP_SUCCESS;
+    }
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppIterate(void *appstate)
+{
+    auto *state = static_cast&lt;AppState *&gt;(appstate);
+
+    if (state-&gt;failed)
+    {
+        return SDL_APP_FAILURE;
+    }
+
+    if (state-&gt;instance)
+    {
+        wgpuInstanceProcessEvents(state-&gt;instance);
+    }
+
+    // Wait until async adapter/device initialization completes
+    if (!state-&gt;ready)
+    {
+        return SDL_APP_CONTINUE;
+    }
+
+    WGPUSurfaceTexture surface_tex {};
+    wgpuSurfaceGetCurrentTexture(state-&gt;surface, &amp;surface_tex);
+    if (surface_tex.status != WGPUSurfaceGetCurrentTextureStatus_SuccessOptimal &amp;&amp;
+        surface_tex.status != WGPUSurfaceGetCurrentTextureStatus_SuccessSuboptimal)
+    {
+        if (surface_tex.texture)
+        {
+            wgpuTextureRelease(surface_tex.texture);
+        }
+        return SDL_APP_CONTINUE;
+    }
+
+    WGPUTextureView target_view = wgpuTextureCreateView(surface_tex.texture, nullptr);
+    WGPUCommandEncoder encoder = wgpuDeviceCreateCommandEncoder(state-&gt;device, nullptr);
+
+    WGPURenderPassColorAttachment color_attachment {};
+    color_attachment.view = target_view;
+    color_attachment.depthSlice = WGPU_DEPTH_SLICE_UNDEFINED;
+    color_attachment.loadOp = WGPULoadOp_Clear;
+    color_attachment.storeOp = WGPUStoreOp_Store;
+    color_attachment.clearValue = { 0.118, 0.133, 0.165, 1.0 }; // dark slate
+
+    WGPURenderPassDescriptor pass_desc {};
+    pass_desc.colorAttachmentCount = 1;
+    pass_desc.colorAttachments = &amp;color_attachment;
+
+    WGPURenderPassEncoder pass = wgpuCommandEncoderBeginRenderPass(encoder, &amp;pass_desc);
+    wgpuRenderPassEncoderSetPipeline(pass, state-&gt;pipeline);
+    wgpuRenderPassEncoderSetVertexBuffer(pass, 0, state-&gt;vertex_buffer, 0, WGPU_WHOLE_SIZE);
+    wgpuRenderPassEncoderDraw(pass, 3, 1, 0, 0);
+    wgpuRenderPassEncoderEnd(pass);
+    wgpuRenderPassEncoderRelease(pass);
+
+    WGPUCommandBuffer cmd_buffer = wgpuCommandEncoderFinish(encoder, nullptr);
+    wgpuQueueSubmit(state-&gt;queue, 1, &amp;cmd_buffer);
+
+    wgpuCommandBufferRelease(cmd_buffer);
+    wgpuCommandEncoderRelease(encoder);
+    wgpuTextureViewRelease(target_view);
+    wgpuTextureRelease(surface_tex.texture);
+
+#ifndef __EMSCRIPTEN__
+    wgpuSurfacePresent(state-&gt;surface);
+#endif
+
+    return SDL_APP_CONTINUE;
+}
+
+void SDL_AppQuit(void *appstate, SDL_AppResult /*result*/)
+{
+    if (appstate)
+    {
+        auto *state = static_cast&lt;AppState *&gt;(appstate);
+        if (state-&gt;pipeline)
+        {
+            wgpuRenderPipelineRelease(state-&gt;pipeline);
+        }
+        if (state-&gt;vertex_buffer)
+        {
+            wgpuBufferRelease(state-&gt;vertex_buffer);
+        }
+        if (state-&gt;queue)
+        {
+            wgpuQueueRelease(state-&gt;queue);
+        }
+        if (state-&gt;device)
+        {
+            wgpuDeviceRelease(state-&gt;device);
+        }
+        if (state-&gt;adapter)
+        {
+            wgpuAdapterRelease(state-&gt;adapter);
+        }
+        if (state-&gt;surface)
+        {
+            SDL_WGPU_DestroySurface(state-&gt;surface);
+        }
+        if (state-&gt;instance)
+        {
+            wgpuInstanceRelease(state-&gt;instance);
+        }
+        if (state-&gt;window)
+        {
+            SDL_DestroyWindow(state-&gt;window);
+        }
+        delete state;
+    }
+}</code></pre>
+
+    <h3 class="h5 mt-3"><code>public/index.html</code></h3>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-markup">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;SDL3 WebGPU WebAssembly (C++)&lt;/title&gt;
+    &lt;style&gt;
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #1a1a1a;
+        }
+
+        #canvas {
+            display: block;
+        }
+
+        .repo-link {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            margin: 0;
+            font-family: sans-serif;
+            z-index: 10;
+        }
+
+        .repo-link a {
+            color: #fff;
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+    &lt;canvas id="canvas" oncontextmenu="event.preventDefault()"&gt;&lt;/canvas&gt;
+    &lt;p class="repo-link"&gt;
+        &lt;a href="https://github.com/ivan-enzhaev/vscodium-sdl3-webgpu-wasm-cpp" target="_blank" rel="noopener noreferrer"&gt;GitHub repository&lt;/a&gt;
+    &lt;/p&gt;
+    &lt;script async src="js/app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+
+&lt;/html&gt;</code></pre>
+
+    <h3 class="h5 mt-3"><code>CMakeLists.txt</code></h3>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-cmake">cmake_minimum_required(VERSION 3.21)
+
+# Use Debug mode if no build type is specified
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Debug")
+endif()
+
+project(vscodium-sdl3-webgpu-wasm-cpp LANGUAGES CXX)
+
+# Use C++20
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Path to your SDL3 3.5.2 preview WebAssembly folder
+set(SDL3_PATH "C:/libs/sdl3-3.5.2-wasm")
+
+# Create the executable from src/main.cpp (outputs app.js and app.wasm)
+add_executable(app src/main.cpp)
+set_target_properties(app PROPERTIES SUFFIX ".js")
+
+# Find SDL3 inside the specified folder
+find_package(SDL3 REQUIRED CONFIG
+    PATHS "${SDL3_PATH}/lib/cmake/SDL3"
+    NO_DEFAULT_PATH
+    NO_CMAKE_FIND_ROOT_PATH
+)
+
+# Link SDL3 static library
+target_link_libraries(app PRIVATE SDL3::SDL3-static)
+
+# Enable WebGPU via Emscripten's emdawnwebgpu port (both compile and link stages)
+target_compile_options(app PRIVATE --use-port=emdawnwebgpu)
+target_link_options(app PRIVATE --use-port=emdawnwebgpu)
+
+# Expose emdawnwebgpu headers as -isystem so clangd finds &lt;webgpu/webgpu.h&gt;
+set(EMDAWNWEBGPU_INCLUDE_DIR "${EMSCRIPTEN_ROOT_PATH}/cache/ports/emdawnwebgpu/emdawnwebgpu_pkg/webgpu/include")
+if(EXISTS "${EMDAWNWEBGPU_INCLUDE_DIR}")
+    target_include_directories(app SYSTEM PRIVATE "${EMDAWNWEBGPU_INCLUDE_DIR}")
+endif()
+
+# Optimize size in Release mode
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_compile_options(app PRIVATE -Os)
+    target_link_options(app PRIVATE -Os)
+endif()
+
+# Copy app.js and app.wasm to the public/js folder after each build
+add_custom_command(TARGET app POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/public/js"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$&lt;TARGET_FILE_DIR:app&gt;/app.js"
+        "$&lt;TARGET_FILE_DIR:app&gt;/app.wasm"
+        "${CMAKE_CURRENT_SOURCE_DIR}/public/js/"
+)</code></pre>
+
+    <p class="mt-2">
+        <span class="data-en">
+            <code>NO_CMAKE_FIND_ROOT_PATH</code> lets CMake locate your prebuilt SDL3 3.5.2 preview installation outside Emscripten's internal sysroot. Passing <code>--use-port=emdawnwebgpu</code> to <strong>both</strong> <code>target_compile_options</code> and <code>target_link_options</code> enables WebGPU headers and browser bindings in <code>em++</code>. Because <code>clangd</code> does not interpret <code>--use-port=...</code> flags directly, <code>target_include_directories(app SYSTEM PRIVATE "${EMDAWNWEBGPU_INCLUDE_DIR}")</code> emits a standard <code>-isystem</code> path into <code>compile_commands.json</code> so <code>clangd</code> finds <code>&lt;webgpu/webgpu.h&gt;</code>. After building, the <code>POST_BUILD</code> command automatically copies <code>app.js</code> and <code>app.wasm</code> into <code>public/js/</code>.
+        </span>
+        <span class="data-ru">
+            Флаг <code>NO_CMAKE_FIND_ROOT_PATH</code> позволяет CMake найти вашу предварительно собранную библиотеку SDL3 3.5.2 preview вне системного sysroot Emscripten. Передача <code>--use-port=emdawnwebgpu</code> одновременно в <code>target_compile_options</code> и <code>target_link_options</code> подключает заголовки и браузерные привязки WebGPU в <code>em++</code>. Поскольку <code>clangd</code> не обрабатывает флаги <code>--use-port=...</code> напрямую, <code>target_include_directories(app SYSTEM PRIVATE "${EMDAWNWEBGPU_INCLUDE_DIR}")</code> записывает стандартный путь <code>-isystem</code> в <code>compile_commands.json</code>, чтобы <code>clangd</code> находил <code>&lt;webgpu/webgpu.h&gt;</code>. После сборки команда <code>POST_BUILD</code> автоматически копирует <code>app.js</code> и <code>app.wasm</code> в папку <code>public/js/</code>.
+        </span>
+    </p>
+
+    <h3 class="h5 mt-3"><code>CMakePresets.json</code></h3>
+    <p>
+        <span class="data-en">
+            Each preset points CMake to Emscripten's toolchain file (adjust <code>C:/emsdk</code> if you installed it elsewhere) and uses its own build directory (<code>dist/wasm/debug</code> and <code>dist/wasm/release</code>) so Debug and Release caches never overwrite each other.
+        </span>
+        <span class="data-ru">
+            Каждый пресет указывает CMake на toolchain-файл Emscripten (измените <code>C:/emsdk</code>, если SDK установлен в другую папку) и использует свою папку сборки (<code>dist/wasm/debug</code> и <code>dist/wasm/release</code>), чтобы кэши Debug и Release не перезаписывали друг друга.
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-json">{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name": "wasm-base",
+            "hidden": true,
+            "generator": "Ninja",
+            "toolchainFile": "C:/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
+            "cacheVariables": {
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+            }
+        },
+        {
+            "name": "wasm-debug",
+            "displayName": "WebAssembly Emscripten Debug",
+            "inherits": "wasm-base",
+            "binaryDir": "${sourceDir}/dist/wasm/debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "wasm-release",
+            "displayName": "WebAssembly Emscripten Release",
+            "inherits": "wasm-base",
+            "binaryDir": "${sourceDir}/dist/wasm/release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        }
+    ]
+}</code></pre>
+
+    <h3 class="h5 mt-3"><code>.vscode/settings.json</code></h3>
+    <p>
+        <span class="data-en">
+            This forces CMake Tools to always use <code>CMakePresets.json</code> instead of Kits, copies <code>compile_commands.json</code> from the active build directory to the project root automatically, and lets <code>clangd</code> inspect Emscripten's <code>em++</code> compiler for standard C++ headers.
+        </span>
+        <span class="data-ru">
+            Эти настройки заставляют CMake Tools всегда использовать <code>CMakePresets.json</code> вместо Kits, автоматически копируют <code>compile_commands.json</code> из активной папки сборки в корень проекта и разрешают <code>clangd</code> запрашивать пути стандартных заголовков C++ у компилятора <code>em++</code>.
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-json">{
+    "cmake.useCMakePresets": "always",
+    "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json",
+    "clangd.arguments": [
+        "--background-index",
+        "--clang-tidy",
+        "--header-insertion=never",
+        "--query-driver=**/*em++*"
+    ]
+}</code></pre>
+
+    <h2 class="mt-4">
+        <span class="data-en">3. Build in VSCodium (<code>dist/wasm</code> → <code>public/js/</code>)</span>
+        <span class="data-ru">3. Сборка в VSCodium (<code>dist/wasm</code> → <code>public/js/</code>)</span>
+    </h2>
+    <ol>
+        <li>
+            <span class="data-en">
+                Click the <strong>CMake</strong> icon (the triangle-with-ruler icon at the bottom of the far-left vertical Activity Bar).
+                In <strong>Project Status → Configure</strong>, click <strong>[No Configure Preset Selected]</strong> (or hover over the active preset name and click the <strong>pencil</strong> icon) and pick
+                <strong>WebAssembly Emscripten Debug</strong> or <strong>WebAssembly Emscripten Release</strong>.
+                You can also press <code>Ctrl+Shift+P</code> and run <strong>CMake: Select Configure Preset</strong>.
+            </span>
+            <span class="data-ru">
+                Нажмите значок <strong>CMake</strong> (треугольник с линейкой внизу самой левой вертикальной панели Activity Bar).
+                В разделе <strong>Project Status → Configure</strong> нажмите <strong>[No Configure Preset Selected]</strong> (или наведите курсор на текущий пресет и нажмите значок <strong>карандаша</strong>) и выберите
+                <strong>WebAssembly Emscripten Debug</strong> или <strong>WebAssembly Emscripten Release</strong>.
+                Также можно нажать <code>Ctrl+Shift+P</code> и выполнить <strong>CMake: Select Configure Preset</strong>.
+            </span>
+        </li>
+        <li>
+            <span class="data-en">
+                If asked for a Build Preset, select <strong>[Default]</strong> so it always builds whichever Configure preset is active.
+            </span>
+            <span class="data-ru">
+                Если появится запрос на выбор Build Preset, выберите <strong>[Default]</strong>, чтобы всегда собирался активный Configure-пресет.
+            </span>
+        </li>
+        <li>
+            <span class="data-en">
+                Click <strong>⚙ Build</strong> on the bottom status bar (or press <code>F7</code>).
+            </span>
+            <span class="data-ru">
+                Нажмите кнопку <strong>⚙ Build</strong> на нижней панели состояния (или клавишу <code>F7</code>).
+            </span>
+        </li>
+        <li>
+            <span class="data-en">
+                CMake compiles the project inside <code>dist/wasm/debug</code> (or <code>dist/wasm/release</code>), copies <code>app.js</code> and <code>app.wasm</code> into <code>public/js/</code>, and copies <code>compile_commands.json</code> to the project root for <code>clangd</code>.
+            </span>
+            <span class="data-ru">
+                CMake соберёт проект в <code>dist/wasm/debug</code> (или <code>dist/wasm/release</code>), скопирует <code>app.js</code> и <code>app.wasm</code> в папку <code>public/js/</code> и обновит <code>compile_commands.json</code> в корне проекта для работы <code>clangd</code>.
+            </span>
+        </li>
+        <li>
+            <span class="data-en">
+                Press <code>Ctrl+Shift+P</code> and run <strong>Developer: Reload Window</strong> so <code>clangd</code> loads the updated <code>compile_commands.json</code> (and any changes to <code>CMakePresets.json</code>) and clears the red underlines in <code>src/main.cpp</code>.
+            </span>
+            <span class="data-ru">
+                Нажмите <code>Ctrl+Shift+P</code> и выполните <strong>Developer: Reload Window</strong>, чтобы <code>clangd</code> подхватил обновлённый <code>compile_commands.json</code> (и изменения в <code>CMakePresets.json</code>) и убрал красные подчёркивания в <code>src/main.cpp</code>.
+            </span>
+        </li>
+    </ol>
+
+    <div class="alert alert-warning">
+        <span class="data-en">
+            <strong>If CMake says <code>em++</code> or <code>ninja</code> was not found in <code>PATH</code>:</strong>
+            Close <strong>all</strong> VSCodium windows completely and reopen VSCodium normally (not as Administrator) so it picks up your User <code>Path</code> and <code>emsdk</code> environment variables.
+        </span>
+        <span class="data-ru">
+            <strong>Если CMake пишет, что <code>em++</code> или <code>ninja</code> не найдены в <code>PATH</code>:</strong>
+            Полностью закройте <strong>все</strong> окна VSCodium и откройте его заново в обычном режиме (не от имени администратора), чтобы подхватились пользовательский <code>Path</code> и переменные окружения <code>emsdk</code>.
+        </span>
+    </div>
+
+    <h2 class="mt-4">
+        <span class="data-en">4. Run in the Browser</span>
+        <span class="data-ru">4. Запуск в браузере</span>
+    </h2>
+    <p>
+        <span class="data-en">
+            Open the integrated terminal in VSCodium (<code>Ctrl+`</code>) and start <code>http-server</code> for the <code>public</code> folder (<code>-c-1</code> disables caching so browser refreshes always load your newest build):
+        </span>
+        <span class="data-ru">
+            Откройте встроенный терминал в VSCodium (<code>Ctrl+`</code>) и запустите <code>http-server</code> для папки <code>public</code> (флаг <code>-c-1</code> отключает кэширование, чтобы при обновлении страницы всегда загружалась свежая сборка):
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">http-server public -c-1</code></pre>
+
+    <p class="mt-2">
+        <span class="data-en">
+            Check the <code>http-server</code> output in the terminal and open the <code>http://localhost:...</code> (or <code>http://127.0.0.1:...</code>) address it prints (usually port <code>8080</code>, or <code>8081</code> if <code>8080</code> is already used). WebGPU requires a <strong>secure context</strong> (<code>localhost</code> or <code>https://</code>). You can also specify a port explicitly with <code>http-server public -p 8081 -c-1</code>. You will see an 800×600 canvas displaying a centered RGB triangle on a dark slate background.
+        </span>
+        <span class="data-ru">
+            Посмотрите вывод <code>http-server</code> в терминале и откройте указанный адрес <code>http://localhost:...</code> (или <code>http://127.0.0.1:...</code>; обычно порт <code>8080</code> или <code>8081</code>, если <code>8080</code> уже занят). Для работы WebGPU требуется <strong>защищённый контекст</strong> (<code>localhost</code> или <code>https://</code>). При желании порт можно задать явно: <code>http-server public -p 8081 -c-1</code>. Вы увидите холст размером 800×600 с RGB-треугольником по центру на тёмно-сланцевом фоне.
+        </span>
+    </p>
+
+    <div class="alert alert-info mt-3">
+        <span class="data-en">
+            <strong>Browser Console Tip:</strong> Once an SDL3 WebAssembly app is running, it captures keyboard events, so shortcuts like <code>F12</code> may not open DevTools. Open Developer Tools with <code>F12</code> in an empty tab <strong>before</strong> opening the URL (or click the browser address bar first / open DevTools from the browser menu) to view <code>SDL_Log</code> and WebGPU validation messages in the Console tab.
+        </span>
+        <span class="data-ru">
+            <strong>Совет по консоли браузера:</strong> После запуска приложения SDL3 на WebAssembly оно перехватывает нажатия клавиш, поэтому горячие клавиши вроде <code>F12</code> могут не срабатывать. Откройте инструменты разработчика клавишей <code>F12</code> на пустой вкладке <strong>до</strong> перехода по адресу (или сначала нажмите на строку адреса / откройте DevTools через меню браузера), чтобы видеть сообщения <code>SDL_Log</code> и ошибки валидации WebGPU на вкладке Console.
+        </span>
+    </div>
+
+    <p class="mt-2">
+        <span class="data-en">
+            Switch to <strong>WebAssembly Emscripten Release</strong> when building final files, as Release passes <code>-Os</code> to shrink the generated <code>app.wasm</code> and <code>app.js</code>.
+        </span>
+        <span class="data-ru">
+            При сборке финальной версии переключитесь на <strong>WebAssembly Emscripten Release</strong>, так как в режиме Release используется флаг <code>-Os</code> для уменьшения размера файлов <code>app.wasm</code> и <code>app.js</code>.
+        </span>
+    </p>
+
+    <h2 class="mt-4">
+        <span class="data-en">5. Optional: <code>.gitignore</code></span>
+        <span class="data-ru">5. Дополнительно: <code>.gitignore</code></span>
+    </h2>
+    <pre class="bg-dark text-light p-3 rounded"><code># Build Artifacts
+dist/
+public/js/
+compile_commands.json
+
+# IDE Metadata
+.cache/</code></pre>
+
+    <!-- GitHub Repository Link -->
+    <section class="mt-5 pt-3 border-top text-center">
+        <p class="lead">
+            <span class="data-en">Complete source code for this project is available on GitHub:</span>
+            <span class="data-ru">Полный исходный код проекта доступен на GitHub:</span>
+        </p>
+        <a href="https://github.com/ivan-enzhaev/vscodium-sdl3-webgpu-wasm-cpp" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg">
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Смотреть на GitHub</span>
+        </a>
+    </section>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-c.min.js"></script>
+            <script src="/libs/prism/1.30.0/components/prism-cpp.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-json.min.js"></script>
+        </block>
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-markup.min.js"></script>
+        </block>
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
