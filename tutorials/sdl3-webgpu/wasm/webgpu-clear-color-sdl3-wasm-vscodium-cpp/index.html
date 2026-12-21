@@ -474,10 +474,10 @@ endif()</code></pre>
     <h5 class="mt-4 fw-bold text-dark"><code>public/index.html</code></h5>
     <p>
         <span class="data-en">
-            Centers the <code>&lt;canvas id="canvas"&gt;</code> element that SDL3 binds to automatically, scales it safely on smaller screens without stretching, disables the default browser context menu on right-click, and loads <code>js/app.js</code> asynchronously.
+            Centers the <code>&lt;canvas id="canvas"&gt;</code> element that SDL3 binds to automatically, scales it safely on smaller screens without stretching, disables the default browser context menu on right-click, shows links to the guide and GitHub repository below the canvas, sets <code>locateFile</code> so <code>WASM_SINGLE_FILE OFF</code> finds <code>js/app.wasm</code>, and loads <code>js/app.js</code> asynchronously.
         </span>
         <span class="data-ru">
-            Центрирует элемент <code>&lt;canvas id="canvas"&gt;</code>, к которому SDL3 подключается автоматически, безопасно масштабирует его на небольших экранах без искажений, отключает стандартное контекстное меню браузера по правому клику и асинхронно загружает <code>js/app.js</code>.
+            Центрирует элемент <code>&lt;canvas id="canvas"&gt;</code>, к которому SDL3 подключается автоматически, безопасно масштабирует его на небольших экранах без искажений, отключает стандартное контекстное меню браузера по правому клику, выводит ссылки на руководство и репозиторий GitHub под canvas, задаёт <code>locateFile</code> для загрузки <code>js/app.wasm</code> в режиме <code>WASM_SINGLE_FILE OFF</code> и асинхронно загружает <code>js/app.js</code>.
         </span>
     </p>
     <pre class="bg-dark text-light p-3 rounded"><code class="language-html">&lt;!DOCTYPE html&gt;
@@ -494,40 +494,43 @@ endif()</code></pre>
             box-sizing: border-box;
         }
 
+        html,
         body {
             margin: 0;
+            padding: 0;
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             background-color: #1a1a1a;
             color: #e5e7eb;
             font-family: system-ui, -apple-system, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
         }
 
         #canvas {
             display: block;
+            width: 800px;
+            height: 600px;
             max-width: 100vw;
-            max-height: 100vh;
+            flex-shrink: 0;
+            outline: none;
             box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
         }
 
-        .repo-link {
-            position: fixed;
-            top: 12px;
-            right: 16px;
-            margin: 0;
+        nav {
+            display: flex;
+            gap: 16px;
             font-size: 0.9rem;
-            z-index: 10;
         }
 
-        .repo-link a {
-            color: #d1d5db;
+        nav a {
+            color: #6ea8fe;
             text-decoration: none;
         }
 
-        .repo-link a:hover {
-            color: #ffffff;
+        nav a:hover {
             text-decoration: underline;
         }
     &lt;/style&gt;
@@ -535,10 +538,17 @@ endif()</code></pre>
 
 &lt;body&gt;
     &lt;noscript&gt;Please enable JavaScript to run this WebAssembly application.&lt;/noscript&gt;
-    &lt;canvas id="canvas" oncontextmenu="event.preventDefault()"&gt;&lt;/canvas&gt;
-    &lt;p class="repo-link"&gt;
-        &lt;a href="https://github.com/ivan-enzhaev/webgpu-clear-color-sdl3-wasm-vscodium-cpp" target="_blank" rel="noopener noreferrer"&gt;GitHub repository&lt;/a&gt;
-    &lt;/p&gt;
+    &lt;canvas id="canvas" width="800" height="600" oncontextmenu="event.preventDefault()" tabindex="-1"&gt;&lt;/canvas&gt;
+    &lt;nav&gt;
+        &lt;a href="https://ivan-enzhaev.github.io/tutorials/sdl3-webgpu/wasm/webgpu-clear-color-sdl3-wasm-vscodium-cpp" target="_blank" rel="noopener noreferrer"&gt;Guide&lt;/a&gt;
+        &lt;a href="https://github.com/ivan-enzhaev/webgpu-clear-color-sdl3-wasm-vscodium-cpp" target="_blank" rel="noopener noreferrer"&gt;GitHub&lt;/a&gt;
+    &lt;/nav&gt;
+    &lt;script&gt;
+        var Module = {
+            canvas: document.getElementById("canvas"),
+            locateFile: (path) =&gt; "js/" + path
+        };
+    &lt;/script&gt;
     &lt;script async src="js/app.js"&gt;&lt;/script&gt;
 &lt;/body&gt;
 
