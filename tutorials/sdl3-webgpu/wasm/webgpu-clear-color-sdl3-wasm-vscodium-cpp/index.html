@@ -983,6 +983,60 @@ void SDL_AppQuit(void *appstate, SDL_AppResult /*result*/)
         </li>
     </ol>
 
+    <h5 class="mt-4 fw-bold text-dark">
+        <span class="data-en">Expected Build Sizes</span>
+        <span class="data-ru">Ожидаемый размер сборки</span>
+    </h5>
+    <p class="mb-2">
+        <span class="data-en">
+            Do not be surprised if your first <strong>Debug</strong> build looks large: unoptimized code (<code>-O0</code>) and debug info add significant overhead. Measured output sizes (may vary slightly with your Emscripten and <code>emdawnwebgpu</code> versions):
+        </span>
+        <span class="data-ru">
+            Не удивляйтесь большому размеру первой сборки <strong>Debug</strong>: отсутствие оптимизации (<code>-O0</code>) и отладочная информация сильно увеличивают файлы. Измеренные размеры (могут немного отличаться в зависимости от версий Emscripten и <code>emdawnwebgpu</code>):
+        </span>
+    </p>
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th><span class="data-en">Preset &amp; Mode</span><span class="data-ru">Пресет и режим</span></th>
+                    <th><span class="data-en">Output Files</span><span class="data-ru">Выходные файлы</span></th>
+                    <th><span class="data-en">Total Size (uncompressed)</span><span class="data-ru">Размер (без сжатия)</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Debug (<code>-O0</code>), <code>WASM_SINGLE_FILE ON</code></td>
+                    <td><code>index.html</code> (2.05 KB) + <code>js/app.js</code> (4,156 KB)</td>
+                    <td>~4.1 MB</td>
+                </tr>
+                <tr>
+                    <td>Debug (<code>-O0</code>), <code>WASM_SINGLE_FILE OFF</code></td>
+                    <td><code>index.html</code> (2.05 KB) + <code>js/app.js</code> (430 KB) + <code>js/app.wasm</code> (3,337 KB)</td>
+                    <td>~3.7 MB</td>
+                </tr>
+                <tr>
+                    <td>Release (<code>-Os</code>), <code>WASM_SINGLE_FILE ON</code></td>
+                    <td><code>index.html</code> (2.05 KB) + <code>js/app.js</code> (1,028 KB)</td>
+                    <td>~1.0 MB</td>
+                </tr>
+                <tr>
+                    <td>Release (<code>-Os</code>), <code>WASM_SINGLE_FILE OFF</code></td>
+                    <td><code>index.html</code> (2.05 KB) + <code>js/app.js</code> (185 KB) + <code>js/app.wasm</code> (766 KB)</td>
+                    <td>~0.93 MB</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="mb-0">
+        <span class="data-en">
+            For online hosting, <code>WASM_SINGLE_FILE OFF</code> in Release splits the binary into <code>app.js</code> and <code>app.wasm</code>, which compress well with gzip/brotli.
+        </span>
+        <span class="data-ru">
+            Для публикации онлайн режим <code>WASM_SINGLE_FILE OFF</code> в Release разделяет сборку на <code>app.js</code> и <code>app.wasm</code>, которые хорошо сжимаются через gzip/brotli.
+        </span>
+    </p>
+
     <div class="alert alert-warning mt-4">
         <span class="data-en">
             <strong>Troubleshooting:</strong>
@@ -1033,16 +1087,16 @@ void SDL_AppQuit(void *appstate, SDL_AppResult /*result*/)
                     <td><code>WASM_SINGLE_FILE ON</code></td>
                     <td><code>app.js</code></td>
                     <td>
-                        <span class="data-en">Offline <code>.zip</code> archives — users double-click <code>index.html</code> over <code>file://</code> without Python or Node.js (~33% larger due to base64; single-threaded only).</span>
-                        <span class="data-ru">Офлайн-архивы <code>.zip</code> — пользователи открывают <code>index.html</code> двойным кликом по <code>file://</code> без Python и Node.js (примерно на 33% больше из-за base64; только однопоточный режим).</span>
+                        <span class="data-en">Offline <code>.zip</code> archives: users double-click <code>index.html</code> over <code>file://</code> without Python or Node.js (larger due to base64; single-threaded only).</span>
+                        <span class="data-ru">Офлайн-архивы <code>.zip</code>: пользователи открывают <code>index.html</code> двойным кликом по <code>file://</code> без Python и Node.js (больше из-за base64; только однопоточный режим).</span>
                     </td>
                 </tr>
                 <tr>
                     <td><code>WASM_SINGLE_FILE OFF</code></td>
                     <td><code>app.js</code> + <code>app.wasm</code></td>
                     <td>
-                        <span class="data-en">Static web hosting (GitHub Pages, Vercel, itch.io) — smaller total download, browser caching, and streaming WebAssembly compilation.</span>
-                        <span class="data-ru">Статический веб-хостинг (GitHub Pages, Vercel, itch.io) — меньший объём загрузки, кэширование браузером и потоковая компиляция WebAssembly.</span>
+                        <span class="data-en">Static web hosting (GitHub Pages, Vercel, itch.io): smaller total download, browser caching, and streaming WebAssembly compilation.</span>
+                        <span class="data-ru">Статический веб-хостинг (GitHub Pages, Vercel, itch.io): меньший объём загрузки, кэширование браузером и потоковая компиляция WebAssembly.</span>
                     </td>
                 </tr>
             </tbody>
@@ -1133,7 +1187,7 @@ compile_commands.json
             Unlike dynamic Qt 6 (LGPLv3), <strong>SDL3</strong> uses the permissive <strong>zlib license</strong>, <strong>Emscripten</strong> uses permissive <strong>MIT / UIUC</strong> licenses, and <strong>Dawn / emdawnwebgpu</strong> uses the permissive <strong>BSD-3-Clause</strong> license. Static linking into WebAssembly is allowed for both open-source and commercial projects without sharing your source code. Just keep the license notices if you redistribute binaries or archives.
         </span>
         <span class="data-ru">
-            В отличие от динамического Qt 6 (LGPLv3), библиотека <strong>SDL3</strong> распространяется под разрешительной лицензией <strong>zlib</strong>, <strong>Emscripten</strong> — под лицензиями <strong>MIT / UIUC</strong>, а <strong>Dawn / emdawnwebgpu</strong> — под разрешительной лицензией <strong>BSD-3-Clause</strong>. Статическая линковка в WebAssembly разрешена как для открытых, так и для коммерческих проектов без публикации вашего исходного кода. Достаточно сохранять уведомления о лицензиях при распространении сборок.
+            В отличие от динамического Qt 6 (LGPLv3), библиотека <strong>SDL3</strong> распространяется под разрешительной лицензией <strong>zlib</strong>, <strong>Emscripten</strong> под лицензиями <strong>MIT / UIUC</strong>, а <strong>Dawn / emdawnwebgpu</strong> под разрешительной лицензией <strong>BSD-3-Clause</strong>. Статическая линковка в WebAssembly разрешена как для открытых, так и для коммерческих проектов без публикации вашего исходного кода. Достаточно сохранять уведомления о лицензиях при распространении сборок.
         </span>
     </div>
 
