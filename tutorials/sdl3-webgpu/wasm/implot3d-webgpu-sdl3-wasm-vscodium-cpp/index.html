@@ -936,15 +936,46 @@ void SDL_AppQuit(void *appstate, SDL_AppResult /*result*/)
     </ol>
 
     <h5 class="mt-4 fw-bold text-dark">
-        <span class="data-en">Build Size Notes</span>
-        <span class="data-ru">О размере сборки</span>
+        <span class="data-en">Expected Build Sizes (Release)</span>
+        <span class="data-ru">Ожидаемый размер сборки (Release)</span>
     </h5>
-    <p class="mb-0">
+    <p class="mb-2">
         <span class="data-en">
-            Exact output sizes depend on your Emscripten and <code>emdawnwebgpu</code> versions. Expect the first <strong>Debug</strong> build with <code>WASM_SINGLE_FILE ON</code> to be several megabytes because of unoptimized code (<code>-O0</code>) and base64 encoding. For web hosting, switch to <strong>Release</strong> (<code>-Os</code>) and <code>WASM_SINGLE_FILE OFF</code> to produce a much smaller split <code>app.js</code> + <code>app.wasm</code> output that compresses well with gzip/brotli.
+            Measured output sizes in <strong>Release</strong> (<code>-Os</code>) mode. Exact numbers may vary slightly with your Emscripten and <code>emdawnwebgpu</code> versions:
         </span>
         <span class="data-ru">
-            Точный размер выходных файлов зависит от версий Emscripten и <code>emdawnwebgpu</code>. Первая сборка в режиме <strong>Debug</strong> с <code>WASM_SINGLE_FILE ON</code> будет весить несколько мегабайт из-за отсутствия оптимизации (<code>-O0</code>) и base64-кодирования. Для публикации в вебе переключитесь на <strong>Release</strong> (<code>-Os</code>) и <code>WASM_SINGLE_FILE OFF</code>, чтобы получить значительно меньшие раздельные файлы <code>app.js</code> и <code>app.wasm</code>, которые хорошо сжимаются через gzip/brotli.
+            Измеренные размеры выходных файлов в режиме <strong>Release</strong> (<code>-Os</code>). Точные значения могут немного отличаться в зависимости от версий Emscripten и <code>emdawnwebgpu</code>:
+        </span>
+    </p>
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th><span class="data-en">Preset &amp; Mode</span><span class="data-ru">Пресет и режим</span></th>
+                    <th><span class="data-en">Output Files</span><span class="data-ru">Выходные файлы</span></th>
+                    <th><span class="data-en">Total Size (uncompressed)</span><span class="data-ru">Размер (без сжатия)</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Release (<code>-Os</code>), <code>WASM_SINGLE_FILE ON</code></td>
+                    <td><code>index.html</code> (1.65 KB) + <code>js/app.js</code> (1,655 KB)</td>
+                    <td>~1.6 MB</td>
+                </tr>
+                <tr>
+                    <td>Release (<code>-Os</code>), <code>WASM_SINGLE_FILE OFF</code></td>
+                    <td><code>index.html</code> (1.65 KB) + <code>js/app.js</code> (197 KB) + <code>js/app.wasm</code> (1,312 KB)</td>
+                    <td>~1.5 MB</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="mb-0">
+        <span class="data-en">
+            The first <strong>Debug</strong> build (<code>-O0</code>) is noticeably larger. For online hosting, <code>WASM_SINGLE_FILE OFF</code> in Release splits the binary into <code>app.js</code> and <code>app.wasm</code>, which compress well with gzip/brotli.
+        </span>
+        <span class="data-ru">
+            Первая сборка <strong>Debug</strong> (<code>-O0</code>) будет заметно больше. Для публикации онлайн режим <code>WASM_SINGLE_FILE OFF</code> в Release разделяет сборку на <code>app.js</code> и <code>app.wasm</code>, которые хорошо сжимаются через gzip/brotli.
         </span>
     </p>
 
