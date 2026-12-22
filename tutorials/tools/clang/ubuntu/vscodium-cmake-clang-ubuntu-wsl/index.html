@@ -726,11 +726,15 @@ options = "metadata,uid=1000,gid=1000,umask=22,fmask=11"</code></pre>
     <span class="data-ru">7. Дополнительно: <code>.gitignore</code></span>
   </h2>
   <p>
-    <span class="data-en">Create a <code>.gitignore</code> file in the project root so generated build artifacts and <code>compile_commands.json</code> are not committed to Git:</span>
-    <span class="data-ru">Создайте файл <code>.gitignore</code> в корне проекта, чтобы сгенерированные файлы сборки и <code>compile_commands.json</code> не попадали в репозиторий Git:</span>
+    <span class="data-en">Create a <code>.gitignore</code> file in the project root so generated build artifacts, <code>compile_commands.json</code>, and the <code>clangd</code> cache are not committed to Git:</span>
+    <span class="data-ru">Создайте файл <code>.gitignore</code> в корне проекта, чтобы сгенерированные файлы сборки, <code>compile_commands.json</code> и кэш <code>clangd</code> не попадали в репозиторий Git:</span>
   </p>
-  <pre class="bg-dark text-light p-3 rounded"><code>dist/
-compile_commands.json</code></pre>
+  <pre class="bg-dark text-light p-3 rounded"><code># Build Artifacts
+dist/
+compile_commands.json
+
+# IDE Metadata
+.cache/</code></pre>
 
   <!-- GitHub Repository Link -->
   <section class="mt-5 pt-3 border-top text-center">
