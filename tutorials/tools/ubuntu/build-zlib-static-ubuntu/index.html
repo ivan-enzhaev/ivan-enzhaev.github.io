@@ -7,7 +7,7 @@
 
 <title>
   
-    Building zlib 1.4 Static Library for Ubuntu 22.04 WSL (Clang, LLD, CMake &amp; Ninja)
+    Building zlib Static Library for Ubuntu (GCC, CMake &amp; Ninja)
   
   | Ivan Enzhaev
 </title>
@@ -213,85 +213,44 @@
 <div class="container bg-white p-5 shadow-sm rounded mb-5">
     <header class="mb-5 border-bottom pb-3">
         <h1 class="fw-bold">
-            <span class="data-en">Building zlib 1.4 Static Library for Ubuntu 22.04 WSL (Clang, LLD, CMake &amp; Ninja)</span>
-            <span class="data-ru">Сборка статической библиотеки zlib 1.4 для Ubuntu 22.04 WSL (Clang, LLD, CMake и Ninja)</span>
+            <span class="data-en">Building zlib Static Library for Ubuntu (GCC, CMake &amp; Ninja)</span>
+            <span class="data-ru">Сборка статической библиотеки zlib для Ubuntu (GCC, CMake и Ninja)</span>
         </h1>
         <p class="lead text-muted">
-            <span class="data-en">Compile zlib 1.4 from source into a portable static library (<code>libz.a</code>) inside Ubuntu 22.04 WSL using Clang, LLD, CMake, and Ninja.</span>
-            <span class="data-ru">Соберите zlib 1.4 из исходного кода в переносимую статическую библиотеку (<code>libz.a</code>) внутри Ubuntu 22.04 WSL с помощью Clang, LLD, CMake и Ninja.</span>
+            <span class="data-en">A guide to compiling zlib source code into a static library on Ubuntu using CMake and GCC.</span>
+            <span class="data-ru">Руководство по компиляции исходного кода zlib в статическую библиотеку в Ubuntu с помощью CMake и GCC.</span>
         </p>
     </header>
 
-    <div class="alert alert-info mb-4">
-        <strong><span class="data-en">Prerequisites:</span><span class="data-ru">Предварительные требования:</span></strong>
-        <ul class="mb-0 mt-2">
-            <li>
-                <span class="data-en">
-                    Ubuntu 22.04 WSL with Clang, LLD, Ninja, and CMake —
-                    <a href="/tutorials/tools/clang/ubuntu/setup-clang-ubuntu" class="fw-bold lang-link-dynamic">
-                        C/C++ Development Environment Setup for Ubuntu &amp; WSL (Clang, LLD &amp; CMake)
-                    </a>
-                </span>
-                <span class="data-ru">
-                    Ubuntu 22.04 WSL с Clang, LLD, Ninja и CMake —
-                    <a href="/tutorials/tools/clang/ubuntu/setup-clang-ubuntu" class="fw-bold lang-link-dynamic">
-                        Настройка среды разработки C/C++ для Ubuntu и WSL (Clang, LLD и CMake)
-                    </a>
-                </span>
-            </li>
-            <li>
-                <span class="data-en">
-                    (Optional) VSCodium connected to Ubuntu 22.04 WSL —
-                    <a href="/tutorials/tools/clang/ubuntu/vscodium-cmake-clang-ubuntu-wsl" class="fw-bold lang-link-dynamic">
-                        VSCodium with CMake, Clang, and clangd (Ubuntu WSL)
-                    </a>
-                </span>
-                <span class="data-ru">
-                    (Дополнительно) VSCodium, подключённый к Ubuntu 22.04 WSL —
-                    <a href="/tutorials/tools/clang/ubuntu/vscodium-cmake-clang-ubuntu-wsl" class="fw-bold lang-link-dynamic">
-                        VSCodium с CMake, Clang и clangd (Ubuntu WSL)
-                    </a>
-                </span>
-            </li>
-        </ul>
-    </div>
-
-    <div class="alert alert-secondary mb-4">
-        <span class="data-en">
-            <strong>Why rebuild with zlib 1.4 and Clang?</strong>
-            zlib 1.4 includes important security fixes and reverts <code>z_off_t</code> back to <code>long</code> (from <code>long long</code> in 1.3.2), so any library that depends on zlib (such as IXWebSocket) should be built against the same zlib 1.4 headers and Clang toolchain.
-        </span>
-        <span class="data-ru">
-            <strong>Зачем пересобирать с zlib 1.4 и Clang?</strong>
-            Версия zlib 1.4 содержит важные исправления безопасности и возвращает тип <code>z_off_t</code> к <code>long</code> (после <code>long long</code> в 1.3.2), поэтому все зависимые библиотеки (например, IXWebSocket) следует собирать с теми же заголовками zlib 1.4 и тулчейном Clang.
-        </span>
+    <div class="alert alert-secondary mb-3">
+        <span class="data-en">If you haven't set up C/C++ development tools on your Ubuntu machine, follow the</span>
+        <span class="data-ru">Если вы еще не настроили инструменты разработки C/C++ на вашей системе Ubuntu, следуйте инструкции:</span>
+        <a href="/tutorials/tools/ubuntu/setup-ubuntu-env" class="fw-bold text-dark lang-link-dynamic" target="_blank" rel="noopener noreferrer">
+            <span class="data-en">Ubuntu C/C++ Development Environment Setup Guide</span>
+            <span class="data-ru">Руководство по настройке среды разработки C/C++ на Ubuntu</span>
+        </a>
     </div>
 
     <section class="mb-4">
         <h2 class="h4 fw-bold mb-3">
-            <span class="data-en">Step 1: Open Ubuntu 22.04 WSL</span>
-            <span class="data-ru">Шаг 1: Запустите Ubuntu 22.04 WSL</span>
+            <span class="data-en">Step 1: Install Build Dependencies</span>
+            <span class="data-ru">Шаг 1: Установка зависимостей сборки</span>
         </h2>
         <p>
-            <span class="data-en">Open Windows Terminal (or PowerShell / CMD) and start your Ubuntu 22.04 build environment (or use the integrated terminal in VSCodium while connected to <code>ubuntu-wsl</code>):</span>
-            <span class="data-ru">Откройте Windows Terminal (или PowerShell / CMD) и запустите сборочную среду Ubuntu 22.04 (или используйте встроенный терминал VSCodium при подключении к <code>ubuntu-wsl</code>):</span>
+            <span class="data-en">Ensure that <code>wget</code> is installed on your system to download the source archives:</span>
+            <span class="data-ru">Убедитесь, что <code>wget</code> установлен в вашей системе для скачивания архивов исходного кода:</span>
         </p>
-        <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">wsl -d Ubuntu-22.04</code></pre>
-        <p class="mt-3">
-            <span class="data-en">Ensure <code>wget</code> and <code>tar</code> are installed (<code>wget</code> is already included if you followed the Clang setup guide):</span>
-            <span class="data-ru">Убедитесь, что <code>wget</code> и <code>tar</code> установлены (<code>wget</code> уже установлен, если вы следовали руководству по настройке Clang):</span>
-        </p>
-        <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">sudo apt update &amp;&amp; sudo apt install -y wget tar</code></pre>
+        <pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt install -y wget</code></pre>
     </section>
 
     <section class="mb-4">
         <h2 class="h4 fw-bold mb-3">
-            <span class="data-en">Step 2: Download zlib 1.4 Source Code</span>
-            <span class="data-ru">Шаг 2: Скачайте исходный код zlib 1.4</span>
+            <span class="data-en">Step 2: Download zlib Source Code Archive</span>
+            <span class="data-ru">Шаг 2: Скачивание архива исходного кода zlib</span>
         </h2>
         <p>
-            <span class="data-en">You can check the official GitHub releases page for the latest version tags:</span>
-            <span class="data-ru">Вы можете проверить официальную страницу релизов GitHub, чтобы посмотреть актуальные версии:</span>
+            <span class="data-en">You can browse the official GitHub releases page to check the latest available version tags:</span>
+            <span class="data-ru">Вы можете перейти на страницу релизов GitHub, чтобы посмотреть список доступных версий:</span>
         </p>
         <p>
             <a href="https://github.com/madler/zlib/releases" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
@@ -300,96 +259,72 @@
             </a>
         </p>
         <p>
-            <span class="data-en">Download and extract the <code>v1.4</code> archive into your home directory:</span>
-            <span class="data-ru">Скачайте и распакуйте архив <code>v1.4</code> в вашу домашнюю директорию:</span>
+            <span class="data-en">Download and extract the source archive for your desired version tag using <code>wget</code>:</span>
+            <span class="data-ru">Скачайте и распакуйте архив с исходным кодом для нужного тега с помощью <code>wget</code>:</span>
         </p>
-        <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">cd ~
-wget https://github.com/madler/zlib/archive/refs/tags/v1.4.tar.gz -O zlib-1.4.tar.gz
-tar -xzf zlib-1.4.tar.gz
-cd zlib-1.4</code></pre>
+        <pre><code class="language-bash">cd ~
+wget https://github.com/madler/zlib/archive/refs/tags/v1.3.2.tar.gz -O zlib-1.3.2.tar.gz
+tar -xzf zlib-1.3.2.tar.gz
+cd zlib-1.3.2</code></pre>
     </section>
 
     <section class="mb-4">
         <h2 class="h4 fw-bold mb-3">
             <span class="data-en">Step 3: Create the Build Script</span>
-            <span class="data-ru">Шаг 3: Создайте скрипт сборки</span>
+            <span class="data-ru">Шаг 3: Создание скрипта сборки</span>
         </h2>
         <p>
-            <span class="data-en">Inside <code>~/zlib-1.4</code>, create <code>build-ubuntu-static.sh</code> using the command below. It configures a Release static-only build with Clang, LLD, Ninja, and position-independent code (<code>-fPIC</code>), and skips building tests/examples:</span>
-            <span class="data-ru">Внутри <code>~/zlib-1.4</code> создайте файл <code>build-ubuntu-static.sh</code> командой ниже. Он настраивает только статическую Release-сборку с Clang, LLD, Ninja и позиционно-независимым кодом (<code>-fPIC</code>), а также отключает сборку тестов и примеров:</span>
+            <span class="data-en">In the root directory of the extracted zlib source folder, create a script named <code>build-ubuntu-static.sh</code> with the following content:</span>
+            <span class="data-ru">В корневой директории извлеченного исходного кода zlib создайте файл <code>build-ubuntu-static.sh</code> со следующим содержимым:</span>
         </p>
-        <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">cat &lt;&lt;'EOF' &gt; build-ubuntu-static.sh
-#!/usr/bin/env bash
+
+        <pre><code class="language-bash">#!/usr/bin/env bash
 set -e
 
 BUILD_DIR="build-ubuntu-static"
-INSTALL_DIR="$HOME/libs/zlib-1.4-ubuntu"
 
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"
 cd "$BUILD_DIR"
 
 cmake .. \
-  -G Ninja \
+  -GNinja \
   -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_C_COMPILER=clang \
-  -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld" \
-  -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-  -DCMAKE_INSTALL_PREFIX="$INSTALL_DIR" \
-  -DZLIB_BUILD_SHARED=OFF \
-  -DZLIB_BUILD_STATIC=ON \
-  -DZLIB_BUILD_TESTING=OFF
+  -DCMAKE_INSTALL_PREFIX="$HOME/libs/zlib-1.3.2-ubuntu" \
+  -DBUILD_SHARED_LIBS=OFF
 
-cmake --build . --parallel --target install
-EOF</code></pre>
+cmake --build . --config Release --parallel --target install</code></pre>
 
         <div class="alert alert-info mt-3">
-            <strong><span class="data-en">Note:</span><span class="data-ru">Примечание:</span></strong>
-            <span class="data-en">
-                Unlike older zlib setups that only passed <code>-DBUILD_SHARED_LIBS=OFF</code>, zlib 1.4 uses explicit <code>ZLIB_BUILD_SHARED</code> and <code>ZLIB_BUILD_STATIC</code> options (both default to <code>ON</code>).
-                Change <code>INSTALL_DIR</code> if you prefer a different folder (for example, <code>$HOME/libs/zlib-1.4-ubuntu-clang</code> if you also keep a separate GCC build).
-            </span>
-            <span class="data-ru">
-                В отличие от старых сборок zlib, где указывался только флаг <code>-DBUILD_SHARED_LIBS=OFF</code>, в zlib 1.4 используются отдельные опции <code>ZLIB_BUILD_SHARED</code> и <code>ZLIB_BUILD_STATIC</code> (обе по умолчанию <code>ON</code>).
-                Измените <code>INSTALL_DIR</code>, если хотите установить библиотеку в другую папку (например, <code>$HOME/libs/zlib-1.4-ubuntu-clang</code>, если у вас сохранена отдельная сборка GCC).
-            </span>
+            <strong>
+                <span class="data-en">Note:</span>
+                <span class="data-ru">Примечание:</span>
+            </strong>
+            <span class="data-en">Adjust the <code>CMAKE_INSTALL_PREFIX</code> path to point to your preferred target installation folder.</span>
+            <span class="data-ru">Убедитесь, что путь <code>CMAKE_INSTALL_PREFIX</code> указывает на удобную для вас директорию установки.</span>
         </div>
     </section>
 
     <section class="mb-4">
         <h2 class="h4 fw-bold mb-3">
-            <span class="data-en">Step 4: Build, Install, and Verify</span>
-            <span class="data-ru">Шаг 4: Сборка, установка и проверка</span>
+            <span class="data-en">Step 4: Run, Compile, and Clean Up</span>
+            <span class="data-ru">Шаг 4: Запуск, сборка и очистка</span>
         </h2>
         <p>
-            <span class="data-en">Make the script executable and run it:</span>
-            <span class="data-ru">Сделайте скрипт исполняемым и запустите его:</span>
+            <span class="data-en">Grant execution permissions to the script and run it in your terminal:</span>
+            <span class="data-ru">Сделайте скрипт исполняемым и запустите его в терминале:</span>
         </p>
-        <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">chmod +x build-ubuntu-static.sh
+        <pre><code class="language-bash">chmod +x build-ubuntu-static.sh
 ./build-ubuntu-static.sh</code></pre>
-
-        <p class="mt-3">
-            <span class="data-en">Verify that the headers and static library (<code>libz.a</code>) were installed into <code>~/libs/zlib-1.4-ubuntu</code>:</span>
-            <span class="data-ru">Убедитесь, что заголовочные файлы и статическая библиотека (<code>libz.a</code>) установлены в <code>~/libs/zlib-1.4-ubuntu</code>:</span>
-        </p>
-        <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">ls -la ~/libs/zlib-1.4-ubuntu/include ~/libs/zlib-1.4-ubuntu/lib</code></pre>
-
-        <p class="mt-3">
-            <span class="data-en">You should see <code>zlib.h</code> and <code>zconf.h</code> in <code>include/</code> and <code>libz.a</code> (with no <code>libz.so*</code> files) in <code>lib/</code>.</span>
-            <span class="data-ru">Вы должны увидеть <code>zlib.h</code> и <code>zconf.h</code> в папке <code>include/</code> и файл <code>libz.a</code> (без файлов <code>libz.so*</code>) в папке <code>lib/</code>.</span>
-        </p>
-    </section>
-
-    <section class="mb-4">
-        <h2 class="h4 fw-bold mb-3">
-            <span class="data-en">Step 5: Clean Up Temporary Files</span>
-            <span class="data-ru">Шаг 5: Очистка временных файлов</span>
-        </h2>
         <p>
-            <span class="data-en">Once installed, remove the temporary source folder and downloaded archive:</span>
-            <span class="data-ru">После успешной установки удалите временную папку с исходным кодом и скачанный архив:</span>
+            <span class="data-en">Upon completion, your static libraries along with header files and tools will be installed in your specified <code>CMAKE_INSTALL_PREFIX</code> directory.</span>
+            <span class="data-ru">После успешного завершения собранные статические библиотеки, заголовочные файлы и утилиты будут установлены по пути, указанному в <code>CMAKE_INSTALL_PREFIX</code>.</span>
         </p>
-        <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">cd ~ &amp;&amp; rm -rf ~/zlib-1.4 ~/zlib-1.4.tar.gz</code></pre>
+        <p>
+            <span class="data-en">Once installed, you can safely remove the temporary source directory and the downloaded archive:</span>
+            <span class="data-ru">После установки вы можете безопасно удалить временную директорию с исходным кодом и скачанный архив:</span>
+        </p>
+        <pre><code class="language-bash">cd ~ &amp;&amp; rm -rf ~/zlib-1.3.2 ~/zlib-1.3.2.tar.gz</code></pre>
     </section>
 </div>
 
