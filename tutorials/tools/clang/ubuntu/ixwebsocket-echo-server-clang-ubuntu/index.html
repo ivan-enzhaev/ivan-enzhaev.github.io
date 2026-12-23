@@ -468,6 +468,32 @@ int main()
         </li>
     </ol>
 
+    <div class="alert alert-light border mt-3">
+        <span class="data-en"><strong>Note on VSCodium's <code>PORTS</code> tab:</strong> Because WSL2 already forwards port <code>3000</code> to Windows, VSCodium's SSH extension may auto-forward a second tunnel on <code>127.0.0.1:3001</code>. Usually <code>ws://127.0.0.1:3000</code> works right away, and if another Windows app already uses <code>3000</code>, connect to the forwarded address shown in the <strong>PORTS</strong> tab instead.</span>
+        <span class="data-ru"><strong>Примечание о вкладке <code>PORTS</code> в VSCodium:</strong> Поскольку WSL2 уже пробрасывает порт <code>3000</code> в Windows, расширение SSH в VSCodium может создать второй туннель на <code>127.0.0.1:3001</code>. Обычно <code>ws://127.0.0.1:3000</code> работает сразу, а если порт <code>3000</code> занят другим приложением Windows, используйте адрес из вкладки <strong>PORTS</strong>.</span>
+    </div>
+
+    <h3 class="category-header mt-5">
+        <span class="data-en">5. Optional: Create a Release Archive (<code>.tar.gz</code>)</span>
+        <span class="data-ru">5. Дополнительно: создание Release-архива (<code>.tar.gz</code>)</span>
+    </h3>
+    <p>
+        <span class="data-en">Build the <strong>Linux Clang Release</strong> preset first, then package <code>dist/linux/release/app</code> as a <code>.tar.gz</code> archive so Linux executable permissions (<code>+x</code>) are preserved cleanly. (Copying through <code>/tmp</code> ensures the <code>+x</code> bit is stored even when the project lives on a Windows NTFS drive.)</span>
+        <span class="data-ru">Сначала соберите пресет <strong>Linux Clang Release</strong>, затем упакуйте <code>dist/linux/release/app</code> в архив <code>.tar.gz</code>, чтобы сохранить права на выполнение (<code>+x</code>) в Linux. (Копирование через <code>/tmp</code> гарантирует сохранение бита <code>+x</code>, даже если проект лежит на диске Windows NTFS.)</span>
+    </p>
+
+    <p class="fw-bold mb-1">
+        <span class="data-en">From VSCodium's integrated terminal (click the <strong>+</strong> button, from the project root):</span>
+        <span class="data-ru">Из встроенного терминала VSCodium (нажмите кнопку <strong>+</strong>, из корневой папки проекта):</span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">cp dist/linux/release/app /tmp/app &amp;&amp; chmod +x /tmp/app &amp;&amp; tar -czf ixwebsocket-echo-server-linux-x64.tar.gz -C /tmp app &amp;&amp; rm /tmp/app</code></pre>
+
+    <p class="fw-bold mb-1 mt-3">
+        <span class="data-en">Or from Windows CMD / PowerShell (from the project root):</span>
+        <span class="data-ru">Или из Windows CMD / PowerShell (из корневой папки проекта):</span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">wsl -d Ubuntu-22.04 -- bash -c "cp dist/linux/release/app /tmp/app &amp;&amp; chmod +x /tmp/app &amp;&amp; tar -czf ixwebsocket-echo-server-linux-x64.tar.gz -C /tmp app &amp;&amp; rm /tmp/app"</code></pre>
+
     <div class="alert alert-primary border-start border-4 border-primary mt-4 mb-0">
         <span class="data-en">
             <strong>Next Step:</strong> Connect your browser client using <a href="/tutorials/sdl3-webgpu/wasm/websocket-imgui-webgpu-sdl3-wasm-vscodium-cpp" class="fw-bold">WebSocket Client with Dear ImGui, SDL3 &amp; WebGPU (WebAssembly)</a>, or deploy the Release binary with <a href="/tutorials/tools/ubuntu/systemd-ixwebsocket-server-ubuntu" class="fw-bold">Running IXWebSocket C++ Server as a Systemd Service on Ubuntu VPS</a>.
