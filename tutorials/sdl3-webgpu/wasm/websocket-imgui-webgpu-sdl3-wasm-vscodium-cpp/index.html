@@ -7,7 +7,7 @@
 
 <title>
   
-    WebSocket Client with Dear ImGui, SDL3 &amp; WebGPU in VSCodium (WebAssembly, C++, CMake)
+    WebSocket Client with Dear ImGui, SDL3 &amp; WebGPU (WebAssembly, C++, CMake)
   
   | Ivan Enzhaev
 </title>
@@ -213,63 +213,82 @@
 <div class="container bg-white p-5 shadow-sm rounded mb-5">
     <header class="mb-5 border-bottom pb-3">
         <h1 class="fw-bold text-dark">
-            <span class="data-en">WebSocket Client with Dear ImGui, SDL3 &amp; WebGPU in VSCodium (WebAssembly, C++, CMake)</span>
-            <span class="data-ru">WebSocket-клиент с Dear ImGui, SDL3 и WebGPU в VSCodium (WebAssembly, C++, CMake)</span>
+            <span class="data-en">WebSocket Client with Dear ImGui, SDL3 &amp; WebGPU (WebAssembly, C++, CMake)</span>
+            <span class="data-ru">WebSocket-клиент на Dear ImGui, SDL3 и WebGPU (WebAssembly, C++, CMake)</span>
         </h1>
-        <p class="lead text-muted mb-0 mt-3">
-            <span class="data-en">Extend your Dear ImGui + SDL3 + WebGPU (<code>emdawnwebgpu</code>) app with a non-blocking WebSocket client using Emscripten's <code>&lt;emscripten/websocket.h&gt;</code> and test it against your IXWebSocket 13.0.0 echo server running in Ubuntu 22.04 WSL.</span>
-            <span class="data-ru">Добавьте неблокирующий WebSocket-клиент в ваш проект Dear ImGui + SDL3 + WebGPU (<code>emdawnwebgpu</code>) через <code>&lt;emscripten/websocket.h&gt;</code> и проверьте его с вашим эхо-сервером IXWebSocket 13.0.0 в Ubuntu 22.04 WSL.</span>
+        <p class="lead text-muted">
+            <span class="data-en">Add browser WebSocket support (<code>&lt;emscripten/websocket.h&gt;</code>, <code>-lwebsocket.js</code>) to your Dear ImGui + SDL3 + pure WebGPU (<code>emdawnwebgpu</code>) VSCodium project and connect to the IXWebSocket echo server.</span>
+            <span class="data-ru">Добавьте поддержку браузерных WebSocket (<code>&lt;emscripten/websocket.h&gt;</code>, <code>-lwebsocket.js</code>) в ваш проект Dear ImGui + SDL3 + чистый WebGPU (<code>emdawnwebgpu</code>) в VSCodium и подключитесь к эхо-серверу IXWebSocket.</span>
         </p>
     </header>
 
     <div class="alert alert-info mb-4">
-        <strong><span class="data-en">Before you begin:</span><span class="data-ru">Перед началом:</span></strong>
-        <ul class="mb-0 mt-2">
-            <li><a href="/tutorials/sdl3-webgpu/wasm/imgui-webgpu-sdl3-wasm-vscodium-cpp" class="fw-bold" target="_blank" rel="noopener noreferrer"><span class="data-en">Dear ImGui with SDL3 &amp; WebGPU in VSCodium (WebAssembly, C++, CMake)</span><span class="data-ru">Настройка Dear ImGui с SDL3 и WebGPU в VSCodium (WebAssembly, C++, CMake)</span></a></li>
-            <li><a href="/tutorials/tools/clang/ubuntu/ixwebsocket-echo-server-clang-ubuntu" class="fw-bold" target="_blank" rel="noopener noreferrer"><span class="data-en">Minimal IXWebSocket 13.0.0 Echo Server in VSCodium (Ubuntu 22.04 WSL, Clang, CMake)</span><span class="data-ru">Минимальный эхо-сервер IXWebSocket 13.0.0 в VSCodium (Ubuntu 22.04 WSL, Clang, CMake)</span></a></li>
-        </ul>
+        <span class="data-en">
+            <strong>Before you begin:</strong> This is a short follow-up guide. Complete these two tutorials first so your client starter project and echo server are ready:
+            <ul class="mb-0 mt-2">
+                <li><a href="/tutorials/sdl3-webgpu/wasm/imgui-webgpu-sdl3-wasm-vscodium-cpp" class="fw-bold" target="_blank" rel="noopener noreferrer">Dear ImGui with SDL3 &amp; WebGPU in VSCodium (WebAssembly, C++, CMake)</a></li>
+                <li><a href="/tutorials/tools/clang/ubuntu/ixwebsocket-echo-server-clang-ubuntu" class="fw-bold" target="_blank" rel="noopener noreferrer">Minimal IXWebSocket 13.0.0 Echo Server in VSCodium (Ubuntu 22.04 WSL, Clang, CMake)</a></li>
+            </ul>
+        </span>
+        <span class="data-ru">
+            <strong>Перед началом:</strong> Это краткое продолжение. Сначала пройдите два руководства ниже, чтобы подготовить стартовый проект клиента и эхо-сервер:
+            <ul class="mb-0 mt-2">
+                <li><a href="/tutorials/sdl3-webgpu/wasm/imgui-webgpu-sdl3-wasm-vscodium-cpp" class="fw-bold" target="_blank" rel="noopener noreferrer">Настройка Dear ImGui с SDL3 и WebGPU в VSCodium (WebAssembly, C++, CMake)</a></li>
+                <li><a href="/tutorials/tools/clang/ubuntu/ixwebsocket-echo-server-clang-ubuntu" class="fw-bold" target="_blank" rel="noopener noreferrer">Минимальный эхо-сервер IXWebSocket 13.0.0 в VSCodium (Ubuntu 22.04 WSL, Clang, CMake)</a></li>
+            </ul>
+        </span>
     </div>
 
     <div class="alert alert-secondary mb-4">
         <span class="data-en">
-            <strong>Why <code>&lt;emscripten/websocket.h&gt;</code> instead of IXWebSocket in the browser?</strong>
-            Inside WebAssembly, browsers already provide the native WebSocket API. Emscripten exposes it through non-blocking callbacks (<code>-lwebsocket.js</code>), which fits <code>SDL_MAIN_USE_CALLBACKS 1</code> directly without <code>-sASYNCIFY</code>, Mbed TLS, or zlib on the client.
+            <strong>What Changes From the Starter Project:</strong>
+            <ul class="mb-0 mt-2">
+                <li><code>CMakePresets.json</code>, <code>.vscode/settings.json</code>, <code>public/index.html</code>, and <code>.gitignore</code> stay unchanged (optionally update <code>&lt;title&gt;</code> and links in <code>public/index.html</code>).</li>
+                <li><code>CMakeLists.txt</code> adds a single link flag: <code>-lwebsocket.js</code>.</li>
+                <li><code>src/main.cpp</code> uses Emscripten's native browser WebSocket API (<code>&lt;emscripten/websocket.h&gt;</code>) to connect, send messages, and display server replies inside a Dear ImGui window.</li>
+            </ul>
         </span>
         <span class="data-ru">
-            <strong>Почему <code>&lt;emscripten/websocket.h&gt;</code> вместо IXWebSocket в браузере?</strong>
-            В WebAssembly браузер уже предоставляет встроенный WebSocket API. Emscripten даёт доступ к нему через неблокирующие callback-функции (<code>-lwebsocket.js</code>), что идеально сочетается с <code>SDL_MAIN_USE_CALLBACKS 1</code> без <code>-sASYNCIFY</code>, Mbed TLS и zlib на клиенте.
+            <strong>Что меняется относительно стартового проекта:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Файлы <code>CMakePresets.json</code>, <code>.vscode/settings.json</code>, <code>public/index.html</code> и <code>.gitignore</code> остаются без изменений (при желании обновите <code>&lt;title&gt;</code> и ссылки в <code>public/index.html</code>).</li>
+                <li>В <code>CMakeLists.txt</code> добавляется один флаг линковки: <code>-lwebsocket.js</code>.</li>
+                <li><code>src/main.cpp</code> использует встроенный браузерный WebSocket API Emscripten (<code>&lt;emscripten/websocket.h&gt;</code>) для подключения, отправки сообщений и вывода ответов сервера в окне Dear ImGui.</li>
+            </ul>
         </span>
     </div>
 
+    <!-- Step 1 -->
     <h3 class="category-header mt-5">
-        <span class="data-en">1. Copy Your Dear ImGui + WebGPU Starter Project</span>
-        <span class="data-ru">1. Копирование стартового проекта Dear ImGui + WebGPU</span>
+        <span class="data-en">1. Copy and Rename the Starter Project</span>
+        <span class="data-ru">1. Копирование и переименование стартового проекта</span>
     </h3>
     <ol>
         <li>
-            <span class="data-en">Copy and paste the <code>imgui-webgpu-sdl3-wasm-vscodium-cpp</code> folder, then rename the copy to <code>websocket-imgui-webgpu-sdl3-wasm-vscodium-cpp</code>.</span>
+            <span class="data-en">Copy and paste the <code>imgui-webgpu-sdl3-wasm-vscodium-cpp</code> folder, and rename the copy to <code>websocket-imgui-webgpu-sdl3-wasm-vscodium-cpp</code>.</span>
             <span class="data-ru">Скопируйте и вставьте папку <code>imgui-webgpu-sdl3-wasm-vscodium-cpp</code>, затем переименуйте копию в <code>websocket-imgui-webgpu-sdl3-wasm-vscodium-cpp</code>.</span>
         </li>
         <li>
-            <span class="data-en">Inside the new folder, delete generated and repository-specific items if they exist: <code>dist/</code>, <code>public/js/</code>, <code>.cache/</code>, <code>compile_commands.json</code>, and <code>.git/</code>.</span>
-            <span class="data-ru">Внутри новой папки удалите сгенерированные и служебные файлы/папки, если они есть: <code>dist/</code>, <code>public/js/</code>, <code>.cache/</code>, <code>compile_commands.json</code> и <code>.git/</code>.</span>
+            <span class="data-en">Inside the new folder, delete the unnecessary generated files and folders: <code>dist/</code>, <code>public/js/</code>, <code>.cache/</code>, <code>compile_commands.json</code>, and <code>.git/</code> (also delete <code>screenshots/</code> and <code>README.md</code> if present).</span>
+            <span class="data-ru">Внутри новой папки удалите ненужные сгенерированные файлы и папки: <code>dist/</code>, <code>public/js/</code>, <code>.cache/</code>, <code>compile_commands.json</code> и <code>.git/</code> (также удалите <code>screenshots/</code> и <code>README.md</code>, если они есть).</span>
         </li>
         <li>
-            <span class="data-en">Open <code>websocket-imgui-webgpu-sdl3-wasm-vscodium-cpp</code> in VSCodium. Only <code>CMakeLists.txt</code> and <code>src/main.cpp</code> need edits (optionally update <code>&lt;title&gt;</code> in <code>public/index.html</code>).</span>
-            <span class="data-ru">Откройте <code>websocket-imgui-webgpu-sdl3-wasm-vscodium-cpp</code> в VSCodium. Изменить нужно только <code>CMakeLists.txt</code> и <code>src/main.cpp</code> (при желании обновите <code>&lt;title&gt;</code> в <code>public/index.html</code>).</span>
+            <span class="data-en">Open <code>websocket-imgui-webgpu-sdl3-wasm-vscodium-cpp</code> in VSCodium. Only <code>CMakeLists.txt</code> and <code>src/main.cpp</code> need to be updated (optionally update <code>public/index.html</code>):</span>
+            <span class="data-ru">Откройте <code>websocket-imgui-webgpu-sdl3-wasm-vscodium-cpp</code> в VSCodium. Обновить нужно только <code>CMakeLists.txt</code> и <code>src/main.cpp</code> (при желании обновите <code>public/index.html</code>):</span>
         </li>
     </ol>
     <pre class="bg-dark text-light p-3 rounded"><code class="language-bash">websocket-imgui-webgpu-sdl3-wasm-vscodium-cpp/
 ├── .vscode/
 │   └── settings.json          # unchanged
 ├── public/
-│   └── index.html             # unchanged (update &lt;title&gt; if you like)
+│   └── index.html             # unchanged (optional title/links update)
 ├── src/
 │   └── main.cpp               # updated in Step 3
 ├── .gitignore                 # unchanged
 ├── CMakeLists.txt             # updated in Step 2
 └── CMakePresets.json          # unchanged</code></pre>
 
+    <!-- Step 2 -->
     <h3 class="category-header mt-5">
         <span class="data-en">2. Add <code>-lwebsocket.js</code> in <code>CMakeLists.txt</code></span>
         <span class="data-ru">2. Добавление <code>-lwebsocket.js</code> в <code>CMakeLists.txt</code></span>
@@ -284,13 +303,18 @@
     -lwebsocket.js # &lt;-- add this line
 )</code></pre>
 
+    <!-- Step 3 -->
     <h3 class="category-header mt-5">
-        <span class="data-en">3. Replace <code>src/main.cpp</code></span>
-        <span class="data-ru">3. Замена <code>src/main.cpp</code></span>
+        <span class="data-en">3. Update <code>src/main.cpp</code></span>
+        <span class="data-ru">3. Обновление <code>src/main.cpp</code></span>
     </h3>
     <p>
-        <span class="data-en">Creates a minimal Dear ImGui control panel with an editable server URL, Connect/Disconnect toggle, message input (press <strong>Enter</strong> or click <strong>Send</strong>), status display, and scrollable log. WebSocket callbacks are cleared safely before close/delete on shutdown.</span>
-        <span class="data-ru">Создаёт минимальную панель Dear ImGui с редактируемым URL сервера, кнопкой Connect/Disconnect, полем сообщения (нажмите <strong>Enter</strong> или кнопку <strong>Send</strong>), строкой статуса и прокручиваемым журналом. Перед закрытием и удалением сокета при выходе callback-функции безопасно сбрасываются.</span>
+        <span class="data-en">
+            Replace <code>src/main.cpp</code> with the code below. It keeps the same SDL3 + WebGPU + Dear ImGui setup from the starter project and adds a WebSocket client using Emscripten's <code>&lt;emscripten/websocket.h&gt;</code>. Callbacks are detached before closing or deleting a socket, and trailing null bytes are stripped from incoming text messages for safe logging.
+        </span>
+        <span class="data-ru">
+            Замените <code>src/main.cpp</code> кодом ниже. В нём сохранена та же инициализация SDL3 + WebGPU + Dear ImGui из стартового проекта и добавлен WebSocket-клиент на базе <code>&lt;emscripten/websocket.h&gt;</code> из Emscripten. Перед закрытием или удалением сокета обработчики отключаются, а завершающие нулевые байты обрезаются из входящих текстовых сообщений.
+        </span>
     </p>
     <pre class="bg-dark text-light p-3 rounded"><code class="language-cpp">#define SDL_MAIN_USE_CALLBACKS 1
 #include &lt;SDL3/SDL.h&gt;
@@ -300,20 +324,14 @@
 #include &lt;webgpu/webgpu.h&gt;
 
 #include &lt;cstdint&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
 #include &lt;string&gt;
 #include &lt;vector&gt;
 
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_wgpu.h"
-
-enum class ConnectionStatus
-{
-    Disconnected,
-    Connecting,
-    Connected,
-    Error
-};
 
 struct AppState
 {
@@ -337,32 +355,23 @@ struct AppState
 
     ImVec4 clear_color = ImVec4(0.20f, 0.30f, 0.35f, 1.00f);
 
+    // WebSocket state
     EMSCRIPTEN_WEBSOCKET_T ws = 0;
-    ConnectionStatus ws_status = ConnectionStatus::Disconnected;
+    bool ws_connecting = false;
+    bool ws_connected = false;
+    std::string ws_status = "Disconnected";
     char server_url[256] = "ws://127.0.0.1:3000";
-    char message_buf[512] = "Hello from WebGPU + ImGui!";
+    char message_input[512] = "Hello from WebGPU + ImGui!";
     std::vector&lt;std::string&gt; logs;
 };
 
-static const char *status_label(ConnectionStatus status)
+static void add_log(AppState *state, const std::string &amp;entry)
 {
-    switch (status)
+    if (!state)
     {
-    case ConnectionStatus::Disconnected:
-        return "Disconnected";
-    case ConnectionStatus::Connecting:
-        return "Connecting...";
-    case ConnectionStatus::Connected:
-        return "Connected";
-    case ConnectionStatus::Error:
-        return "Error";
+        return;
     }
-    return "Unknown";
-}
-
-static void add_log(AppState *state, const std::string &amp;line)
-{
-    state-&gt;logs.push_back(line);
+    state-&gt;logs.push_back(entry);
     if (state-&gt;logs.size() &gt; 200)
     {
         state-&gt;logs.erase(state-&gt;logs.begin());
@@ -371,122 +380,190 @@ static void add_log(AppState *state, const std::string &amp;line)
 
 static void clear_ws_callbacks(EMSCRIPTEN_WEBSOCKET_T ws)
 {
+    if (ws &lt;= 0)
+    {
+        return;
+    }
     emscripten_websocket_set_onopen_callback(ws, nullptr, nullptr);
-    emscripten_websocket_set_onmessage_callback(ws, nullptr, nullptr);
     emscripten_websocket_set_onerror_callback(ws, nullptr, nullptr);
     emscripten_websocket_set_onclose_callback(ws, nullptr, nullptr);
+    emscripten_websocket_set_onmessage_callback(ws, nullptr, nullptr);
 }
 
-static void disconnect_ws(AppState *state)
+static void disconnect_ws(AppState *state, bool log_action)
 {
-    if (state-&gt;ws &gt; 0)
-    {
-        EMSCRIPTEN_WEBSOCKET_T ws = state-&gt;ws;
-        state-&gt;ws = 0;
-        clear_ws_callbacks(ws);
-        emscripten_websocket_close(ws, 1000, "Client closed");
-        emscripten_websocket_delete(ws);
-    }
-    state-&gt;ws_status = ConnectionStatus::Disconnected;
-}
-
-static void send_current_message(AppState *state)
-{
-    if (state-&gt;ws_status != ConnectionStatus::Connected || state-&gt;ws &lt;= 0)
+    if (!state || state-&gt;ws &lt;= 0)
     {
         return;
     }
 
-    EMSCRIPTEN_RESULT res = emscripten_websocket_send_utf8_text(state-&gt;ws, state-&gt;message_buf);
-    if (res == EMSCRIPTEN_RESULT_SUCCESS)
+    EMSCRIPTEN_WEBSOCKET_T ws = state-&gt;ws;
+    state-&gt;ws = 0;
+    state-&gt;ws_connecting = false;
+    state-&gt;ws_connected = false;
+    state-&gt;ws_status = "Disconnected";
+
+    clear_ws_callbacks(ws);
+    emscripten_websocket_close(ws, 1000, "Client closed");
+    emscripten_websocket_delete(ws);
+
+    if (log_action)
     {
-        add_log(state, std::string("[send] ") + state-&gt;message_buf);
-    }
-    else
-    {
-        add_log(state, "[error] Failed to send message");
+        add_log(state, "[info] Disconnected");
     }
 }
 
-static EM_BOOL on_ws_open(int /*eventType*/, const EmscriptenWebSocketOpenEvent * /*e*/, void *userData)
+static EM_BOOL on_ws_open(int /*event_type*/,
+                          const EmscriptenWebSocketOpenEvent *event,
+                          void *user_data)
 {
-    auto *state = static_cast&lt;AppState *&gt;(userData);
-    state-&gt;ws_status = ConnectionStatus::Connected;
+    auto *state = static_cast&lt;AppState *&gt;(user_data);
+    if (!state || !event || event-&gt;socket != state-&gt;ws)
+    {
+        return EM_TRUE;
+    }
+
+    state-&gt;ws_connecting = false;
+    state-&gt;ws_connected = true;
+    state-&gt;ws_status = "Connected";
     add_log(state, "[open] Connected to server");
     return EM_TRUE;
 }
 
-static EM_BOOL on_ws_message(int /*eventType*/, const EmscriptenWebSocketMessageEvent *e, void *userData)
+static EM_BOOL on_ws_error(int /*event_type*/,
+                           const EmscriptenWebSocketErrorEvent *event,
+                           void *user_data)
 {
-    auto *state = static_cast&lt;AppState *&gt;(userData);
-    if (e-&gt;isText &amp;&amp; e-&gt;data &amp;&amp; e-&gt;numBytes &gt; 0)
+    auto *state = static_cast&lt;AppState *&gt;(user_data);
+    if (!state || !event || event-&gt;socket != state-&gt;ws)
     {
-        size_t len = e-&gt;numBytes;
-        if (e-&gt;data[len - 1] == '\0')
+        return EM_TRUE;
+    }
+
+    state-&gt;ws_status = "Error";
+    add_log(state, "[error] WebSocket error occurred");
+    return EM_TRUE;
+}
+
+static EM_BOOL on_ws_close(int /*event_type*/,
+                           const EmscriptenWebSocketCloseEvent *event,
+                           void *user_data)
+{
+    auto *state = static_cast&lt;AppState *&gt;(user_data);
+    if (!state || !event || event-&gt;socket != state-&gt;ws)
+    {
+        return EM_TRUE;
+    }
+
+    EMSCRIPTEN_WEBSOCKET_T ws = state-&gt;ws;
+    state-&gt;ws = 0;
+    state-&gt;ws_connecting = false;
+    state-&gt;ws_connected = false;
+    state-&gt;ws_status = "Disconnected";
+
+    clear_ws_callbacks(ws);
+    emscripten_websocket_delete(ws);
+
+    char buf[128];
+    std::snprintf(buf, sizeof(buf), "[close] Connection closed (code: %u)",
+                  static_cast&lt;unsigned&gt;(event-&gt;code));
+    add_log(state, buf);
+    return EM_TRUE;
+}
+
+static EM_BOOL on_ws_message(int /*event_type*/,
+                             const EmscriptenWebSocketMessageEvent *event,
+                             void *user_data)
+{
+    auto *state = static_cast&lt;AppState *&gt;(user_data);
+    if (!state || !event || event-&gt;socket != state-&gt;ws)
+    {
+        return EM_TRUE;
+    }
+
+    if (event-&gt;isText &amp;&amp; event-&gt;data &amp;&amp; event-&gt;numBytes &gt; 0)
+    {
+        const char *text = reinterpret_cast&lt;const char *&gt;(event-&gt;data);
+        size_t len = static_cast&lt;size_t&gt;(event-&gt;numBytes);
+        while (len &gt; 0 &amp;&amp; text[len - 1] == '\0')
         {
             --len;
         }
-        std::string text(reinterpret_cast&lt;const char *&gt;(e-&gt;data), len);
-        add_log(state, "[recv] " + text);
+        add_log(state, "[recv] " + std::string(text, len));
     }
-    return EM_TRUE;
-}
-
-static EM_BOOL on_ws_error(int /*eventType*/, const EmscriptenWebSocketErrorEvent * /*e*/, void *userData)
-{
-    auto *state = static_cast&lt;AppState *&gt;(userData);
-    state-&gt;ws_status = ConnectionStatus::Error;
-    add_log(state, "[error] WebSocket error (check server and browser DevTools)");
-    return EM_TRUE;
-}
-
-static EM_BOOL on_ws_close(int /*eventType*/, const EmscriptenWebSocketCloseEvent *e, void *userData)
-{
-    auto *state = static_cast&lt;AppState *&gt;(userData);
-    if (state-&gt;ws &gt; 0)
+    else
     {
-        EMSCRIPTEN_WEBSOCKET_T ws = state-&gt;ws;
-        state-&gt;ws = 0;
-        clear_ws_callbacks(ws);
-        emscripten_websocket_delete(ws);
+        char buf[64];
+        std::snprintf(buf, sizeof(buf), "[recv] Binary message (%u bytes)",
+                      static_cast&lt;unsigned&gt;(event-&gt;numBytes));
+        add_log(state, buf);
     }
-    state-&gt;ws_status = ConnectionStatus::Disconnected;
-    add_log(state, "[close] Code " + std::to_string(e-&gt;code));
+
     return EM_TRUE;
 }
 
 static void connect_ws(AppState *state)
 {
-    disconnect_ws(state);
+    if (!state)
+    {
+        return;
+    }
 
     if (!emscripten_websocket_is_supported())
     {
-        state-&gt;ws_status = ConnectionStatus::Error;
+        state-&gt;ws_status = "Error";
         add_log(state, "[error] WebSockets are not supported in this browser");
         return;
     }
 
-    EmscriptenWebSocketCreateAttributes attr {};
-    attr.url = state-&gt;server_url;
-    attr.protocols = nullptr;
-    attr.createOnMainThread = EM_TRUE;
+    disconnect_ws(state, false);
 
-    state-&gt;ws = emscripten_websocket_new(&amp;attr);
-    if (state-&gt;ws &lt;= 0)
+    EmscriptenWebSocketCreateAttributes attrs {};
+    attrs.url = state-&gt;server_url;
+    attrs.protocols = nullptr;
+    attrs.createOnMainThread = EM_TRUE;
+
+    EMSCRIPTEN_WEBSOCKET_T ws = emscripten_websocket_new(&amp;attrs);
+    if (ws &lt;= 0)
     {
-        state-&gt;ws = 0;
-        state-&gt;ws_status = ConnectionStatus::Error;
+        state-&gt;ws_status = "Error";
         add_log(state, "[error] Failed to create WebSocket");
         return;
     }
 
-    state-&gt;ws_status = ConnectionStatus::Connecting;
+    state-&gt;ws = ws;
+    state-&gt;ws_connecting = true;
+    state-&gt;ws_connected = false;
+    state-&gt;ws_status = "Connecting...";
     add_log(state, std::string("[info] Connecting to ") + state-&gt;server_url);
 
-    emscripten_websocket_set_onopen_callback(state-&gt;ws, state, on_ws_open);
-    emscripten_websocket_set_onmessage_callback(state-&gt;ws, state, on_ws_message);
-    emscripten_websocket_set_onerror_callback(state-&gt;ws, state, on_ws_error);
-    emscripten_websocket_set_onclose_callback(state-&gt;ws, state, on_ws_close);
+    emscripten_websocket_set_onopen_callback(ws, state, on_ws_open);
+    emscripten_websocket_set_onerror_callback(ws, state, on_ws_error);
+    emscripten_websocket_set_onclose_callback(ws, state, on_ws_close);
+    emscripten_websocket_set_onmessage_callback(ws, state, on_ws_message);
+}
+
+static void send_ws_message(AppState *state)
+{
+    if (!state || !state-&gt;ws_connected || state-&gt;ws &lt;= 0)
+    {
+        return;
+    }
+
+    if (std::strlen(state-&gt;message_input) == 0)
+    {
+        return;
+    }
+
+    EMSCRIPTEN_RESULT res = emscripten_websocket_send_utf8_text(state-&gt;ws, state-&gt;message_input);
+    if (res == EMSCRIPTEN_RESULT_SUCCESS)
+    {
+        add_log(state, std::string("[send] ") + state-&gt;message_input);
+    }
+    else
+    {
+        add_log(state, "[error] Failed to send message");
+    }
 }
 
 static void configure_surface(AppState *state, uint32_t width, uint32_t height)
@@ -522,8 +599,9 @@ static bool init_imgui(AppState *state)
     ImGuiIO &amp;io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
-    io.IniFilename = nullptr;
+    io.IniFilename = nullptr; // Avoid writing imgui.ini in the browser
 
+    // Apply High-DPI display scale
     float scale = SDL_GetDisplayContentScale(SDL_GetDisplayForWindow(state-&gt;window));
     if (scale &gt; 1.0f)
     {
@@ -604,6 +682,7 @@ static void on_device_request_ended(WGPURequestDeviceStatus status,
     WGPUStatus caps_status = wgpuSurfaceGetCapabilities(state-&gt;surface, state-&gt;adapter, &amp;caps);
     if (caps_status != WGPUStatus_Success || caps.formatCount == 0)
     {
+        SDL_Log("Failed to query WebGPU surface capabilities");
         if (caps_status == WGPUStatus_Success)
         {
             wgpuSurfaceCapabilitiesFreeMembers(caps);
@@ -679,7 +758,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int /*argc*/, char * /*argv*/[])
     *appstate = state;
 
     SDL_WindowFlags window_flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
-    state-&gt;window = SDL_CreateWindow("WebSocket Client (SDL3 + WebGPU + ImGui)", 1280, 720, window_flags);
+    state-&gt;window = SDL_CreateWindow("WebSocket Client (SDL3 + WebGPU + ImGui)", 800, 600, window_flags);
     if (!state-&gt;window)
     {
         SDL_Log("Failed to create SDL window: %s", SDL_GetError());
@@ -769,18 +848,18 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
-    ImGui::SetNextWindowSize(ImVec2(540.0f, 380.0f), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos(ImVec2(32.0f, 32.0f), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(640.0f, 460.0f), ImGuiCond_FirstUseEver);
+
     ImGui::Begin("WebSocket Client (IXWebSocket Server)");
+    ImGui::Text("Status: %s", state-&gt;ws_status.c_str());
 
-    ImGui::Text("Status: %s", status_label(state-&gt;ws_status));
     ImGui::InputText("Server URL", state-&gt;server_url, sizeof(state-&gt;server_url));
-
-    if (state-&gt;ws_status == ConnectionStatus::Connected ||
-        state-&gt;ws_status == ConnectionStatus::Connecting)
+    if (state-&gt;ws_connected || state-&gt;ws_connecting)
     {
         if (ImGui::Button("Disconnect"))
         {
-            disconnect_ws(state);
+            disconnect_ws(state, true);
         }
     }
     else
@@ -793,38 +872,29 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 
     ImGui::Separator();
 
-    bool submit_enter = ImGui::InputText(
-        "Message",
-        state-&gt;message_buf,
-        sizeof(state-&gt;message_buf),
-        ImGuiInputTextFlags_EnterReturnsTrue
-    );
+    ImGui::BeginDisabled(!state-&gt;ws_connected);
+    bool enter_pressed = ImGui::InputText("Message",
+                                          state-&gt;message_input,
+                                          sizeof(state-&gt;message_input),
+                                          ImGuiInputTextFlags_EnterReturnsTrue);
     ImGui::SameLine();
-
-    bool can_send = (state-&gt;ws_status == ConnectionStatus::Connected &amp;&amp; state-&gt;ws &gt; 0);
-    if (!can_send)
+    if (ImGui::Button("Send") || enter_pressed)
     {
-        ImGui::BeginDisabled();
+        send_ws_message(state);
     }
-    if (ImGui::Button("Send") || submit_enter)
-    {
-        send_current_message(state);
-    }
-    if (!can_send)
-    {
-        ImGui::EndDisabled();
-    }
+    ImGui::EndDisabled();
 
     ImGui::Separator();
+
     if (ImGui::Button("Clear Log"))
     {
         state-&gt;logs.clear();
     }
 
-    ImGui::BeginChild("LogScroll", ImVec2(0.0f, 0.0f), true);
-    for (const auto &amp;line : state-&gt;logs)
+    ImGui::BeginChild("LogRegion", ImVec2(0.0f, 0.0f), ImGuiChildFlags_Borders);
+    for (const std::string &amp;entry : state-&gt;logs)
     {
-        ImGui::TextUnformatted(line.c_str());
+        ImGui::TextUnformatted(entry.c_str());
     }
     if (ImGui::GetScrollY() &gt;= ImGui::GetScrollMaxY())
     {
@@ -833,6 +903,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     ImGui::EndChild();
 
     ImGui::End();
+
     ImGui::Render();
 
     WGPUSurfaceTexture surface_texture {};
@@ -909,7 +980,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult /*result*/)
         return;
     }
 
-    disconnect_ws(state);
+    disconnect_ws(state, false);
 
     if (state-&gt;imgui_wgpu_initialized)
     {
@@ -951,27 +1022,70 @@ void SDL_AppQuit(void *appstate, SDL_AppResult /*result*/)
     delete state;
 }</code></pre>
 
+    <!-- Step 4 -->
     <h3 class="category-header mt-5">
-        <span class="data-en">4. Build &amp; Test Client + Server Together</span>
-        <span class="data-ru">4. Сборка и проверка клиента и сервера вместе</span>
+        <span class="data-en">4. Build and Test Against the Echo Server</span>
+        <span class="data-ru">4. Сборка и проверка с эхо-сервером</span>
     </h3>
     <ol>
-        <li><span class="data-en">Start your IXWebSocket echo server in Ubuntu 22.04 WSL: <code>./dist/linux/debug/app</code> (listening on <code>ws://127.0.0.1:3000</code>).</span><span class="data-ru">Запустите ваш эхо-сервер IXWebSocket в Ubuntu 22.04 WSL: <code>./dist/linux/debug/app</code> (слушает <code>ws://127.0.0.1:3000</code>).</span></li>
-        <li><span class="data-en">Open this client folder in VSCodium, select <strong>WebAssembly Emscripten Debug</strong> (or <strong>Release</strong>), and press <code>F7</code> to build.</span><span class="data-ru">Откройте папку клиента в VSCodium, выберите пресет <strong>WebAssembly Emscripten Debug</strong> (или <strong>Release</strong>) и нажмите <code>F7</code> для сборки.</span></li>
-        <li><span class="data-en">Open <code>public/index.html</code> (with <code>WASM_SINGLE_FILE ON</code>) or run <code>http-server -c-1</code> (with <code>WASM_SINGLE_FILE OFF</code>).</span><span class="data-ru">Откройте <code>public/index.html</code> (при <code>WASM_SINGLE_FILE ON</code>) или запустите <code>http-server -c-1</code> (при <code>WASM_SINGLE_FILE OFF</code>).</span></li>
-        <li><span class="data-en">Click <strong>Connect</strong> — you should see <code>[recv] Hello from IXWebSocket Server!</code>.</span><span class="data-ru">Нажмите <strong>Connect</strong> — появится <code>[recv] Hello from IXWebSocket Server!</code>.</span></li>
-        <li><span class="data-en">Press <strong>Enter</strong> or click <strong>Send</strong> — you should see <code>[recv] Echo: Hello from WebGPU + ImGui!</code>.</span><span class="data-ru">Нажмите <strong>Enter</strong> или кнопку <strong>Send</strong> — появится <code>[recv] Echo: Hello from WebGPU + ImGui!</code>.</span></li>
+        <li>
+            <span class="data-en">Select the <strong>WebAssembly Emscripten Debug</strong> (or <strong>Release</strong>) preset and let CMake configure the project.</span>
+            <span class="data-ru">Выберите пресет <strong>WebAssembly Emscripten Debug</strong> (или <strong>Release</strong>) и дождитесь завершения конфигурации CMake.</span>
+        </li>
+        <li>
+            <span class="data-en">Press <code>F7</code> to build the project.</span>
+            <span class="data-ru">Нажмите <code>F7</code>, чтобы собрать проект.</span>
+        </li>
+        <li>
+            <span class="data-en">Start your IXWebSocket echo server in Ubuntu 22.04 WSL (<code>./dist/linux/debug/app</code> or via <code>F5</code> in VSCodium).</span>
+            <span class="data-ru">Запустите ваш эхо-сервер IXWebSocket в Ubuntu 22.04 WSL (<code>./dist/linux/debug/app</code> или через <code>F5</code> в VSCodium).</span>
+        </li>
+        <li>
+            <span class="data-en">Open <code>public/index.html</code> (double-click with <code>set(WASM_SINGLE_FILE ON)</code>, or serve <code>public/</code> with <code>http-server -c-1</code> when <code>WASM_SINGLE_FILE</code> is <code>OFF</code>).</span>
+            <span class="data-ru">Откройте <code>public/index.html</code> (двойным кликом при <code>set(WASM_SINGLE_FILE ON)</code> или через <code>http-server -c-1</code> в папке <code>public/</code> при <code>WASM_SINGLE_FILE OFF</code>).</span>
+        </li>
+        <li>
+            <span class="data-en">Click <strong>Connect</strong>. You should see <code>Hello from IXWebSocket Server!</code> in the log. Type a message and click <strong>Send</strong> (or press <code>Enter</code>) to receive the echoed reply.</span>
+            <span class="data-ru">Нажмите <strong>Connect</strong>. В логе должно появиться <code>Hello from IXWebSocket Server!</code>. Введите сообщение и нажмите <strong>Send</strong> (или <code>Enter</code>), чтобы получить эхо-ответ.</span>
+        </li>
     </ol>
 
-    <div class="alert alert-light border mt-3">
-        <span class="data-en"><strong>Tip:</strong> If port <code>3000</code> is already occupied by another Windows app, check the <strong>PORTS</strong> tab in your server VSCodium window and use its Forwarded Address (for example, <code>ws://127.0.0.1:3001</code>) in the <strong>Server URL</strong> field.</span>
-        <span class="data-ru"><strong>Совет:</strong> Если порт <code>3000</code> занят другим приложением Windows, посмотрите вкладку <strong>PORTS</strong> в окне VSCodium с сервером и введите указанный там Forwarded Address (например, <code>ws://127.0.0.1:3001</code>) в поле <strong>Server URL</strong>.</span>
+    <div class="alert alert-light border mt-4">
+        <span class="data-en">
+            <strong>Notes:</strong>
+            <ul class="mb-0 mt-2">
+                <li><strong>WSL port forwarding:</strong> WSL2 automatically forwards port <code>3000</code> to Windows (<code>ws://127.0.0.1:3000</code>). If VSCodium's <strong>PORTS</strong> tab shows an extra auto-forwarded port (such as <code>3001</code>), either address works in the <strong>Server URL</strong> field.</li>
+                <li><strong>Hosting on <code>https://</code>:</strong> When you later host this app on an <code>https://</code> site, browsers block insecure <code>ws://</code> connections, so you will need a secure <code>wss://</code> server URL.</li>
+            </ul>
+        </span>
+        <span class="data-ru">
+            <strong>Примечания:</strong>
+            <ul class="mb-0 mt-2">
+                <li><strong>Проброс портов WSL:</strong> WSL2 автоматически пробрасывает порт <code>3000</code> в Windows (<code>ws://127.0.0.1:3000</code>). Если во вкладке <strong>PORTS</strong> в VSCodium отображается дополнительный проброшенный порт (например, <code>3001</code>), в поле <strong>Server URL</strong> подойдёт любой из них.</li>
+                <li><strong>Размещение на <code>https://</code>:</strong> Когда вы позже разместите это приложение на сайте с <code>https://</code>, браузеры заблокируют незашифрованное подключение <code>ws://</code>, поэтому понадобится защищённый адрес <code>wss://</code>.</li>
+            </ul>
+        </span>
     </div>
 
-    <div class="alert alert-warning mt-4 mb-0">
-        <span class="data-en"><strong>Deploying to an Ubuntu VPS later:</strong> Over local <code>file://</code> or <code>http://localhost:8080</code>, browsers allow plain <code>ws://</code>. Once your client is hosted on <code>https://</code>, browsers require secure <code>wss://</code> (for example via Nginx or Caddy terminating TLS in front of your server on <code>127.0.0.1:3000</code>).</span>
-        <span class="data-ru"><strong>При деплое на Ubuntu VPS:</strong> На локальных страницах <code>file://</code> и <code>http://localhost:8080</code> браузеры разрешают обычный <code>ws://</code>. Когда клиент размещён по <code>https://</code>, браузеры требуют защищённый <code>wss://</code> (например, через Nginx или Caddy перед вашим сервером на <code>127.0.0.1:3000</code>).</span>
+    <div class="alert alert-primary border-start border-4 border-primary mt-4 mb-0">
+        <span class="data-en">
+            <strong>Next Step:</strong> Ready to put the server online with a real <code>wss://</code> URL? Continue with <a href="/tutorials/tools/ubuntu/deploy-ixwebsocket-echo-server-systemd-caddy-ubuntu" class="fw-bold">Deploy IXWebSocket Echo Server on Ubuntu VPS (systemd, Caddy, wss://)</a>.
+        </span>
+        <span class="data-ru">
+            <strong>Следующий шаг:</strong> Готовы вывести сервер в сеть с настоящим адресом <code>wss://</code>? Переходите к руководству <a href="/tutorials/tools/ubuntu/deploy-ixwebsocket-echo-server-systemd-caddy-ubuntu" class="fw-bold">Развёртывание эхо-сервера IXWebSocket на Ubuntu VPS (systemd, Caddy, wss://)</a>.
+        </span>
     </div>
+
+    <section class="mt-5 pt-4 border-top text-center">
+        <p class="lead mb-3">
+            <span class="data-en">Complete source code and ready-to-run build are available on GitHub:</span>
+            <span class="data-ru">Полный исходный код и готовая сборка доступны на GitHub:</span>
+        </p>
+        <a href="https://github.com/ivan-enzhaev/websocket-imgui-webgpu-sdl3-wasm-vscodium-cpp" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg px-4 shadow-sm">
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Смотреть на GitHub</span>
+        </a>
+    </section>
 </div>
 
         
