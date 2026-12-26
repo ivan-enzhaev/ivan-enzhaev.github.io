@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    Dear ImGui with Static SDL3 and DirectX 12 in VSCodium (Clang MSVC, C++, Windows)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container bg-white p-5 shadow-sm rounded mb-5">
+    <header class="mb-5 border-bottom pb-3">
+        <h1 class="fw-bold text-dark">
+            <span class="data-en">Dear ImGui with Static SDL3 and DirectX 12 in VSCodium (Clang MSVC, C++, Windows)</span>
+            <span class="data-ru">Dear ImGui на статическом SDL3 и DirectX 12 в VSCodium (Clang MSVC, C++, Windows)</span>
+        </h1>
+        <p class="lead text-muted mb-0 mt-3">
+            <span class="data-en">
+                Extend the minimal DirectX 12 clear-color project with <strong>Dear ImGui 1.93.1</strong> using static <strong>SDL3 3.4.22</strong>, Dear ImGui's official DirectX 12 backend (<code>imgui_impl_dx12</code>), and <code>clang-cl</code> / <code>lld-link</code> in VSCodium—with zero external DLL dependencies.
+            </span>
+            <span class="data-ru">
+                Расширьте минимальный проект с заливкой фона на DirectX 12 с помощью <strong>Dear ImGui 1.93.1</strong>, используя статический <strong>SDL3 3.4.22</strong>, официальный бэкенд Dear ImGui для DirectX 12 (<code>imgui_impl_dx12</code>) и <code>clang-cl</code> / <code>lld-link</code> в VSCodium — без каких-либо внешних DLL.
+            </span>
+        </p>
+    </header>
+
+    <div class="alert alert-info mb-4">
+        <span class="data-en">
+            <strong>Prerequisite:</strong> This guide builds directly on top of the minimal static SDL3 + DirectX 12 project. Complete it first so Clang (<code>clang-cl</code>, <code>lld-link</code>), MSVC Build Tools, Windows SDK, static SDL3 3.4.22, <code>CMakePresets.json</code>, <code>.vscode/settings.json</code>, and <code>.vscode/launch.json</code> are already configured:
+            <ul class="mb-0 mt-2">
+                <li>
+                    <a href="/tutorials/tools/clang/windows/dx12-clear-color-sdl3-static-clang-msvc-cpp-vscodium" class="fw-bold">
+                        Minimal DirectX 12 Setup (Background Color) with Static SDL3 in VSCodium (Clang MSVC, C++, Windows)
+                    </a>
+                </li>
+                <li>
+                    <a href="/tutorials/tools/windows/setup-imgui-windows" class="fw-bold">
+                        How to Download and Set Up Dear ImGui for CMake on Windows
+                    </a>
+                </li>
+            </ul>
+        </span>
+        <span class="data-ru">
+            <strong>Предварительное требование:</strong> Это руководство продолжает минимальный проект на статическом SDL3 и DirectX 12. Сначала пройдите его, чтобы у вас уже были настроены Clang (<code>clang-cl</code>, <code>lld-link</code>), MSVC Build Tools, Windows SDK, статический SDL3 3.4.22, <code>CMakePresets.json</code>, <code>.vscode/settings.json</code> и <code>.vscode/launch.json</code>:
+            <ul class="mb-0 mt-2">
+                <li>
+                    <a href="/tutorials/tools/clang/windows/dx12-clear-color-sdl3-static-clang-msvc-cpp-vscodium" class="fw-bold">
+                        Минимальная настройка DirectX 12 (цвет фона) на статическом SDL3 в VSCodium (Clang MSVC, C++, Windows)
+                    </a>
+                </li>
+                <li>
+                    <a href="/tutorials/tools/windows/setup-imgui-windows" class="fw-bold">
+                        Как скачать и подготовить Dear ImGui для CMake в Windows
+                    </a>
+                </li>
+            </ul>
+        </span>
+    </div>
+
+    <!-- Step 1 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">1. Copy the Starter Project</span>
+        <span class="data-ru">1. Скопируйте базовый проект</span>
+    </h3>
+    <ol>
+        <li>
+            <span class="data-en">Make sure Dear ImGui is extracted at <code>C:\libs\imgui-1.93.1\imgui.h</code> and static SDL3 is installed at <code>C:\libs\sdl3-3.4.22-clang-msvc</code> (adjust the version paths in <code>CMakeLists.txt</code> if yours differ).</span>
+            <span class="data-ru">Убедитесь, что Dear ImGui распакован в <code>C:\libs\imgui-1.93.1\imgui.h</code>, а статический SDL3 установлен в <code>C:\libs\sdl3-3.4.22-clang-msvc</code> (если у вас другие версии, обновите пути в <code>CMakeLists.txt</code>).</span>
+        </li>
+        <li>
+            <span class="data-en">Copy your finished <code>dx12-clear-color-sdl3-static-clang-msvc-cpp-vscodium</code> folder and rename it to <code>imgui-dx12-sdl3-static-clang-msvc-cpp-vscodium</code>. Delete generated and repository-specific items inside the copy: <code>.cache/</code>, <code>dist/</code>, <code>compile_commands.json</code>, <code>.git/</code>, <code>screenshots/</code>, and <code>README.md</code>. Only <code>CMakeLists.txt</code> and <code>src/main.cpp</code> need to change. <code>CMakePresets.json</code>, <code>.vscode/settings.json</code>, <code>.vscode/launch.json</code>, and <code>.gitignore</code> stay identical.</span>
+            <span class="data-ru">Скопируйте готовый проект <code>dx12-clear-color-sdl3-static-clang-msvc-cpp-vscodium</code> и переименуйте папку в <code>imgui-dx12-sdl3-static-clang-msvc-cpp-vscodium</code>. Удалите внутри копии сгенерированные и относящиеся к старому репозиторию файлы и папки: <code>.cache/</code>, <code>dist/</code>, <code>compile_commands.json</code>, <code>.git/</code>, <code>screenshots/</code> и <code>README.md</code>. Изменить нужно только <code>CMakeLists.txt</code> и <code>src/main.cpp</code>. Файлы <code>CMakePresets.json</code>, <code>.vscode/settings.json</code>, <code>.vscode/launch.json</code> и <code>.gitignore</code> остаются прежними.</span>
+        </li>
+    </ol>
+
+    <!-- Step 2 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">2. Update <code>CMakeLists.txt</code></span>
+        <span class="data-ru">2. Обновление <code>CMakeLists.txt</code></span>
+    </h3>
+    <p>
+        <span class="data-en">
+            Compared to the clear-color starter, we add a static <code>imgui</code> library (with <code>imgui_demo.cpp</code>, <code>imgui_impl_sdl3.cpp</code>, and <code>imgui_impl_dx12.cpp</code>). Its include directories are marked <code>SYSTEM</code> so <code>clang-tidy</code> ignores warnings inside third-party headers, and we link <code>d3dcompiler</code> (used by <code>imgui_impl_dx12</code> to compile its default shaders via Windows' built-in <code>d3dcompiler_47.dll</code>).
+        </span>
+        <span class="data-ru">
+            По сравнению с базовым проектом добавляется статическая библиотека <code>imgui</code> (с <code>imgui_demo.cpp</code>, <code>imgui_impl_sdl3.cpp</code> и <code>imgui_impl_dx12.cpp</code>). Её директории заголовков помечаются как <code>SYSTEM</code>, чтобы <code>clang-tidy</code> не выдавал предупреждений внутри стороннего кода, и добавляется библиотека <code>d3dcompiler</code> (используется <code>imgui_impl_dx12</code> для компиляции встроенных шейдеров через системную <code>d3dcompiler_47.dll</code>).
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-cmake">cmake_minimum_required(VERSION 3.29)
+
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Debug")
+endif()
+
+project(imgui-dx12-sdl3-static-clang-msvc-cpp-vscodium LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+
+# =============================================================================
+# Paths (All library versions visible in one place)
+# =============================================================================
+set(LIBS_ROOT  "C:/libs")
+set(SDL3_PATH  "${LIBS_ROOT}/sdl3-3.4.22-clang-msvc" CACHE PATH "Path to static SDL3 installation")
+set(IMGUI_PATH "${LIBS_ROOT}/imgui-1.93.1"           CACHE PATH "Path to Dear ImGui")
+
+list(APPEND CMAKE_PREFIX_PATH "${SDL3_PATH}")
+
+# =============================================================================
+# Packages
+# =============================================================================
+find_package(SDL3 REQUIRED CONFIG)
+
+# =============================================================================
+# Target
+# =============================================================================
+set(APP_TARGET app)
+
+set(PROJECT_SOURCES
+    src/main.cpp
+)
+
+add_executable(${APP_TARGET} ${PROJECT_SOURCES})
+
+set_target_properties(${APP_TARGET} PROPERTIES
+    LINKER_TYPE LLD
+)
+
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set_target_properties(${APP_TARGET} PROPERTIES
+        WIN32_EXECUTABLE TRUE
+    )
+endif()
+
+# =============================================================================
+# Libraries
+# =============================================================================
+
+# --- Dear ImGui (SDL3 + DirectX 12 backends) ---------------------------------
+add_library(imgui STATIC
+    "${IMGUI_PATH}/imgui.cpp"
+    "${IMGUI_PATH}/imgui_demo.cpp"
+    "${IMGUI_PATH}/imgui_draw.cpp"
+    "${IMGUI_PATH}/imgui_tables.cpp"
+    "${IMGUI_PATH}/imgui_widgets.cpp"
+    "${IMGUI_PATH}/backends/imgui_impl_sdl3.cpp"
+    "${IMGUI_PATH}/backends/imgui_impl_dx12.cpp"
+)
+target_include_directories(imgui SYSTEM PUBLIC
+    "${IMGUI_PATH}"
+    "${IMGUI_PATH}/backends"
+)
+target_link_libraries(imgui PUBLIC
+    SDL3::SDL3-static
+    d3d12
+    dxgi
+    d3dcompiler
+)
+
+# =============================================================================
+# Link Libraries
+# =============================================================================
+target_link_libraries(${APP_TARGET} PRIVATE
+    imgui
+    SDL3::SDL3-static
+    d3d12
+    dxgi
+    dxguid
+    d3dcompiler
+)</code></pre>
+
+    <!-- Step 3 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">3. Update <code>src/main.cpp</code></span>
+        <span class="data-ru">3. Обновление <code>src/main.cpp</code></span>
+    </h3>
+    <p>
+        <span class="data-en">
+            On top of the minimal DirectX 12 setup, we add a shader-visible CBV/SRV/UAV descriptor heap with a small free-list allocator (<code>DescriptorHeapAllocator</code>) for Dear ImGui 1.93's <code>ImGui_ImplDX12_InitInfo</code> callbacks (<code>SrvDescriptorAllocFn</code> / <code>SrvDescriptorFreeFn</code>), initialize the SDL3 platform backend via <code>ImGui_ImplSDL3_InitForD3D()</code>, apply High-DPI scaling via <code>style.FontScaleDpi</code>, bind the render target and SRV descriptor heap before calling <code>ImGui_ImplDX12_RenderDrawData()</code>, and render an interactive control window alongside the ImGui Demo window.
+        </span>
+        <span class="data-ru">
+            Поверх минимального кода DirectX 12 добавляется видимая для шейдеров куча дескрипторов CBV/SRV/UAV с компактным аллокатором (<code>DescriptorHeapAllocator</code>) для коллбэков <code>ImGui_ImplDX12_InitInfo</code> в Dear ImGui 1.93 (<code>SrvDescriptorAllocFn</code> / <code>SrvDescriptorFreeFn</code>), инициализируется бэкенд SDL3 через <code>ImGui_ImplSDL3_InitForD3D()</code>, применяется High-DPI масштабирование через <code>style.FontScaleDpi</code>, привязываются render target и куча SRV перед вызовом <code>ImGui_ImplDX12_RenderDrawData()</code>, а также рисуются интерактивное окно управления и демонстрационное окно ImGui.
+        </span>
+    </p>
+    <pre class="bg-dark text-light p-3 rounded"><code class="language-cpp">#define SDL_MAIN_USE_CALLBACKS 1
+
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+
+#include &lt;windows.h&gt;
+#include &lt;d3d12.h&gt;
+#include &lt;dxgi1_6.h&gt;
+#include &lt;wrl/client.h&gt;
+
+#include &lt;SDL3/SDL.h&gt;
+#include &lt;SDL3/SDL_main.h&gt;
+
+#include "imgui.h"
+#include "imgui_impl_dx12.h"
+#include "imgui_impl_sdl3.h"
+
+#include &lt;array&gt;
+#include &lt;vector&gt;
+
+using Microsoft::WRL::ComPtr;
+
+constexpr int WIN_WIDTH = 1280;
+constexpr int WIN_HEIGHT = 720;
+constexpr UINT FRAME_COUNT = 2;
+constexpr UINT SRV_HEAP_SIZE = 64;
+
+struct DescriptorHeapAllocator
+{
+    ID3D12DescriptorHeap *heap = nullptr;
+    D3D12_CPU_DESCRIPTOR_HANDLE heap_start_cpu{};
+    D3D12_GPU_DESCRIPTOR_HANDLE heap_start_gpu{};
+    UINT heap_handle_increment = 0;
+    std::vector&lt;int&gt; free_indices;
+
+    void create(ID3D12Device *device, ID3D12DescriptorHeap *target_heap)
+    {
+        heap = target_heap;
+        D3D12_DESCRIPTOR_HEAP_DESC desc = heap-&gt;GetDesc();
+        heap_start_cpu = heap-&gt;GetCPUDescriptorHandleForHeapStart();
+        heap_start_gpu = heap-&gt;GetGPUDescriptorHandleForHeapStart();
+        heap_handle_increment = device-&gt;GetDescriptorHandleIncrementSize(desc.Type);
+        free_indices.reserve(desc.NumDescriptors);
+        for (int n = static_cast&lt;int&gt;(desc.NumDescriptors); n &gt; 0; --n)
+        {
+            free_indices.push_back(n - 1);
+        }
+    }
+
+    void destroy()
+    {
+        heap = nullptr;
+        free_indices.clear();
+    }
+
+    void alloc(D3D12_CPU_DESCRIPTOR_HANDLE *out_cpu_handle, D3D12_GPU_DESCRIPTOR_HANDLE *out_gpu_handle)
+    {
+        if (free_indices.empty())
+        {
+            SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SRV descriptor heap exhausted");
+            out_cpu_handle-&gt;ptr = 0;
+            out_gpu_handle-&gt;ptr = 0;
+            return;
+        }
+
+        const int idx = free_indices.back();
+        free_indices.pop_back();
+        out_cpu_handle-&gt;ptr = heap_start_cpu.ptr + static_cast&lt;SIZE_T&gt;(idx) * heap_handle_increment;
+        out_gpu_handle-&gt;ptr = heap_start_gpu.ptr + static_cast&lt;UINT64&gt;(idx) * heap_handle_increment;
+    }
+
+    void free(D3D12_CPU_DESCRIPTOR_HANDLE cpu_handle, D3D12_GPU_DESCRIPTOR_HANDLE /*gpu_handle*/)
+    {
+        const int cpu_idx = static_cast&lt;int&gt;((cpu_handle.ptr - heap_start_cpu.ptr) / heap_handle_increment);
+        free_indices.push_back(cpu_idx);
+    }
+};
+
+struct AppState
+{
+    SDL_Window *window = nullptr;
+    HANDLE fence_event = nullptr;
+
+    UINT rtv_descriptor_size = 0;
+    UINT frame_index = 0;
+    UINT width = 0;
+    UINT height = 0;
+
+    UINT64 next_fence_value = 0;
+    std::array&lt;UINT64, FRAME_COUNT&gt; fence_values{};
+
+    bool imgui_context_created = false;
+    bool imgui_sdl3_initialized = false;
+    bool imgui_dx12_initialized = false;
+
+    bool show_demo_window = true;
+    ImVec4 clear_color = ImVec4(0.20f, 0.30f, 0.35f, 1.00f);
+    int click_counter = 0;
+
+    DescriptorHeapAllocator srv_desc_heap_alloc;
+
+    // Declared before dependent GPU objects so ComPtr releases them before the device
+    ComPtr&lt;ID3D12Device&gt; device;
+    ComPtr&lt;ID3D12CommandQueue&gt; command_queue;
+    ComPtr&lt;IDXGISwapChain3&gt; swap_chain;
+    ComPtr&lt;ID3D12DescriptorHeap&gt; rtv_heap;
+    ComPtr&lt;ID3D12DescriptorHeap&gt; srv_heap;
+    std::array&lt;ComPtr&lt;ID3D12Resource&gt;, FRAME_COUNT&gt; render_targets;
+    std::array&lt;ComPtr&lt;ID3D12CommandAllocator&gt;, FRAME_COUNT&gt; command_allocators;
+    ComPtr&lt;ID3D12GraphicsCommandList&gt; command_list;
+    ComPtr&lt;ID3D12Fence&gt; fence;
+};
+
+static void wait_for_gpu(AppState *state)
+{
+    if (!state || !state-&gt;command_queue || !state-&gt;fence || !state-&gt;fence_event)
+    {
+        return;
+    }
+
+    const UINT64 fence_value = ++state-&gt;next_fence_value;
+    if (SUCCEEDED(state-&gt;command_queue-&gt;Signal(state-&gt;fence.Get(), fence_value)))
+    {
+        if (state-&gt;fence-&gt;GetCompletedValue() &lt; fence_value)
+        {
+            if (SUCCEEDED(state-&gt;fence-&gt;SetEventOnCompletion(fence_value, state-&gt;fence_event)))
+            {
+                WaitForSingleObjectEx(state-&gt;fence_event, INFINITE, FALSE);
+            }
+        }
+    }
+}
+
+static void move_to_next_frame(AppState *state)
+{
+    const UINT64 current_fence_value = ++state-&gt;next_fence_value;
+    if (FAILED(state-&gt;command_queue-&gt;Signal(state-&gt;fence.Get(), current_fence_value)))
+    {
+        return;
+    }
+
+    state-&gt;fence_values[state-&gt;frame_index] = current_fence_value;
+    state-&gt;frame_index = state-&gt;swap_chain-&gt;GetCurrentBackBufferIndex();
+
+    if (state-&gt;fence-&gt;GetCompletedValue() &lt; state-&gt;fence_values[state-&gt;frame_index])
+    {
+        if (SUCCEEDED(state-&gt;fence-&gt;SetEventOnCompletion(state-&gt;fence_values[state-&gt;frame_index], state-&gt;fence_event)))
+        {
+            WaitForSingleObjectEx(state-&gt;fence_event, INFINITE, FALSE);
+        }
+    }
+}
+
+static bool create_device(IDXGIFactory4 *factory, ComPtr&lt;ID3D12Device&gt; &amp;device)
+{
+    ComPtr&lt;IDXGIAdapter1&gt; adapter;
+    for (UINT i = 0; factory-&gt;EnumAdapters1(i, adapter.ReleaseAndGetAddressOf()) != DXGI_ERROR_NOT_FOUND; ++i)
+    {
+        DXGI_ADAPTER_DESC1 desc{};
+        adapter-&gt;GetDesc1(&amp;desc);
+
+        if (desc.Flags &amp; DXGI_ADAPTER_FLAG_SOFTWARE)
+        {
+            continue;
+        }
+
+        if (SUCCEEDED(D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&amp;device))))
+        {
+            char name[256]{};
+            WideCharToMultiByte(CP_UTF8, 0, desc.Description, -1, name, static_cast&lt;int&gt;(sizeof(name)), nullptr, nullptr);
+            SDL_Log("DirectX 12 Adapter: %s", name);
+            return true;
+        }
+    }
+
+    if (SUCCEEDED(factory-&gt;EnumWarpAdapter(IID_PPV_ARGS(adapter.ReleaseAndGetAddressOf()))))
+    {
+        if (SUCCEEDED(D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&amp;device))))
+        {
+            SDL_Log("DirectX 12 Adapter: WARP (software fallback)");
+            return true;
+        }
+    }
+
+    return false;
+}
+
+static bool create_render_targets(AppState *state)
+{
+    D3D12_CPU_DESCRIPTOR_HANDLE rtv_handle = state-&gt;rtv_heap-&gt;GetCPUDescriptorHandleForHeapStart();
+    for (UINT i = 0; i &lt; FRAME_COUNT; ++i)
+    {
+        if (FAILED(state-&gt;swap_chain-&gt;GetBuffer(i, IID_PPV_ARGS(&amp;state-&gt;render_targets[i]))))
+        {
+            SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "IDXGISwapChain3::GetBuffer(%u) failed", i);
+            return false;
+        }
+
+        state-&gt;device-&gt;CreateRenderTargetView(state-&gt;render_targets[i].Get(), nullptr, rtv_handle);
+        rtv_handle.ptr += state-&gt;rtv_descriptor_size;
+    }
+
+    return true;
+}
+
+static bool resize_swap_chain(AppState *state, UINT new_width, UINT new_height)
+{
+    if (new_width == 0 || new_height == 0)
+    {
+        return true;
+    }
+
+    if (new_width == state-&gt;width &amp;&amp; new_height == state-&gt;height)
+    {
+        return true;
+    }
+
+    wait_for_gpu(state);
+
+    for (auto &amp;rt : state-&gt;render_targets)
+    {
+        rt.Reset();
+    }
+
+    if (FAILED(state-&gt;swap_chain-&gt;ResizeBuffers(
+            FRAME_COUNT,
+            new_width,
+            new_height,
+            DXGI_FORMAT_R8G8B8A8_UNORM,
+            0)))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "IDXGISwapChain3::ResizeBuffers failed");
+        return false;
+    }
+
+    state-&gt;width = new_width;
+    state-&gt;height = new_height;
+    state-&gt;frame_index = state-&gt;swap_chain-&gt;GetCurrentBackBufferIndex();
+
+    return create_render_targets(state);
+}
+
+static bool init_imgui(AppState *state)
+{
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    state-&gt;imgui_context_created = true;
+
+    ImGuiIO &amp;io = ImGui::GetIO();
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+
+    ImGui::StyleColorsDark();
+
+    // Apply High-DPI display scale (Dear ImGui 1.92+/1.93 dynamic font scaling)
+    const float main_scale = SDL_GetDisplayContentScale(SDL_GetDisplayForWindow(state-&gt;window));
+    if (main_scale &gt; 0.0f)
+    {
+        ImGuiStyle &amp;style = ImGui::GetStyle();
+        style.ScaleAllSizes(main_scale);
+        style.FontScaleDpi = main_scale;
+    }
+
+    if (!ImGui_ImplSDL3_InitForD3D(state-&gt;window))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Failed to initialize ImGui SDL3 backend");
+        return false;
+    }
+    state-&gt;imgui_sdl3_initialized = true;
+
+    ImGui_ImplDX12_InitInfo init_info{};
+    init_info.Device = state-&gt;device.Get();
+    init_info.CommandQueue = state-&gt;command_queue.Get();
+    init_info.NumFramesInFlight = static_cast&lt;int&gt;(FRAME_COUNT);
+    init_info.RTVFormat = DXGI_FORMAT_R8G8B8A8_UNORM;
+    init_info.DSVFormat = DXGI_FORMAT_UNKNOWN;
+    init_info.UserData = &amp;state-&gt;srv_desc_heap_alloc;
+    init_info.SrvDescriptorHeap = state-&gt;srv_heap.Get();
+    init_info.SrvDescriptorAllocFn = [](ImGui_ImplDX12_InitInfo *info,
+                                        D3D12_CPU_DESCRIPTOR_HANDLE *out_cpu_handle,
+                                        D3D12_GPU_DESCRIPTOR_HANDLE *out_gpu_handle) {
+        auto *allocator = static_cast&lt;DescriptorHeapAllocator *&gt;(info-&gt;UserData);
+        allocator-&gt;alloc(out_cpu_handle, out_gpu_handle);
+    };
+    init_info.SrvDescriptorFreeFn = [](ImGui_ImplDX12_InitInfo *info,
+                                       D3D12_CPU_DESCRIPTOR_HANDLE cpu_handle,
+                                       D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle) {
+        auto *allocator = static_cast&lt;DescriptorHeapAllocator *&gt;(info-&gt;UserData);
+        allocator-&gt;free(cpu_handle, gpu_handle);
+    };
+
+    if (!ImGui_ImplDX12_Init(&amp;init_info))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Failed to initialize ImGui DirectX 12 backend");
+        return false;
+    }
+    state-&gt;imgui_dx12_initialized = true;
+
+    return true;
+}
+
+SDL_AppResult SDL_AppInit(void **appstate, [[maybe_unused]] int argc, [[maybe_unused]] char *argv[])
+{
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Failed to initialize SDL: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    auto *state = new AppState{};
+    *appstate = state;
+
+    const SDL_WindowFlags window_flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    state-&gt;window = SDL_CreateWindow("Dear ImGui SDL3 DirectX 12", WIN_WIDTH, WIN_HEIGHT, window_flags);
+    if (!state-&gt;window)
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Failed to create SDL window: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    SDL_PropertiesID props = SDL_GetWindowProperties(state-&gt;window);
+    HWND hwnd = static_cast&lt;HWND&gt;(SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
+    if (!hwnd)
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Failed to get Win32 HWND from SDL window");
+        return SDL_APP_FAILURE;
+    }
+
+    UINT dxgi_factory_flags = 0;
+#ifndef NDEBUG
+    {
+        ComPtr&lt;ID3D12Debug&gt; debug_controller;
+        if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&amp;debug_controller))))
+        {
+            debug_controller-&gt;EnableDebugLayer();
+            dxgi_factory_flags |= DXGI_CREATE_FACTORY_DEBUG;
+            SDL_Log("DirectX 12 debug layer enabled");
+        }
+    }
+#endif
+
+    ComPtr&lt;IDXGIFactory4&gt; factory;
+    if (FAILED(CreateDXGIFactory2(dxgi_factory_flags, IID_PPV_ARGS(&amp;factory))))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "CreateDXGIFactory2 failed");
+        return SDL_APP_FAILURE;
+    }
+
+    if (!create_device(factory.Get(), state-&gt;device))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Failed to create DirectX 12 device");
+        return SDL_APP_FAILURE;
+    }
+
+    D3D12_COMMAND_QUEUE_DESC queue_desc{};
+    queue_desc.Flags = D3D12_COMMAND_QUEUE_FLAG_NONE;
+    queue_desc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
+    if (FAILED(state-&gt;device-&gt;CreateCommandQueue(&amp;queue_desc, IID_PPV_ARGS(&amp;state-&gt;command_queue))))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "CreateCommandQueue failed");
+        return SDL_APP_FAILURE;
+    }
+
+    int display_w = 0;
+    int display_h = 0;
+    SDL_GetWindowSizeInPixels(state-&gt;window, &amp;display_w, &amp;display_h);
+    state-&gt;width = (display_w &gt; 0) ? static_cast&lt;UINT&gt;(display_w) : static_cast&lt;UINT&gt;(WIN_WIDTH);
+    state-&gt;height = (display_h &gt; 0) ? static_cast&lt;UINT&gt;(display_h) : static_cast&lt;UINT&gt;(WIN_HEIGHT);
+
+    DXGI_SWAP_CHAIN_DESC1 swap_chain_desc{};
+    swap_chain_desc.BufferCount = FRAME_COUNT;
+    swap_chain_desc.Width = state-&gt;width;
+    swap_chain_desc.Height = state-&gt;height;
+    swap_chain_desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+    swap_chain_desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+    swap_chain_desc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+    swap_chain_desc.SampleDesc.Count = 1;
+
+    ComPtr&lt;IDXGISwapChain1&gt; swap_chain1;
+    if (FAILED(factory-&gt;CreateSwapChainForHwnd(
+            state-&gt;command_queue.Get(),
+            hwnd,
+            &amp;swap_chain_desc,
+            nullptr,
+            nullptr,
+            &amp;swap_chain1)))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "CreateSwapChainForHwnd failed");
+        return SDL_APP_FAILURE;
+    }
+
+    factory-&gt;MakeWindowAssociation(hwnd, DXGI_MWA_NO_ALT_ENTER);
+
+    if (FAILED(swap_chain1.As(&amp;state-&gt;swap_chain)))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Failed to query IDXGISwapChain3");
+        return SDL_APP_FAILURE;
+    }
+
+    state-&gt;frame_index = state-&gt;swap_chain-&gt;GetCurrentBackBufferIndex();
+
+    D3D12_DESCRIPTOR_HEAP_DESC rtv_heap_desc{};
+    rtv_heap_desc.NumDescriptors = FRAME_COUNT;
+    rtv_heap_desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+    rtv_heap_desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+    if (FAILED(state-&gt;device-&gt;CreateDescriptorHeap(&amp;rtv_heap_desc, IID_PPV_ARGS(&amp;state-&gt;rtv_heap))))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "CreateDescriptorHeap (RTV) failed");
+        return SDL_APP_FAILURE;
+    }
+
+    state-&gt;rtv_descriptor_size = state-&gt;device-&gt;GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+
+    D3D12_DESCRIPTOR_HEAP_DESC srv_heap_desc{};
+    srv_heap_desc.NumDescriptors = SRV_HEAP_SIZE;
+    srv_heap_desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
+    srv_heap_desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
+    if (FAILED(state-&gt;device-&gt;CreateDescriptorHeap(&amp;srv_heap_desc, IID_PPV_ARGS(&amp;state-&gt;srv_heap))))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "CreateDescriptorHeap (SRV) failed");
+        return SDL_APP_FAILURE;
+    }
+
+    state-&gt;srv_desc_heap_alloc.create(state-&gt;device.Get(), state-&gt;srv_heap.Get());
+
+    if (!create_render_targets(state))
+    {
+        return SDL_APP_FAILURE;
+    }
+
+    for (UINT i = 0; i &lt; FRAME_COUNT; ++i)
+    {
+        if (FAILED(state-&gt;device-&gt;CreateCommandAllocator(
+                D3D12_COMMAND_LIST_TYPE_DIRECT,
+                IID_PPV_ARGS(&amp;state-&gt;command_allocators[i]))))
+        {
+            SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "CreateCommandAllocator(%u) failed", i);
+            return SDL_APP_FAILURE;
+        }
+    }
+
+    if (FAILED(state-&gt;device-&gt;CreateCommandList(
+            0,
+            D3D12_COMMAND_LIST_TYPE_DIRECT,
+            state-&gt;command_allocators[state-&gt;frame_index].Get(),
+            nullptr,
+            IID_PPV_ARGS(&amp;state-&gt;command_list))))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "CreateCommandList failed");
+        return SDL_APP_FAILURE;
+    }
+
+    if (FAILED(state-&gt;command_list-&gt;Close()))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Initial ID3D12GraphicsCommandList::Close failed");
+        return SDL_APP_FAILURE;
+    }
+
+    if (FAILED(state-&gt;device-&gt;CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&amp;state-&gt;fence))))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "CreateFence failed");
+        return SDL_APP_FAILURE;
+    }
+
+    state-&gt;fence_event = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+    if (!state-&gt;fence_event)
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "CreateEventW failed");
+        return SDL_APP_FAILURE;
+    }
+
+    if (!init_imgui(state))
+    {
+        return SDL_APP_FAILURE;
+    }
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
+{
+    auto *state = static_cast&lt;AppState *&gt;(appstate);
+
+    if (state &amp;&amp; state-&gt;imgui_sdl3_initialized)
+    {
+        ImGui_ImplSDL3_ProcessEvent(event);
+    }
+
+    if (event-&gt;type == SDL_EVENT_QUIT)
+    {
+        return SDL_APP_SUCCESS;
+    }
+
+    if (event-&gt;type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
+    {
+        if (state &amp;&amp; state-&gt;swap_chain &amp;&amp; event-&gt;window.data1 &gt; 0 &amp;&amp; event-&gt;window.data2 &gt; 0)
+        {
+            if (!resize_swap_chain(state,
+                                   static_cast&lt;UINT&gt;(event-&gt;window.data1),
+                                   static_cast&lt;UINT&gt;(event-&gt;window.data2)))
+            {
+                return SDL_APP_FAILURE;
+            }
+        }
+    }
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppIterate(void *appstate)
+{
+    auto *state = static_cast&lt;AppState *&gt;(appstate);
+    if (!state || !state-&gt;swap_chain || !state-&gt;command_list || !state-&gt;imgui_dx12_initialized)
+    {
+        return SDL_APP_CONTINUE;
+    }
+
+    if (SDL_GetWindowFlags(state-&gt;window) &amp; SDL_WINDOW_MINIMIZED)
+    {
+        SDL_Delay(16);
+        return SDL_APP_CONTINUE;
+    }
+
+    ImGuiIO &amp;io = ImGui::GetIO();
+
+    ImGui_ImplDX12_NewFrame();
+    ImGui_ImplSDL3_NewFrame();
+    ImGui::NewFrame();
+
+    if (state-&gt;show_demo_window)
+    {
+        ImGui::ShowDemoWindow(&amp;state-&gt;show_demo_window);
+    }
+
+    ImGui::Begin("Dear ImGui with SDL3 &amp; DirectX 12");
+    ImGui::Text("Average: %.3f ms/frame (%.1f FPS)",
+                io.Framerate &gt; 0.0f ? (1000.0f / io.Framerate) : 0.0f,
+                io.Framerate);
+    ImGui::Separator();
+
+    ImGui::Checkbox("Show ImGui Demo Window", &amp;state-&gt;show_demo_window);
+
+    if (ImGui::Button("Click Me!", ImVec2(140.0f, 36.0f)))
+    {
+        state-&gt;click_counter++;
+    }
+    ImGui::SameLine();
+    ImGui::Text("Clicks: %d", state-&gt;click_counter);
+
+    ImGui::Separator();
+    ImGui::ColorEdit3("Background Color", &amp;state-&gt;clear_color.x);
+    ImGui::End();
+
+    ImGui::Render();
+
+    if (FAILED(state-&gt;command_allocators[state-&gt;frame_index]-&gt;Reset()))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "CommandAllocator::Reset failed");
+        return SDL_APP_FAILURE;
+    }
+
+    if (FAILED(state-&gt;command_list-&gt;Reset(state-&gt;command_allocators[state-&gt;frame_index].Get(), nullptr)))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "CommandList::Reset failed");
+        return SDL_APP_FAILURE;
+    }
+
+    D3D12_RESOURCE_BARRIER barrier{};
+    barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+    barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+    barrier.Transition.pResource = state-&gt;render_targets[state-&gt;frame_index].Get();
+    barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
+    barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
+    barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+    state-&gt;command_list-&gt;ResourceBarrier(1, &amp;barrier);
+
+    D3D12_CPU_DESCRIPTOR_HANDLE rtv_handle = state-&gt;rtv_heap-&gt;GetCPUDescriptorHandleForHeapStart();
+    rtv_handle.ptr += static_cast&lt;SIZE_T&gt;(state-&gt;frame_index) * state-&gt;rtv_descriptor_size;
+
+    const float clear_color[4] = {
+        state-&gt;clear_color.x * state-&gt;clear_color.w,
+        state-&gt;clear_color.y * state-&gt;clear_color.w,
+        state-&gt;clear_color.z * state-&gt;clear_color.w,
+        state-&gt;clear_color.w
+    };
+    state-&gt;command_list-&gt;ClearRenderTargetView(rtv_handle, clear_color, 0, nullptr);
+    state-&gt;command_list-&gt;OMSetRenderTargets(1, &amp;rtv_handle, FALSE, nullptr);
+
+    ID3D12DescriptorHeap *heaps[] = { state-&gt;srv_heap.Get() };
+    state-&gt;command_list-&gt;SetDescriptorHeaps(1, heaps);
+    ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), state-&gt;command_list.Get());
+
+    barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
+    barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
+    state-&gt;command_list-&gt;ResourceBarrier(1, &amp;barrier);
+
+    if (FAILED(state-&gt;command_list-&gt;Close()))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "CommandList::Close failed");
+        return SDL_APP_FAILURE;
+    }
+
+    ID3D12CommandList *command_lists[] = { state-&gt;command_list.Get() };
+    state-&gt;command_queue-&gt;ExecuteCommandLists(1, command_lists);
+
+    if (FAILED(state-&gt;swap_chain-&gt;Present(1, 0)))
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "IDXGISwapChain3::Present failed");
+        return SDL_APP_FAILURE;
+    }
+
+    move_to_next_frame(state);
+
+    return SDL_APP_CONTINUE;
+}
+
+void SDL_AppQuit(void *appstate, [[maybe_unused]] SDL_AppResult result)
+{
+    if (auto *state = static_cast&lt;AppState *&gt;(appstate))
+    {
+        wait_for_gpu(state);
+
+        if (state-&gt;imgui_dx12_initialized)
+        {
+            ImGui_ImplDX12_Shutdown();
+        }
+        if (state-&gt;imgui_sdl3_initialized)
+        {
+            ImGui_ImplSDL3_Shutdown();
+        }
+        if (state-&gt;imgui_context_created)
+        {
+            ImGui::DestroyContext();
+        }
+
+        state-&gt;srv_desc_heap_alloc.destroy();
+
+        if (state-&gt;fence_event)
+        {
+            CloseHandle(state-&gt;fence_event);
+            state-&gt;fence_event = nullptr;
+        }
+
+        if (state-&gt;window)
+        {
+            SDL_DestroyWindow(state-&gt;window);
+            state-&gt;window = nullptr;
+        }
+
+        delete state;
+    }
+
+    SDL_Quit();
+}</code></pre>
+
+    <!-- Step 4 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">4. Configure, Build, Run, and Debug in VSCodium</span>
+        <span class="data-ru">4. Конфигурация, сборка, запуск и отладка в VSCodium</span>
+    </h3>
+    <ol>
+        <li>
+            <span class="data-en">Open <code>imgui-dx12-sdl3-static-clang-msvc-cpp-vscodium</code> in VSCodium, select the <strong>Windows Clang-CL Debug</strong> preset, and let CMake configure the project.</span>
+            <span class="data-ru">Откройте папку <code>imgui-dx12-sdl3-static-clang-msvc-cpp-vscodium</code> в VSCodium, выберите пресет <strong>Windows Clang-CL Debug</strong> и дождитесь завершения конфигурации CMake.</span>
+        </li>
+        <li>
+            <span class="data-en">If <code>src/main.cpp</code> shows red underlines right after configuring, press <code>Ctrl+Shift+P</code> and run <strong>clangd: Restart language server</strong> so <code>clangd</code> reloads your SDL3, Dear ImGui, and Windows SDK include paths from <code>compile_commands.json</code>.</span>
+            <span class="data-ru">Если сразу после конфигурации в <code>src/main.cpp</code> видны красные подчёркивания, нажмите <code>Ctrl+Shift+P</code> и выполните <strong>clangd: Restart language server</strong>, чтобы <code>clangd</code> загрузил пути к SDL3, Dear ImGui и Windows SDK из <code>compile_commands.json</code>.</span>
+        </li>
+        <li>
+            <span class="data-en">Press <code>F7</code> to build, then click <strong>▷</strong> (Run) on the bottom status bar (or press <code>F5</code> to debug with <strong>CodeLLDB</strong>).</span>
+            <span class="data-ru">Нажмите <code>F7</code> для сборки, а затем <strong>▷</strong> (Запуск) на нижней панели состояния (или нажмите <code>F5</code> для отладки через <strong>CodeLLDB</strong>).</span>
+        </li>
+        <li>
+            <span class="data-en">Switch to <strong>Windows Clang-CL Release</strong> and press <code>F7</code> to build the standalone <code>dist/win/release/app.exe</code>. Because SDL3, Dear ImGui, and the MSVC runtime (<code>/MT</code>) are linked statically—and DirectX 12 plus <code>d3dcompiler_47.dll</code> ship with Windows 10 and 11—no extra <code>.dll</code> files are needed.</span>
+            <span class="data-ru">Переключитесь на <strong>Windows Clang-CL Release</strong> и нажмите <code>F7</code> для сборки автономного <code>dist/win/release/app.exe</code>. Поскольку SDL3, Dear ImGui и рантайм MSVC (<code>/MT</code>) прилинкованы статически, а DirectX 12 и <code>d3dcompiler_47.dll</code> входят в состав Windows 10 и 11, дополнительные <code>.dll</code> не требуются.</span>
+        </li>
+    </ol>
+
+    <div class="alert alert-warning mt-4">
+        <span class="data-en">
+            <strong>Quick Troubleshooting:</strong>
+            <ul class="mb-0 mt-2">
+                <li><strong><code>imgui.h</code> or backend source files not found:</strong> Verify that <code>C:\libs\imgui-1.93.1\imgui.h</code>, <code>C:\libs\imgui-1.93.1\backends\imgui_impl_sdl3.cpp</code>, and <code>C:\libs\imgui-1.93.1\backends\imgui_impl_dx12.cpp</code> exist directly without extra nested folders, then run <code>Ctrl+Shift+P</code> → <strong>CMake: Delete Cache and Reconfigure</strong>.</li>
+                <li><strong>Compile errors inside <code>ImGui_ImplDX12_InitInfo</code>:</strong> Make sure you are using Dear ImGui <strong>1.91.6+</strong> (this guide targets <strong>1.93.1</strong>), which provides <code>CommandQueue</code>, <code>UserData</code>, <code>SrvDescriptorAllocFn</code>, and <code>SrvDescriptorFreeFn</code>.</li>
+                <li><strong>Linker error <code>LNK2038</code> (<code>MT_StaticRelease</code> vs <code>MTd_StaticDebug</code>):</strong> Verify <code>set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")</code> is present in <code>CMakeLists.txt</code>.</li>
+                <li><strong>Unresolved <code>D3DCompile</code> symbols:</strong> Ensure <code>d3dcompiler</code> is listed in <code>target_link_libraries</code>.</li>
+            </ul>
+        </span>
+        <span class="data-ru">
+            <strong>Частые проблемы:</strong>
+            <ul class="mb-0 mt-2">
+                <li><strong>Не найден <code>imgui.h</code> или файлы бэкендов:</strong> Убедитесь, что <code>C:\libs\imgui-1.93.1\imgui.h</code>, <code>C:\libs\imgui-1.93.1\backends\imgui_impl_sdl3.cpp</code> и <code>C:\libs\imgui-1.93.1\backends\imgui_impl_dx12.cpp</code> лежат напрямую без лишней вложенной папки, затем выполните <code>Ctrl+Shift+P</code> → <strong>CMake: Delete Cache and Reconfigure</strong>.</li>
+                <li><strong>Ошибки компиляции в <code>ImGui_ImplDX12_InitInfo</code>:</strong> Убедитесь, что используется Dear ImGui <strong>1.91.6+</strong> (руководство рассчитано на <strong>1.93.1</strong>), где доступны поля <code>CommandQueue</code>, <code>UserData</code>, <code>SrvDescriptorAllocFn</code> и <code>SrvDescriptorFreeFn</code>.</li>
+                <li><strong>Ошибка линкера <code>LNK2038</code> (<code>MT_StaticRelease</code> против <code>MTd_StaticDebug</code>):</strong> Проверьте наличие строки <code>set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")</code> в <code>CMakeLists.txt</code>.</li>
+                <li><strong>Неразрешённые символы <code>D3DCompile</code>:</strong> Убедитесь, что <code>d3dcompiler</code> указан в <code>target_link_libraries</code>.</li>
+            </ul>
+        </span>
+    </div>
+
+    <div class="alert alert-primary border-start border-4 border-primary mt-4 mb-0">
+        <span class="data-en">
+            <strong>Next Step:</strong> Ready to add 3D plotting on top of Dear ImGui? Continue with <a href="/tutorials/sdl3-dx12/windows/implot3d-dx12-sdl3-static-clang-msvc-cpp-vscodium" class="fw-bold">ImPlot3D with Static SDL3 and DirectX 12 in VSCodium (Clang MSVC, C++, Windows)</a>.
+        </span>
+        <span class="data-ru">
+            <strong>Следующий шаг:</strong> Хотите добавить 3D-графики поверх Dear ImGui? Переходите к руководству <a href="/tutorials/sdl3-dx12/windows/implot3d-dx12-sdl3-static-clang-msvc-cpp-vscodium" class="fw-bold">ImPlot3D на статическом SDL3 и DirectX 12 в VSCodium (Clang MSVC, C++, Windows)</a>.
+        </span>
+    </div>
+
+    <!-- License Note -->
+    <div class="alert alert-success mt-5">
+        <h5 class="fw-bold">
+            <span class="data-en">Note on Licenses (zlib &amp; MIT)</span>
+            <span class="data-ru">Примечание о лицензиях (zlib и MIT)</span>
+        </h5>
+        <span class="data-en">
+            SDL3 uses the permissive <strong>zlib</strong> license, while Dear ImGui uses the permissive <strong>MIT</strong> license—allowing static linking in both open-source and commercial projects without requiring you to open-source your code or ship external DLLs (just include the required license notices).
+        </span>
+        <span class="data-ru">
+            SDL3 распространяется под свободной лицензией <strong>zlib</strong>, а Dear ImGui — под свободной лицензией <strong>MIT</strong>, что позволяет использовать статическую линковку как в открытых, так и в коммерческих проектах без необходимости раскрывать исходный код или распространять внешние DLL (достаточно приложить уведомления о лицензиях).
+        </span>
+    </div>
+
+    <section class="mt-5 pt-4 border-top text-center">
+        <p class="lead mb-3">
+            <span class="data-en">Complete source code is available on GitHub:</span>
+            <span class="data-ru">Полный исходный код доступен на GitHub:</span>
+        </p>
+        <a href="https://github.com/ivan-enzhaev/imgui-dx12-sdl3-static-clang-msvc-cpp-vscodium" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg px-4 shadow-sm">
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Смотреть на GitHub</span>
+        </a>
+    </section>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-c.min.js"></script>
+            <script src="/libs/prism/1.30.0/components/prism-cpp.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
