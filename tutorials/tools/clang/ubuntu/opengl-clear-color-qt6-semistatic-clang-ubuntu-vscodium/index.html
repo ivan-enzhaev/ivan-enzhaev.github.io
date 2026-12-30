@@ -825,18 +825,24 @@ compile_commands.json
             <span class="data-ru">Важное примечание о лицензии LGPLv3 и полустатической линковке</span>
         </h5>
         <span class="data-en">
-            Even though <code>glibc</code> remains dynamic, <strong>Qt 6 is linked statically</strong> in this build. If you distribute the compiled Linux binary under the free <strong>LGPLv3</strong> license, you must choose one of two options (and include the LGPLv3 license notice):
-            <ol class="mb-0 mt-2">
+            If you distribute a binary statically linked with Qt under the free <strong>LGPLv3</strong> license, you must choose one of two options (and include the LGPLv3 license notice):
+            <ol class="mt-2">
                 <li><strong>Make your project open source</strong> and share your full source code.</li>
-                <li><strong>Keep your source code private</strong>, but provide your compiled object files (<code>.o</code> on Linux) so users can relink the application with their own Qt library.</li>
+                <li><strong>Keep your source code private</strong>, but provide your compiled <code>.o</code> files so users can relink the application with their own Qt library.</li>
             </ol>
+            <p class="mb-0">
+                For step-by-step packaging instructions (object files, licenses, relinking, and <code>.tar.gz</code> archive), see <a href="/tutorials/tools/clang/ubuntu/distribute-semistatic-qt6-lgplv3-clang-ubuntu" class="fw-bold">Distributing a Semi-Static Qt 6 Linux Binary Under LGPLv3 (Clang, Ubuntu 22.04 WSL)</a>.
+            </p>
         </span>
         <span class="data-ru">
-            Несмотря на то что <code>glibc</code> остаётся динамической, библиотека <strong>Qt 6 в этой сборке слинкована статически</strong>. При распространении скомпилированного Linux-бинарника под бесплатной лицензией <strong>LGPLv3</strong> необходимо выбрать один из двух вариантов (и приложить уведомление лицензии LGPLv3):
-            <ol class="mb-0 mt-2">
+            Если вы распространяете бинарник, статически слинкованный с Qt под бесплатной лицензией <strong>LGPLv3</strong>, необходимо выбрать один из двух вариантов (и приложить уведомление лицензии LGPLv3):
+            <ol class="mt-2">
                 <li><strong>Сделать проект открытым (Open Source)</strong> и опубликовать весь исходный код.</li>
-                <li><strong>Оставить исходный код закрытым</strong>, но предоставить скомпилированные объектные файлы (<code>.o</code> для Linux), чтобы пользователи могли перелинковать приложение со своей версией Qt.</li>
+                <li><strong>Оставить исходный код закрытым</strong>, но предоставить скомпилированные объектные файлы (<code>.o</code>), чтобы пользователи могли перелинковать приложение со своей версией Qt.</li>
             </ol>
+            <p class="mb-0">
+                Пошаговая инструкция по упаковке (объектные файлы, лицензии, перелинковка и архив <code>.tar.gz</code>) доступна в руководстве <a href="/tutorials/tools/clang/ubuntu/distribute-semistatic-qt6-lgplv3-clang-ubuntu" class="fw-bold">Распространение полустатического бинарника Qt 6 для Linux под лицензией LGPLv3 (Clang, Ubuntu 22.04 WSL)</a>.
+            </p>
         </span>
     </div>
 
