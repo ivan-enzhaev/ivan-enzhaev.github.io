@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+  
+    Distributing a Semi-Static Qt 6 Linux Binary Under LGPLv3 (Clang, Ubuntu 22.04 WSL)
+  
+  | Ivan Enzhaev
+</title>
+
+<link href="/libs/bootstrap@5.3.3/bootstrap.min.css" rel="stylesheet">
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+<script src="/libs/bootstrap@5.3.3/bootstrap.bundle.min.js"></script>
+
+
+<link href="/libs/prism/1.30.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-header {
+        border-left: 5px solid #212529;
+        padding-left: 15px;
+        margin-bottom: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .badge-tech {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    [lang="ru"] .data-en {
+        display: none;
+    }
+
+    [lang="en"] .data-ru {
+        display: none;
+    }
+
+    .lang-link {
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .lang-link.active {
+        color: #fff;
+    }
+
+    .lang-divider {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 5px;
+    }
+
+    block {
+        display: contents;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* This prevents the navbar from covering your title */
+    }
+
+    #support-section:focus {
+        outline: none;
+        caret-color: transparent;
+    }
+
+    /* Container to hold the code and the button */
+    .code-container {
+        position: relative;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden; /* This keeps the pre corners from sticking out */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Create a "header" area for the button */
+    .code-header {
+        background-color: #f1f3f5; /* Slightly darker than code background */
+        display: flex;
+        justify-content: flex-end; /* Pins button to the right */
+        padding: 6px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .copy-button {
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #495057;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-button:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+        color: #212529;
+    }
+
+    .copy-button.copied {
+        color: #ffffff;
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    pre {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 1rem !important;
+        background-color: #f8f9fa;
+        
+        /* RETURN SCROLL BARS HERE */
+        overflow-x: auto !important; /* Horizontal scroll */
+        overflow-y: auto !important; /* Vertical scroll if height exceeded */
+        max-height: 500px;           /* Height limit before vertical scroll appears */
+        display: block;              /* Standard block behavior for pre */
+    }
+
+    pre code {
+        white-space: pre !important; 
+        word-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+    pre::-webkit-scrollbar {
+        height: 8px; /* Horizontal bar height */
+        width: 8px;  /* Vertical bar width */
+    }
+
+    pre::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+
+    pre::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+
+    pre::-webkit-scrollbar-thumb:hover {
+        background: #6c757d;
+    }
+
+    pre code[data-url]:empty::before {
+        content: "Loading code from GitHub...";
+        display: block;
+        padding: 1rem;
+        color: #888;
+        font-style: italic;
+    }
+
+    /* How to hide non-active language blocks without collapsing iframe dimensions */
+    .data-en.d-none, 
+    .data-ru.d-none {
+        display: none !important;
+    }
+
+    /* Add this to prevent resolution drops during language toggles */
+    .ratio iframe {
+        width: 100%;
+        height: 100%;
+        content-visibility: visible;
+    }
+</style>
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-5 shadow sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Ivan Enzhaev Tutorials</a>
+
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            
+            
+
+            
+            <span class="nav-item d-flex align-items-center">
+                <a class="lang-link active" id="btn-en" onclick="changeLanguage('en')" href="javascript:void(0)">EN</a>
+                <span class="lang-divider">|</span>
+                <a class="lang-link" id="btn-ru" onclick="changeLanguage('ru')" href="javascript:void(0)">RU</a>
+            </span>
+            
+        </div>
+    </div>
+</nav>
+
+    <main class="flex-grow-1">
+        
+<div class="container bg-white p-5 shadow-sm rounded mb-5">
+    <header class="mb-5 border-bottom pb-3">
+        <h1 class="fw-bold text-dark">
+            <span class="data-en">Distributing a Semi-Static Qt 6 Linux Binary Under LGPLv3 (Clang, Ubuntu 22.04 WSL)</span>
+            <span class="data-ru">Распространение полустатического бинарника Qt 6 для Linux под лицензией LGPLv3 (Clang, Ubuntu 22.04 WSL)</span>
+        </h1>
+    </header>
+
+    <div class="alert alert-info mb-4">
+        <span class="data-en">
+            <strong>Before you begin:</strong> This guide uses the Release build from the minimal semi-static Qt 6 OpenGL example on Ubuntu 22.04 WSL:
+            <ul class="mb-0 mt-2">
+                <li><a href="/tutorials/tools/clang/ubuntu/opengl-clear-color-qt6-semistatic-clang-ubuntu-vscodium" class="fw-bold">Minimal OpenGL 3.3 Core Setup (Background Color) with Semi-Static Qt 6 in VSCodium (Clang, Ubuntu 22.04 WSL)</a></li>
+                <li><a href="/tutorials/tools/clang/ubuntu/build-qt6-static-clang-ubuntu" class="fw-bold">Building Static Qt 6 with Clang on Ubuntu</a></li>
+            </ul>
+            Building on <strong>Ubuntu 22.04</strong> keeps your dynamic <code>glibc</code> requirement at <strong>2.35</strong>, so the binary can run on Ubuntu 22.04 and newer Linux distributions.
+        </span>
+        <span class="data-ru">
+            <strong>Перед началом:</strong> Это руководство использует Release-сборку из минимального примера на полустатическом Qt 6 и OpenGL в Ubuntu 22.04 WSL:
+            <ul class="mb-0 mt-2">
+                <li><a href="/tutorials/tools/clang/ubuntu/opengl-clear-color-qt6-semistatic-clang-ubuntu-vscodium" class="fw-bold">Минимальная настройка OpenGL 3.3 Core (цвет фона) на полустатическом Qt 6 в VSCodium (Clang, Ubuntu 22.04 WSL)</a></li>
+                <li><a href="/tutorials/tools/clang/ubuntu/build-qt6-static-clang-ubuntu" class="fw-bold">Статическая сборка Qt 6 с Clang в Ubuntu</a></li>
+            </ul>
+            Сборка в <strong>Ubuntu 22.04</strong> сохраняет зависимость от <code>glibc</code> на уровне <strong>2.35</strong>, благодаря чему бинарник работает в Ubuntu 22.04 и более новых дистрибутивах Linux.
+        </span>
+    </div>
+
+    <div class="alert alert-warning mb-4">
+        <span class="data-en">
+            <strong>Note:</strong> This is a practical technical packaging guide, not legal advice. Under <strong>LGPLv3</strong>, if you distribute a closed-source application statically linked against Qt, end users must be able to replace the Qt library and relink your application. If your entire application is open-source under a GPLv3/LGPLv3-compatible license, sharing your source code already satisfies that requirement.
+        </span>
+        <span class="data-ru">
+            <strong>Примечание:</strong> Это практическое техническое руководство по упаковке, а не юридическая консультация. По условиям <strong>LGPLv3</strong>, при распространении приложения с закрытым исходным кодом, статически слинкованного с Qt, пользователь должен иметь возможность заменить библиотеку Qt и перелинковать приложение. Если всё ваше приложение имеет открытый код под лицензией, совместимой с GPLv3/LGPLv3, публикация исходного кода уже выполняет это требование.
+        </span>
+    </div>
+
+    <div class="alert alert-secondary mb-4">
+        <span class="data-en">
+            <strong>What You Will Package:</strong>
+            <ul class="mb-0 mt-2">
+                <li>A semi-static <code>app</code> binary verified with <code>ldd</code> to have no external <code>libQt6*.so*</code>, <code>libstdc++.so*</code>, or <code>libgcc_s.so*</code> dependencies</li>
+                <li>Your compiled application object files (<code>.o</code>), including Qt's generated <code>mocs_compilation.cpp.o</code></li>
+                <li>The required <code>LICENSE.LGPLv3</code> and <code>LICENSE.GPLv3</code> texts (plus any relevant third-party notices)</li>
+                <li>A minimal <code>CMakeLists.txt</code> and <code>RELINK.md</code> so users can relink against their own static Qt 6 build without needing your source code</li>
+                <li>A <code>.tar.gz</code> archive that preserves Linux executable permissions (<code>+x</code>)</li>
+            </ul>
+        </span>
+        <span class="data-ru">
+            <strong>Что войдёт в релизный пакет:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Полустатический бинарник <code>app</code>, проверенный через <code>ldd</code> на отсутствие внешних зависимостей <code>libQt6*.so*</code>, <code>libstdc++.so*</code> и <code>libgcc_s.so*</code></li>
+                <li>Скомпилированные объектные файлы вашего приложения (<code>.o</code>), включая сгенерированный Qt файл <code>mocs_compilation.cpp.o</code></li>
+                <li>Необходимые тексты лицензий <code>LICENSE.LGPLv3</code> и <code>LICENSE.GPLv3</code> (а также применимые уведомления о сторонних библиотеках)</li>
+                <li>Минимальный <code>CMakeLists.txt</code> и <code>RELINK.md</code>, чтобы пользователь мог перелинковать приложение со своей статической сборкой Qt 6 без исходного кода</li>
+                <li>Архив <code>.tar.gz</code>, сохраняющий права на выполнение файла (<code>+x</code>) в Linux</li>
+            </ul>
+        </span>
+    </div>
+
+    <!-- Step 1 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">1. Verify Shared Library Dependencies with <code>ldd</code></span>
+        <span class="data-ru">1. Проверка динамических зависимостей через <code>ldd</code></span>
+    </h3>
+    <p>
+        <span class="data-en">
+            First, build the <strong>Release</strong> preset of <code>opengl-clear-color-qt6-semistatic-clang-ubuntu-vscodium</code> in VSCodium (<code>dist/linux/release/app</code>). Then inspect its runtime dependencies in the Ubuntu 22.04 WSL terminal:
+        </span>
+        <span class="data-ru">
+            Сначала соберите пресет <strong>Release</strong> проекта <code>opengl-clear-color-qt6-semistatic-clang-ubuntu-vscodium</code> в VSCodium (<code>dist/linux/release/app</code>). Затем проверьте его динамические зависимости в терминале Ubuntu 22.04 WSL:
+        </span>
+    </p>
+    <pre><code class="language-bash">cd ~/projects/opengl-clear-color-qt6-semistatic-clang-ubuntu-vscodium</code></pre>
+    <pre><code class="language-bash">ldd dist/linux/release/app</code></pre>
+    <p>
+        <span class="data-en">
+            Confirm that there are <strong>no</strong> <code>libQt6*.so*</code>, <code>libstdc++.so*</code>, or <code>libgcc_s.so*</code> entries—only standard system libraries (such as <code>libc.so.6</code>, <code>libm.so.6</code>, and graphics/windowing libraries like X11/Wayland/OpenGL). You can also check the highest required <code>glibc</code> symbol version:
+        </span>
+        <span class="data-ru">
+            Убедитесь, что в списке <strong>нет</strong> <code>libQt6*.so*</code>, <code>libstdc++.so*</code> и <code>libgcc_s.so*</code> — только стандартные системные библиотеки (например, <code>libc.so.6</code>, <code>libm.so.6</code> и библиотеки графики/оконной подсистемы X11/Wayland/OpenGL). При желании проверьте максимальную требуемую версию символов <code>glibc</code>:
+        </span>
+    </p>
+    <pre><code class="language-bash">readelf -V dist/linux/release/app | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -n 5</code></pre>
+
+    <!-- Step 2 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">2. Find Your Compiled Object Files (<code>.o</code>)</span>
+        <span class="data-ru">2. Поиск скомпилированных объектных файлов (<code>.o</code>)</span>
+    </h3>
+    <p>
+        <span class="data-en">
+            CMake writes your application's Release object files inside <code>dist/linux/release/CMakeFiles/app.dir/</code>. For the minimal semi-static Qt 6 OpenGL example, there are three <code>.o</code> files:
+        </span>
+        <span class="data-ru">
+            CMake сохраняет объектные файлы Release-сборки внутри <code>dist/linux/release/CMakeFiles/app.dir/</code>. В минимальном примере на полустатическом Qt 6 и OpenGL их три:
+        </span>
+    </p>
+    <pre><code class="language-bash">dist/linux/release/CMakeFiles/app.dir/src/main.cpp.o
+dist/linux/release/CMakeFiles/app.dir/src/mainwindow.cpp.o
+dist/linux/release/CMakeFiles/app.dir/app_autogen/mocs_compilation.cpp.o</code></pre>
+    <p>
+        <span class="data-en">
+            Do not forget <code>mocs_compilation.cpp.o</code>—Qt's Meta-Object Compiler (<code>AUTOMOC</code>) generates it for classes using <code>Q_OBJECT</code>, and linking will fail without it. If your project grows, include every <code>.o</code> file under <code>CMakeFiles/app.dir/</code> (as well as any static <code>.a</code> archives that belong to your own code).
+        </span>
+        <span class="data-ru">
+            Не забудьте <code>mocs_compilation.cpp.o</code> — его генерирует компилятор мета-объектов Qt (<code>AUTOMOC</code>) для классов с <code>Q_OBJECT</code>, и без него линковка завершится ошибкой. В более крупных проектах включите все файлы <code>.o</code> из <code>CMakeFiles/app.dir/</code> (а также статические архивы <code>.a</code> вашего собственного кода).
+        </span>
+    </p>
+
+    <!-- Step 3 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">3. Inspect the Exact Link Command (Optional)</span>
+        <span class="data-ru">3. Просмотр точной команды линковки (необязательно)</span>
+    </h3>
+    <p>
+        <span class="data-en">
+            To double-check which object files and flags Ninja passes to Clang/LLD, remove <code>app</code> and re-run Ninja in verbose mode (it only re-links, no recompilation):
+        </span>
+        <span class="data-ru">
+            Чтобы точно проверить, какие объектные файлы и флаги Ninja передаёт Clang/LLD, удалите <code>app</code> и перезапустите Ninja с подробным выводом (выполнится только повторная линковка):
+        </span>
+    </p>
+    <pre><code class="language-bash">rm dist/linux/release/app</code></pre>
+    <pre><code class="language-bash">ninja -C dist/linux/release -v</code></pre>
+    <p>
+        <span class="data-en">
+            Every <code>.o</code> file belonging to your project in that command must be included in your release package.
+        </span>
+        <span class="data-ru">
+            Каждый файл <code>.o</code> вашего проекта, указанный в этой команде, должен присутствовать в релизном пакете.
+        </span>
+    </p>
+
+    <!-- Step 4 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">4. Create the Release Folder Layout</span>
+        <span class="data-ru">4. Создание структуры релизной папки</span>
+    </h3>
+    <p>
+        <span class="data-en">
+            Because the <code>.o</code> files are tiny compared to the static Qt binary, place them inside a <code>third-party/qt/</code> subfolder right next to <code>app</code>:
+        </span>
+        <span class="data-ru">
+            Поскольку файлы <code>.o</code> занимают очень мало места по сравнению со статически слинкованным бинарником Qt, положите их в подпапку <code>third-party/qt/</code> рядом с <code>app</code>:
+        </span>
+    </p>
+    <pre><code class="language-bash">opengl-clear-color-qt6-semistatic-clang-ubuntu-vscodium-linux-x64/
+├── app
+└── third-party/
+    └── qt/
+        ├── LICENSE.LGPLv3
+        ├── LICENSE.GPLv3
+        ├── RELINK.md
+        ├── CMakeLists.txt
+        └── obj/
+            ├── main.cpp.o
+            ├── mainwindow.cpp.o
+            └── mocs_compilation.cpp.o</code></pre>
+    <div class="alert alert-info mt-3">
+        <span class="data-en">
+            <strong>Large apps:</strong> If you later build a much larger commercial app with hundreds of <code>.o</code> files, you can instead ship <code>third-party/qt/</code> as a separate archive on the same download / GitHub Release page and include a short notice next to <code>app</code> linking to it. Do <strong>not</strong> commit <code>.o</code> files to your Git source repository—attach them only to Releases/downloads.
+        </span>
+        <span class="data-ru">
+            <strong>Для крупных приложений:</strong> Если позже вы соберёте большое коммерческое приложение с сотнями файлов <code>.o</code>, папку <code>third-party/qt/</code> можно выложить отдельным архивом на той же странице загрузки / GitHub Release, а рядом с <code>app</code> оставить краткое уведомление со ссылкой на неё. Не добавляйте файлы <code>.o</code> в Git-репозиторий исходного кода — прикрепляйте их только к релизам/загрузкам.
+        </span>
+    </div>
+    <p>
+        <span class="data-en">
+            Copy the official license files into <code>third-party/qt/</code> (LGPLv3 references GPLv3, so include both):
+        </span>
+        <span class="data-ru">
+            Скопируйте официальные тексты лицензий в <code>third-party/qt/</code> (LGPLv3 ссылается на GPLv3, поэтому включайте оба файла):
+        </span>
+    </p>
+    <ul>
+        <li>
+            <span class="data-en"><code>LICENSE.LGPLv3</code> — from your Qt 6 source folder (<code>LICENSES/LGPL-3.0-only.txt</code>) or <a href="https://www.gnu.org/licenses/lgpl-3.0.txt" target="_blank" rel="noopener noreferrer">gnu.org/licenses/lgpl-3.0.txt</a></span>
+            <span class="data-ru"><code>LICENSE.LGPLv3</code> — из папки исходников Qt 6 (<code>LICENSES/LGPL-3.0-only.txt</code>) или с <a href="https://www.gnu.org/licenses/lgpl-3.0.txt" target="_blank" rel="noopener noreferrer">gnu.org/licenses/lgpl-3.0.txt</a></span>
+        </li>
+        <li>
+            <span class="data-en"><code>LICENSE.GPLv3</code> — from your Qt 6 source folder (<code>LICENSES/GPL-3.0-only.txt</code>) or <a href="https://www.gnu.org/licenses/gpl-3.0.txt" target="_blank" rel="noopener noreferrer">gnu.org/licenses/gpl-3.0.txt</a></span>
+            <span class="data-ru"><code>LICENSE.GPLv3</code> — из папки исходников Qt 6 (<code>LICENSES/GPL-3.0-only.txt</code>) или с <a href="https://www.gnu.org/licenses/gpl-3.0.txt" target="_blank" rel="noopener noreferrer">gnu.org/licenses/gpl-3.0.txt</a></span>
+        </li>
+        <li>
+            <span class="data-en">If your app uses additional Qt modules or bundled third-party libraries (such as HarfBuzz, FreeType, PCRE2, or libpng), check Qt's <code>LICENSES/</code> folder and include their attribution notices as well.</span>
+            <span class="data-ru">Если ваше приложение использует дополнительные модули Qt или встроенные сторонние библиотеки (например, HarfBuzz, FreeType, PCRE2 или libpng), проверьте папку <code>LICENSES/</code> в исходниках Qt и также приложите их уведомления.</span>
+        </li>
+    </ul>
+
+    <!-- Step 5 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">5. Add <code>third-party/qt/CMakeLists.txt</code> for Relinking</span>
+        <span class="data-ru">5. Добавление <code>third-party/qt/CMakeLists.txt</code> для перелинковки</span>
+    </h3>
+    <p>
+        <span class="data-en">
+            This minimal <code>CMakeLists.txt</code> links your precompiled <code>.o</code> files directly against the user's own static Qt 6 build without compiling any source files. It also keeps the same LLD and <code>-static-libgcc -static-libstdc++</code> linker options, plus optional <code>Qt6::WaylandClient</code> plugin import for Wayland/WSLg environments.
+        </span>
+        <span class="data-ru">
+            Этот минимальный <code>CMakeLists.txt</code> напрямую линкует ваши готовые файлы <code>.o</code> со статической сборкой Qt 6 пользователя без компиляции исходников. Он сохраняет те же флаги линковщика LLD и <code>-static-libgcc -static-libstdc++</code>, а также при наличии подключает плагин <code>Qt6::WaylandClient</code> для окружений Wayland/WSLg.
+        </span>
+    </p>
+    <pre><code class="language-cmake">cmake_minimum_required(VERSION 3.21)
+project(app_relink LANGUAGES CXX)
+
+set(QT_PATH "$ENV{HOME}/libs/qt-6.12.1-static-clang" CACHE PATH "Path to static Qt 6 installation")
+list(PREPEND CMAKE_PREFIX_PATH "${QT_PATH}")
+
+find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets)
+find_package(Qt6 QUIET COMPONENTS WaylandClient)
+
+set(APP_OBJECTS
+    "${CMAKE_CURRENT_SOURCE_DIR}/obj/main.cpp.o"
+    "${CMAKE_CURRENT_SOURCE_DIR}/obj/mainwindow.cpp.o"
+    "${CMAKE_CURRENT_SOURCE_DIR}/obj/mocs_compilation.cpp.o"
+)
+set_source_files_properties(${APP_OBJECTS} PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
+
+add_executable(app ${APP_OBJECTS})
+set_target_properties(app PROPERTIES LINKER_LANGUAGE CXX)
+
+if(Qt6WaylandClient_FOUND)
+    qt_import_plugins(app INCLUDE Qt6::QWaylandIntegrationPlugin)
+endif()
+
+target_link_libraries(app PRIVATE
+    Qt6::Widgets
+    Qt6::OpenGLWidgets
+)
+
+target_link_options(app PRIVATE
+    -fuse-ld=lld
+    -static-libgcc
+    -static-libstdc++
+)
+
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+    target_link_options(app PRIVATE -s)
+endif()</code></pre>
+
+    <!-- Step 6 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">6. Add <code>third-party/qt/RELINK.md</code></span>
+        <span class="data-ru">6. Добавление <code>third-party/qt/RELINK.md</code></span>
+    </h3>
+    <p>
+        <span class="data-en">
+            Save the following instructions as <code>third-party/qt/RELINK.md</code> so end users know the exact Qt version, compiler, linker flags, and commands required to relink <code>app</code>:
+        </span>
+        <span class="data-ru">
+            Сохраните следующую инструкцию в <code>third-party/qt/RELINK.md</code>, чтобы пользователь знал точную версию Qt, компилятор, флаги линковки и команды для перелинковки <code>app</code>:
+        </span>
+    </p>
+    <pre><code class="language-markdown"># Relinking Instructions (LGPLv3)
+
+This application is semi-statically linked with **Qt 6.12.1** under the
+**GNU LGPL v3** (static Qt, `libgcc`, and `libstdc++`; dynamic `glibc` 2.35
+and system graphics libraries). To comply with LGPLv3, this folder contains
+the compiled object files of the application so you can relink it against a
+modified or different compatible static build of Qt 6.
+
+## Build Requirements
+
+- **OS:** Ubuntu 22.04 (x86_64) or compatible Linux distribution (`glibc` 2.35+)
+- **Compiler / Linker:** Clang (`clang++`) and LLD (`-fuse-ld=lld`)
+- **Build Tools:** CMake 3.21+, Ninja
+- **Static Qt 6:** Compatible x86_64 static build with:
+  - Qt modules used: `Qt6::Widgets`, `Qt6::OpenGLWidgets`
+  - Optional plugin (if built with Wayland): `Qt6::WaylandClient` (`Qt6::QWaylandIntegrationPlugin`)
+  - Link flags: `-fuse-ld=lld -static-libgcc -static-libstdc++`
+
+## Included Object Files
+
+- `obj/main.cpp.o`
+- `obj/mainwindow.cpp.o`
+- `obj/mocs_compilation.cpp.o`
+
+## How to Relink
+
+1. Open a terminal and change into this `third-party/qt` directory:
+
+   ```bash
+   cd path/to/third-party/qt
+   ```
+
+2. Configure CMake (replace the path with your static Qt 6 installation):
+
+   ```bash
+   cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DQT_PATH="$HOME/libs/qt-6.12.1-static-clang"
+   ```
+
+3. Link the new executable:
+
+   ```bash
+   cmake --build build
+   ```
+
+4. Copy `build/app` over the original `app` binary (keeping executable permissions) and run it:
+
+   ```bash
+   cp build/app ../../app
+   chmod +x ../../app
+   ../../app
+   ```
+
+## License
+
+See `LICENSE.LGPLv3` and `LICENSE.GPLv3` in this directory.
+The source code of Qt is available from https://download.qt.io/official_releases/qt/</code></pre>
+
+    <!-- Step 7 -->
+    <h3 class="category-header mt-5">
+        <span class="data-en">7. Test Relinking and Create a <code>.tar.gz</code> Archive</span>
+        <span class="data-ru">7. Проверка перелинковки и создание архива <code>.tar.gz</code></span>
+    </h3>
+    <p>
+        <span class="data-en">
+            Before publishing your release, test your own <code>RELINK.md</code> steps once in your Ubuntu 22.04 WSL terminal:
+        </span>
+        <span class="data-ru">
+            Перед публикацией релиза один раз проверьте шаги из собственного <code>RELINK.md</code> в терминале Ubuntu 22.04 WSL:
+        </span>
+    </p>
+    <pre><code class="language-bash">cd ~/path/to/opengl-clear-color-qt6-semistatic-clang-ubuntu-vscodium-linux-x64/third-party/qt</code></pre>
+    <pre><code class="language-bash">cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DQT_PATH="$HOME/libs/qt-6.12.1-static-clang"</code></pre>
+    <pre><code class="language-bash">cmake --build build</code></pre>
+    <pre><code class="language-bash">./build/app</code></pre>
+    <p>
+        <span class="data-en">
+            Verify the relinked binary opens the same <code>640x480</code> slate-blue OpenGL window. Then remove the temporary <code>build/</code> folder, ensure <code>app</code> is executable, and pack the release folder with <code>tar -czf</code> (unlike basic Zip tools on Windows, <code>tar.gz</code> preserves Linux <code>+x</code> permissions):
+        </span>
+        <span class="data-ru">
+            Убедитесь, что перелинкованный бинарник открывает то же окно OpenGL размером <code>640x480</code> с серо-синим фоном. Затем удалите временную папку <code>build/</code>, проверьте права на выполнение <code>app</code> и упакуйте релизную папку командой <code>tar -czf</code> (в отличие от стандартного Zip в Windows, <code>tar.gz</code> сохраняет права <code>+x</code> в Linux):
+        </span>
+    </p>
+    <pre><code class="language-bash">rm -rf build</code></pre>
+    <pre><code class="language-bash">cd ~/path/to</code></pre>
+    <pre><code class="language-bash">chmod +x opengl-clear-color-qt6-semistatic-clang-ubuntu-vscodium-linux-x64/app</code></pre>
+    <pre><code class="language-bash">tar -czf opengl-clear-color-qt6-semistatic-clang-ubuntu-vscodium-linux-x64.tar.gz opengl-clear-color-qt6-semistatic-clang-ubuntu-vscodium-linux-x64</code></pre>
+
+    <div class="alert alert-warning mt-4">
+        <span class="data-en">
+            <strong>Troubleshooting:</strong>
+            <ul class="mb-0 mt-2">
+                <li><strong>If relinking fails with unresolved Qt symbols or missing platform plugins:</strong> Make sure your relink <code>CMakeLists.txt</code> lists the same <code>Qt6::*</code> components and <code>qt_import_plugins(...)</code> calls as your original project.</li>
+                <li><strong>If running <code>./build/app</code> prints <code>Permission denied</code>:</strong> Run <code>chmod +x build/app</code> (files copied across Windows/NTFS drives sometimes lose their executable bit).</li>
+                <li><strong>If the window opens solid black in WSLg (for example on Intel HD 630 Mesa D3D12):</strong> Test with <code>LIBGL_ALWAYS_SOFTWARE=1 ./build/app</code>.</li>
+                <li><strong>If users on older Linux distros see <code>GLIBC_X.XX not found</code>:</strong> Always build the release binary and <code>.o</code> files on the oldest baseline distro you want to support (such as Ubuntu 22.04 with <code>glibc</code> 2.35).</li>
+            </ul>
+        </span>
+        <span class="data-ru">
+            <strong>Устранение проблем:</strong>
+            <ul class="mb-0 mt-2">
+                <li><strong>Если перелинковка падает с неразрешёнными символами Qt или отсутствующими плагинами платформы:</strong> Убедитесь, что в <code>CMakeLists.txt</code> для перелинковки перечислены те же компоненты <code>Qt6::*</code> и вызовы <code>qt_import_plugins(...)</code>, что и в исходном проекте.</li>
+                <li><strong>Если запуск <code>./build/app</code> выводит <code>Permission denied</code>:</strong> Выполните <code>chmod +x build/app</code> (файлы, скопированные через Windows/NTFS, могут терять бит выполнения).</li>
+                <li><strong>Если окно в WSLg открывается полностью чёрным (например, на Intel HD 630 с Mesa D3D12):</strong> Проверьте запуск с <code>LIBGL_ALWAYS_SOFTWARE=1 ./build/app</code>.</li>
+                <li><strong>Если у пользователей на более старых дистрибутивах Linux возникает ошибка <code>GLIBC_X.XX not found</code>:</strong> Всегда собирайте релизный бинарник и файлы <code>.o</code> на самой старой базовой версии дистрибутива, которую планируете поддерживать (например, Ubuntu 22.04 с <code>glibc</code> 2.35).</li>
+            </ul>
+        </span>
+    </div>
+
+    <div class="alert alert-success mt-5">
+        <h5 class="fw-bold">
+            <span class="data-en">Alternative: Dynamic System Qt</span>
+            <span class="data-ru">Альтернатива: динамический системный Qt</span>
+        </h5>
+        <span class="data-en">
+            For simpler LGPLv3 compliance without distributing <code>.o</code> files or relinking instructions, link dynamically against shared Qt 6 libraries (<code>.so</code>) or package for Linux distribution repositories where users can replace Qt libraries directly.
+        </span>
+        <span class="data-ru">
+            Для более простого соблюдения LGPLv3 без распространения файлов <code>.o</code> и инструкций по перелинковке можно линковаться динамически с разделяемыми библиотеками Qt 6 (<code>.so</code>) или собирать пакеты под репозитории Linux, где пользователь может напрямую заменять библиотеки Qt.
+        </span>
+    </div>
+
+    <section class="mt-5 pt-4 border-top text-center">
+        <p class="lead mb-3">
+            <span class="data-en">Example project source code is available on GitHub:</span>
+            <span class="data-ru">Исходный код примера доступен на GitHub:</span>
+        </p>
+        <a href="https://github.com/ivan-enzhaev/opengl-clear-color-qt6-semistatic-clang-ubuntu-vscodium" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-lg px-4 shadow-sm">
+            <span class="data-en">View on GitHub</span>
+            <span class="data-ru">Смотреть на GitHub</span>
+        </a>
+    </section>
+</div>
+
+        
+        
+    </main>
+
+    <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+        <small>&copy; 2026 Ivan Enzhaev.
+            <span class="data-en">Built with Bootstrap 5.</span>
+            <span class="data-ru">Создано с помощью Bootstrap 5.</span>
+        </small>
+    </div>
+</footer>
+    
+<block>
+    <script src="/libs/prism/1.30.0/prism.min.js"></script>
+
+    
+    <block>
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-bash.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+        <block>
+            <script src="/libs/prism/1.30.0/components/prism-cmake.min.js"></script>
+        </block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+    <block>
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+    </block>
+    
+</block>
+
+
+<script>
+    // function setLanguage(lang) {
+    //     if (lang !== "en" && lang !== "ru") lang = "en";
+    //     document.documentElement.setAttribute("lang", lang);
+    //     localStorage.setItem("preferred-lang", lang);
+    //     document
+    //         .querySelectorAll(".lang-link")
+    //         .forEach((el) => el.classList.remove("active"));
+    //     const btn = document.getElementById("btn-" + lang);
+    //     if (btn) btn.classList.add("active");
+
+    //     updateVideoPlayerLanguage(lang);
+    // }
+
+    // function changeLanguage(lang) {
+    //     setLanguage(lang);
+    //     const url = new URL(window.location);
+    //     url.searchParams.set("lang", lang);
+    //     window.history.pushState({}, "", url);
+    // }
+
+    // // Logic for dynamic links (persisting language across pages)
+    // document.addEventListener("click", function(e) {
+    //     const link = e.target.closest(".lang-link-dynamic");
+        
+    //     if (link) {
+    //         // Check if the link is intended to open in a new tab
+    //         if (link.target === "_blank") {
+    //             // Allow the browser to handle the click naturally, 
+    //             // but we still want to append the language param.
+    //             const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //             const targetUrl = new URL(link.href);
+    //             targetUrl.searchParams.set("lang", currentLang);
+                
+    //             // Update the href right before the browser follows it
+    //             link.href = targetUrl.toString();
+    //             return; // Exit the function so e.preventDefault() isn't called
+    //         }
+
+    //         // Existing logic for same-tab navigation
+    //         e.preventDefault();
+    //         const currentLang = document.documentElement.getAttribute("lang") || "en";
+    //         const targetUrl = new URL(
+    //             link.href,
+    //             window.location.origin + window.location.pathname,
+    //         );
+    //         targetUrl.searchParams.set("lang", currentLang);
+    //         window.location.href = targetUrl.toString();
+    //     }
+    // });
+
+    // (function init() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const langParam = urlParams.get("lang");
+    //     const savedLang = localStorage.getItem("preferred-lang");
+    //     setLanguage(langParam || savedLang || "en");
+    // })();
+
+    // window.onpopstate = function() {
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     setLanguage(urlParams.get("lang") || "en");
+    // };
+
+    // document.querySelectorAll('pre').forEach((pre) => {
+    //     // Create container and header
+    //     const container = document.createElement('div');
+    //     container.className = 'code-container';
+        
+    //     const header = document.createElement('div');
+    //     header.className = 'code-header';
+        
+    //     const button = document.createElement('button');
+    //     button.className = 'copy-button';
+    //     button.innerText = 'Copy';
+
+    //     // Wrap the pre tag
+    //     pre.parentNode.insertBefore(container, pre);
+    //     header.appendChild(button);
+    //     container.appendChild(header);
+    //     container.appendChild(pre);
+
+    //     // Copy Logic
+    //     button.addEventListener('click', () => {
+    //         const code = pre.querySelector('code').innerText;
+    //         navigator.clipboard.writeText(code).then(() => {
+    //             button.innerText = 'Copied!';
+    //             button.classList.add('copied');
+
+    //             setTimeout(() => {
+    //                 button.innerText = 'Copy';
+    //                 button.classList.remove('copied');
+    //             }, 2000);
+    //         });
+    //     });
+    // });
+
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     const codeBlocks = document.querySelectorAll('code[data-url]');
+
+    //     codeBlocks.forEach(async (block) => {
+    //         const url = block.getAttribute('data-url');
+    //         if (!url) return;
+
+    //         try {
+    //             const response = await fetch(url);
+    //             if (!response.ok) throw new Error('Fetch failed');
+    //             const code = await response.text();
+                
+    //             // Set the content
+    //             block.textContent = code;
+                
+    //             // Re-run Prism highlight if available
+    //             if (typeof Prism !== 'undefined') {
+    //                 Prism.highlightElement(block);
+    //             }
+    //         } catch (err) {
+    //             console.error("Could not load code:", err);
+    //             block.textContent = "// Error: Could not load code from GitHub.";
+    //         }
+    //     });
+    // });
+
+    // function updateVideoPlayerLanguage(lang) {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     const targetSrc = lang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     // Only update if the URL actually changed to prevent unneeded reloads
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // // Example listener: Call this function inside your existing language-switcher click handler:
+    // document.querySelectorAll('.lang-link').forEach(link => {
+    //     link.addEventListener('click', function() {
+    //         const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+    //         updateVideoPlayerLanguage(lang);
+    //     });
+    // });
+
+    // function initVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Detect language from URL query string (?lang=ru), or <html lang="..."> attribute
+    //     const urlParams = new URLSearchParams(window.location.search);
+    //     const currentLang = urlParams.get('lang') || document.documentElement.lang || 'en';
+
+    //     // Set correct video source on page load
+    //     const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+    //     const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function loadVideoPlayer() {
+    //     const player = document.getElementById('main-video-player');
+    //     if (!player) return;
+
+    //     // Determine current language
+    //     const lang = document.documentElement.getAttribute('lang') || 
+    //                  localStorage.getItem('preferred-lang') || 
+    //                  'en';
+
+    //     const targetSrc = lang === 'ru' 
+    //         ? player.getAttribute('data-src-ru') 
+    //         : player.getAttribute('data-src-en');
+    //     const targetTitle = lang === 'ru' 
+    //         ? player.getAttribute('data-title-ru') 
+    //         : player.getAttribute('data-title-en');
+
+    //     if (player.src !== targetSrc) {
+    //         player.src = targetSrc;
+    //         player.title = targetTitle;
+    //     }
+    // }
+
+    // function initVideoPlayerWhenVisible() {
+    //     // If opened in a background tab (middle click), wait until the user switches to this tab
+    //     if (document.hidden) {
+    //         document.addEventListener('visibilitychange', function onVisible() {
+    //             if (!document.hidden) {
+    //                 document.removeEventListener('visibilitychange', onVisible);
+    //                 loadVideoPlayer();
+    //             }
+    //         });
+    //     } else {
+    //         // Tab is active (normal left click) -> load immediately
+    //         loadVideoPlayer();
+    //     }
+    // }
+
+    // // Call on load
+    // if (document.readyState === 'loading') {
+    //     document.addEventListener('DOMContentLoaded', initVideoPlayerWhenVisible);
+    // } else {
+    //     initVideoPlayerWhenVisible();
+    // }
+
+    // 1. Language setting
+    function setLanguage(lang) {
+        if (lang !== "en" && lang !== "ru") lang = "en";
+        document.documentElement.setAttribute("lang", lang);
+        localStorage.setItem("preferred-lang", lang);
+        document
+            .querySelectorAll(".lang-link")
+            .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById("btn-" + lang);
+        if (btn) btn.classList.add("active");
+
+        // When manually switching languages on an active tab, update immediately
+        if (!document.hidden) {
+            applyVideoPlayerSrc(lang);
+        }
+    }
+
+    function changeLanguage(lang) {
+        setLanguage(lang);
+        const url = new URL(window.location);
+        url.searchParams.set("lang", lang);
+        window.history.pushState({}, "", url);
+    }
+
+    // 2. Core video updater
+    function applyVideoPlayerSrc(lang) {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        const currentLang = lang || document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetSrc = currentLang === 'ru' ? player.getAttribute('data-src-ru') : player.getAttribute('data-src-en');
+        const targetTitle = currentLang === 'ru' ? player.getAttribute('data-title-ru') : player.getAttribute('data-title-en');
+
+        if (targetSrc && player.src !== targetSrc) {
+            player.src = targetSrc;
+            player.title = targetTitle;
+        }
+    }
+
+    // 3. Deferred loader: waits for tab focus and real layout dimensions
+    function initVideoPlayer() {
+        const player = document.getElementById('main-video-player');
+        if (!player) return;
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        // Wait one render frame to guarantee full container width is computed
+                        requestAnimationFrame(() => {
+                            applyVideoPlayerSrc();
+                        });
+                        observer.disconnect();
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            observer.observe(player);
+        } else {
+            applyVideoPlayerSrc();
+        }
+    }
+
+    // 4. Update language links on mousedown so middle-click gets ?lang= correctly
+    document.addEventListener("mousedown", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (!link) return;
+
+        const currentLang = document.documentElement.getAttribute("lang") || localStorage.getItem("preferred-lang") || "en";
+        const targetUrl = new URL(link.href, window.location.origin);
+        targetUrl.searchParams.set("lang", currentLang);
+        link.href = targetUrl.toString();
+    });
+
+    // 5. Normal click navigation
+    document.addEventListener("click", function(e) {
+        const link = e.target.closest(".lang-link-dynamic");
+        if (link && link.target !== "_blank") {
+            e.preventDefault();
+            const currentLang = document.documentElement.getAttribute("lang") || "en";
+            const targetUrl = new URL(link.href, window.location.origin + window.location.pathname);
+            targetUrl.searchParams.set("lang", currentLang);
+            window.location.href = targetUrl.toString();
+        }
+    });
+
+    // 6. Language Switcher Buttons
+    document.querySelectorAll('.lang-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const lang = this.getAttribute('data-lang') || (this.innerText.toLowerCase().includes('ru') ? 'ru' : 'en');
+            changeLanguage(lang);
+        });
+    });
+
+    // 7. Initialize language on page load
+    (function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get("lang");
+        const savedLang = localStorage.getItem("preferred-lang");
+        setLanguage(langParam || savedLang || "en");
+    })();
+
+    // 8. Initialize video player (runs once when DOM is ready)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVideoPlayer);
+    } else {
+        initVideoPlayer();
+    }
+
+    window.onpopstate = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        setLanguage(urlParams.get("lang") || "en");
+    };
+
+    // Code copy buttons
+    document.querySelectorAll('pre').forEach((pre) => {
+        const container = document.createElement('div');
+        container.className = 'code-container';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerText = 'Copy';
+
+        pre.parentNode.insertBefore(container, pre);
+        header.appendChild(button);
+        container.appendChild(header);
+        container.appendChild(pre);
+
+        button.addEventListener('click', () => {
+            const code = pre.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerText = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        });
+    });
+
+    // External code blocks loader
+    document.addEventListener("DOMContentLoaded", () => {
+        const codeBlocks = document.querySelectorAll('code[data-url]');
+        codeBlocks.forEach(async (block) => {
+            const url = block.getAttribute('data-url');
+            if (!url) return;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Fetch failed');
+                const code = await response.text();
+                block.textContent = code;
+                if (typeof Prism !== 'undefined') {
+                    Prism.highlightElement(block);
+                }
+            } catch (err) {
+                console.error("Could not load code:", err);
+                block.textContent = "// Error: Could not load code from GitHub.";
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
